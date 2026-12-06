@@ -2,6 +2,19 @@
 
 ## unreleased
 
+## 0.1.19 - 2026-12-06
+
+### Added
+
+* **preset `ios-app`:** 同梱 `presets/ios-app/` (`Release-iphonesimulator`・`xcode.sdk: iphonesimulator`)、schema の `preset` enum と optional `xcode.sdk`。`init --preset ios-app` ([ios-app-preset.md](./docs/ios-app-preset.md)、[ADR004](./docs/decisions/004-ios-app-preset.md))
+* **`doctor`:** `ios-app` で `sdk` 未設定、`macos-app` で `sdk` ありのとき `xcode.sdk` WARN
+* **Vitest:** `-sdk` 付き `xcodebuild` 引数、DerivedData の `Release-iphonesimulator` glob、`ios-app` + `sdk` の schema 検証
+
+### Changed
+
+* **Xcode ターゲット解決:** `macos-app` / `ios-app` を `resolveXcodeAppTargets` で共有。`resolveMacAppPath(..., { preset })` が preset 別デフォルト configuration (iOS: `Release-iphonesimulator`) と失敗文言を出す。`macos-app` では `xcode.sdk` を **無視** (`xcodebuild` に `-sdk` なし)
+* **docs / README:** 仕様一覧、Documentation 表を現行 doc に同期 (preset を4つ、`xcode.sdk`)。`status.md` ロードマップ、`docs/decisions/004-ios-app-preset.md`
+
 ## 0.1.18 - 2026-11-26
 
 ### Added
@@ -22,7 +35,7 @@
 
 ### Changed
 
-* devDependencies: TypeScript を **6.0** 系 (`npm:@typescript/typescript6`) へ更新。`typescript-eslint` peer 内に収めるためメインの `typescript` は7未満。ESLint 用 optional に `@typescript/native` (`npm:typescript@^7`) を追加 ([s2j-alliance-manager](https://github.com/stein2nd/s2j-alliance-manager) と同型)。`typecheck` は `tsc6` を使用
+* devDependencies: TypeScript を **6.0** 系 (`npm:@typescript/typescript6`) に更新。`typescript-eslint` peer 内に収めるためメインの `typescript` は7未満。ESLint 用 optional に `@typescript/native` (`npm:typescript@^7`) を追加 ([s2j-alliance-manager](https://github.com/stein2nd/s2j-alliance-manager) と同型)。`typecheck` は `tsc6` を使用
 
 ## 0.1.16 - 2026-11-20
 
@@ -55,7 +68,7 @@
 ### Changed
 
 * docs: [implementation.md](./docs/implementation.md) / [status.md](./docs/status.md) を npm **0.1.13** に同期
-* docs: [test-results.md](./docs/test-results.md) — Cozy Brew 見出し **OSS Notice for CozyBrewApp** 確認行
+* docs: [test-results.md](./docs/test-results.md) — [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 見出し **OSS Notice for CozyBrewApp** 確認行
 
 ## 0.1.12 - 2026-11-13
 
@@ -106,7 +119,7 @@
 ### Changed
 
 * `macos-app`: デフォルト `pipeline.feluda: true` (配布用 Notice)。`dir` は従来どおり `false`
-* docs / examples: Cozy Brew `ack.config.json` を上記デフォルトに同期
+* docs / examples: [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) `ack.config.json` を上記デフォルトに同期
 
 ## 0.1.8 - 2026-11-12
 
@@ -135,7 +148,7 @@
 ### Changed
 
 * docs: [pipeline.md](./docs/pipeline.md) に前処理手順、macOS 実ホストでの Feluda 推奨
-* docs: Cozy Brew `init` / `doctor` / `generate` 記録を [test-results.md](./docs/test-results.md) に追記
+* docs: [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) `init` / `doctor` / `generate` 記録を [test-results.md](./docs/test-results.md) に追記
 
 ## 0.1.5 - 2026-11-12
 

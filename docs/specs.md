@@ -69,7 +69,8 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | [cli.md](./cli.md) | サブコマンド、`init` / `doctor` / `generate`、exit code |
 | [decisions/](./decisions/) | ADR (venv、正本、Syft マージ等) |
 | [config-schema.md](./config-schema.md) | `ack.config.json` と共有 `onot.yaml` |
-| [presets.md](./presets.md) | `macos-app` / `wordpress` / `dir` |
+| [presets.md](./presets.md) | `macos-app` / `ios-app` / `wordpress` / `dir` |
+| [ios-app-preset.md](./ios-app-preset.md) | `ios-app` 実装手順 (Issue #1) |
 | [xcode-target-resolution.md](./xcode-target-resolution.md) | Release `.app` の解決順序 |
 | [install.md](./install.md) | 外部ツールの前提インストール |
 | [usage.md](./usage.md) | ホストプロジェクトからの呼び出し |
@@ -85,6 +86,7 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | ホスト | 目的 |
 | --- | --- |
 | [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) | About 画面から Acknowledgements を表示するため、ビルド時に MD を同梱 |
+| [S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard) | iOS 向け About の Acknowledgements (`ios-app` preset。npm v0.1.19公開後にホスト移行) |
 | WordPress プラグイン (v1 **推奨** プリセット) | プラグイン配布物に `ACKNOWLEDGEMENTS.md` を含める |
 
 ## 進行管理 `{@specs:s-h008}`
@@ -92,7 +94,7 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | 種別 | 場所 |
 | --- | --- |
 | **公開正本** | [docs/](./) (本ディレクトリ) |
-| 草案スナップショット | [docs_mod/](../docs_mod/) (削除しない。参照用) |
+| 起草アーカイブ | [docs_mod/](../docs_mod/) (正本は `docs/`。移行済み草案への短いリダイレクト) |
 
 ### 仕様書のライフサイクル `{@specs:s-h009}`
 

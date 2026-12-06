@@ -5,7 +5,7 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 
 ## `ack.config.json` (最小例) `{@config-schema:s-ack-config-json}`
 
-`init` が作成する **`./venv/`** を `generate` / `doctor` が onot 解決に使います。変更する場合のみ `tools.venvPath` を指定します。
+`init` が作成する **`./venv/`** を、`generate` / `doctor` が onot 解決に使います。変更する場合のみ `tools.venvPath` を指定します。
 
 ```json
 {
@@ -34,16 +34,17 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `preset` | string | 推奨 | `macos-app` / `wordpress` / `dir` ([presets.md](./presets.md)) |
+| `preset` | string | 推奨 | `macos-app` / `ios-app` / `wordpress` / `dir` ([presets.md](./presets.md)) |
 | `output` | string | **はい** | 最終成果物パス (ホストルート相対) |
 | `workDir` | string | いいえ | 中間ファイル (デフォルト `build/oss-notice`) |
 | `scanPaths` | string[] | いいえ | Syft に渡すパス列。未指定時はプリセットデフォルト (`wordpress`: `[".", "vendor"]` — [presets.md](./presets.md)) |
 | `scan` | object | いいえ | スキャン補助 (`wordpress` で `exclude` を推奨) |
 | `scan.exclude` | string[] | いいえ | Syft 除外パターン。`wordpress` デフォルト案は下記 WordPress 例 |
-| `xcode` | object | 条件付き | `preset: macos-app` で使用 |
+| `xcode` | object | 条件付き | `preset: macos-app` または `ios-app` で使用 |
 | `xcode.project` | string | いいえ | `*.xcodeproj` ファイル名 |
 | `xcode.scheme` | string | 推奨 | `xcodebuild -scheme` |
-| `xcode.configuration` | string | いいえ | デフォルト `Release` |
+| `xcode.configuration` | string | いいえ | デフォルト `Release` (`ios-app` 同梱 defaults: `Release-iphonesimulator`) |
+| `xcode.sdk` | string | いいえ | `ios-app` のみ `-showBuildSettings` に使用 (`macos-app` では無視、`doctor` WARN)。例 `iphonesimulator` / `iphoneos`。[ADR004](./decisions/004-ios-app-preset.md) |
 | `xcode.appPath` | string | いいえ | `.app` 明示 (CI)。設定時は自動探索より優先 |
 | `xcode.productName` | string | いいえ | DerivedData / `xcodebuild` 解決の `.app` 名 (`CozyBrewApp.app`)。`pipeline.noticeProductName` 未設定時、SPDX ドキュメント名 (onot 見出し) は `.app` を除いた値 |
 | `xcode.merge` | string[] | いいえ | デフォルト `["app", "spm-checkouts"]` (`macos-app`) |

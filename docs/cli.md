@@ -45,14 +45,14 @@ s2j-acknowledgements generate --config ack.config.json
 
 ### 必須・任意フラグ `{@cli:s-h006}`
 
+`init` は `package.json` を変更しません。scripts 追加は [usage.md](./usage.md) を参照してください。
+
 | 引数 | 必須 | 説明 |
 | --- | --- | --- |
-| `--preset <name>` | **はい** | `macos-app` / `wordpress` / `dir`。省略時 exit `2` |
+| `--preset <name>` | **はい** | `macos-app` / `ios-app` / `wordpress` / `dir` ([ios-app](./ios-app-preset.md))。省略時 exit `2` |
 | `--cwd <path>` | いいえ | ホストルート (デフォルト: `process.cwd()`) |
 | `--force` | いいえ | 既存 `ack.config.json` をオーバーライト (設定のみ。venv は対象外) |
 | `--write-gitignore` | いいえ | **`.gitignore` がない場合のみ** 最小ファイルを新規作成 (`venv/` と `build/oss-notice/` を含む) |
-
-`init` は `package.json` を変更しません。scripts 追加は [usage.md](./usage.md) を参照してください。
 
 ### 作成・更新する成果物 `{@cli:s-h007}`
 

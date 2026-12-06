@@ -80,5 +80,5 @@ npm view @s2j/acknowledgements dist-tags --prefer-online
 
 ## 公開後 `{@publish:s-h009}`
 
-* ホスト (Cozy Brew 等) で `npm install -D @s2j/acknowledgements@<version>` をピン
+* ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 等) で `npm install -D @s2j/acknowledgements@<version>` をピン
 * [examples/cozy-brew](../examples/cozy-brew/) / [examples/wordpress-plugin](../examples/wordpress-plugin/) を参照して `ack.config.json` を配置

@@ -25,7 +25,7 @@ export function runInit(argv: string[]): number {
   const { flags } = parseArgs(argv);
   const preset = flagString(flags, "preset");
   if (!preset) {
-    console.error("error: --preset is required (macos-app | wordpress | dir)");
+    console.error("error: --preset is required (macos-app | ios-app | wordpress | dir)");
     return 2;
   }
   if (!isPresetName(preset)) {

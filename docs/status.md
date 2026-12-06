@@ -1,6 +1,6 @@
 # S2J Acknowledgements - 実装状況
 
-最終更新: 2026-11-20
+最終更新: 2026-12-06
 
 索引は [specs.md](./specs.md) です。タスク ID の正本は [implementation.md](./implementation.md) です。
 
@@ -16,21 +16,22 @@
 * [install.md](./install.md) — Syft / onot / Feluda / venv
 * [e2e.md](./e2e.md) / [test-results.md](./test-results.md) — 手動 E2E と記録
 * [publish.md](./publish.md) — npm 公開手順
-* [decisions/](./decisions/) — ADR-001–003
+* [decisions/](./decisions/) — ADR-001–004 (`ios-app`)
+* [ios-app-preset.md](./ios-app-preset.md) — `ios-app` preset 実装チェックリスト
 * [implementation.md](./implementation.md) — フェーズ別タスク ID
 
 ## 機能一覧 `{@status:s-h002}`
 
 **完了条件列:** 100% 到達用チェックリスト。`[x]` = 満たし済み、`[ ]` = 未。詳細は各§のアンカーに。
 
-**実装％** は、各§の **リポジトリ内で検証可能** な項 (`[x]` / その全数) のみとします。npm 公開実行、Cozy Brew 実機 smoke は [§v1 ゲート外・任意](#status-gates) に分離しますが、Cozy Brew は [test-results.md](./test-results.md) で追跡済みです。
+**実装％** は、各§の **リポジトリ内で検証可能** な項 (`[x]` / その全数) のみとします。npm 公開実行、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 実機 smoke は [§v1 ゲート外・任意](#status-gates) に分離しますが、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) は [test-results.md](./test-results.md) で追跡済みです。
 
 | 機能名 | 実装済み/未実装 | 実装％ | 完了条件 (100%) |
 | --- | --- | --- | --- |
 | 仕様 (`docs/`) | 確定 | — | [§仕様](#status-spec-docs) |
 | リポジトリ骨格 (フェーズ0) | 実装済み | 100 | [§骨格](#status-skeleton) (8/8) |
 | `doctor` (フェーズ1) | 実装済み | 100 | [§doctor](#status-doctor) (6/6) |
-| 設定・`init` (フェーズ2) | 実装済み | 100 | [§設定・init](#status-config-init) (6/6) |
+| 設定、`init` (フェーズ2) | 実装済み | 100 | [§設定、init](#status-config-init) (6/6) |
 | macOS ターゲット解決 (フェーズ3) | 実装済み | 100 | [§Xcode 解決](#status-xcode) (5/5) |
 | 生成パイプライン (フェーズ4) | 実装済み | 100 | [§パイプライン](#status-pipeline) (11/11) |
 | ホスト統合 (フェーズ5) | 実装済み | 100 | [§ホスト統合](#status-host) (4/4) |
@@ -43,26 +44,26 @@
 
 各§は **実装 → `npm run test` / 手動 smoke** の順。タスク ID は [implementation.md](./implementation.md) に対応。
 
-### 仕様 `{@status:s-status-spec-docs}`
+### 仕様 `{@status:s-h004}`
 
 * [x] 正本が `docs/`、`docs_mod/` はスナップショット ([decisions/002-canonical-sources.md](./decisions/002-canonical-sources.md))
 * [x] ADR-001–003 (venv、`composer.lock` 非対象、SPDX マージ)
 * [x] `schema/ack.config.schema.json` + [config-schema.md](./config-schema.md) 同期 (`pipeline.noticeDenylist` 等含む)
 
-### 骨格 `{@status:s-status-skeleton}`
+### 骨格 `{@status:s-h005}`
 
 正本: [layout.md](./layout.md)
 
 * [x] P0-01: `@s2j/acknowledgements`、`bin`、`engines` >= Node v22
 * [x] P0-02: Vite SSR → `dist/bin/cli.js`
 * [x] P0-03: `--help`、`init` / `doctor` / `generate` ルーティング
-* [x] P0-04: `presets/` 3種 + `shared/onot.yaml.example`
+* [x] P0-04: `presets/` 4種 (`macos-app` / `ios-app` / `wordpress` / `dir`) + `shared/onot.yaml.example`
 * [x] P0-05: `config/recommended-tools.json`、`doctor` 参照
 * [x] P0-06: JSON Schema 同梱
 * [x] P0-07: ESLint / Prettier / Vitest、`npm run lint` / `test`
 * [x] P0-08: [`.github/workflows/dist-zip.yml`](../.github/workflows/dist-zip.yml)、`npm run dist`
 
-### doctor `{@status:s-doctor-status-doctor}`
+### doctor `{@status:s-doctor}`
 
 正本: [cli.md](./cli.md)
 
@@ -78,14 +79,14 @@
 * [x] Vitest (gitignore 等)
 * [x] `npm run test:doctor` を dist-zip CI に組込み
 
-### 設定、init `{@status:s-init-status-config-init}`
+### 設定、init `{@status:s-init}`
 
 正本: [config-schema.md](./config-schema.md)、[decisions/001-venv-and-init.md](./decisions/001-venv-and-init.md)
 
 * [x] P2-02: プリセットマージ (`presets/<name>/defaults.json`)
 * [x] P2-03: Schema 同梱
-* [x] P2-04: `init`: `ack.config.json`、`onot.yaml` (onot **1.2.x** は `company:` ネスト)、`python3 -m venv ./venv`、onot pip
-* [x] P2-05: `.gitignore` 案内・`--write-gitignore`
+* [x] P2-04: `init`: `ack.config.json`、`onot.yaml` (onot **v1.2.x** は `company:` ネスト)、`python3 -m venv ./venv`、onot pip
+* [x] P2-05: `.gitignore` 案内、`--write-gitignore`
 * [x] P2-06: onot 解決 (`venv/bin/onot` 優先) を `doctor` / `generate` で共有
 * [x] P2-01: `generate` 前の JSON Schema 検証 (Ajv)
 
@@ -94,7 +95,7 @@
 * [x] `loadMergedAckConfig` / パイプライン dry-run fixture
 * [x] 不正設定で exit `2` (ACK-005、`validate-ack-config` Vitest)
 
-### Xcode 解決 `{@status:s-xcode-status-xcode}`
+### Xcode 解決 `{@status:s-xcode}`
 
 正本: [xcode-target-resolution.md](./xcode-target-resolution.md)
 
@@ -103,13 +104,14 @@
 * [x] P3-03: DerivedData glob (`xcode.productName` 優先、mtime)
 * [x] P3-04: SPM `SourcePackages/checkouts` (DerivedData → env → `.build/checkouts`)
 * [x] P3-05: `project.yml` の `name:` (ベストエフォート)
+* [x] **`ios-app`:** 同梱 defaults (`Release-iphonesimulator`、`xcode.sdk`)、`preset` 分岐共有、`xcodebuild -sdk` ([ios-app-preset.md](./ios-app-preset.md)、[ADR004](./decisions/004-ios-app-preset.md))
 
 #### Test `{@status:s-test-3}`
 
-* [x] Vitest: `parse-build-settings`、`derived-data`、`resolve-app` (明示 `.app`)、`project-yml`、SPDX ドキュメント名 (**31** 件中 Xcode / SPDX 関連含む)
-* [x] 実ホスト (Cozy Brew): Release ビルド後 `generate` (v0.1.9配布向け Components) + About UI — [test-results.md](./test-results.md) 2026-11-13
+* [x] Vitest: `parse-build-settings`、`derived-data` (`Release-iphonesimulator` glob)、`resolve-app` (明示 `.app` / `-sdk` 引数)、`project-yml`、SPDX ドキュメント名 (Xcode / SPDX 関連含む)
+* [x] 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew)): Release ビルド後 `generate` (v0.1.9配布向け Components) + About UI — [test-results.md](./test-results.md) 2026-11-13
 
-### パイプライン `{@status:s-status-pipeline}`
+### パイプライン `{@status:s-h012}`
 
 正本: [pipeline.md](./pipeline.md)、[decisions/003-spdx-merge-and-syft.md](./decisions/003-spdx-merge-and-syft.md)
 
@@ -120,7 +122,7 @@
 * [x] P4-05: 成果物を `output` にコピー (`OSS_Notice_*.md` を検出)、中間ファイル整理
 * [x] P4-05: `workDir` ポリシー (`output` 外はディレクトリ削除、内側は中間のみ)
 * [x] P4-06: `--dry-run`、`--verbose`、`--keep-intermediate`、`--skip-feluda`
-* [x] スキャン対象解決 (`dir` / `wordpress` / `macos-app` + [§Xcode 解決](#status-xcode))
+* [x] スキャン対象解決 (`dir` / `wordpress` / `macos-app` / `ios-app` + [§Xcode 解決](#status-xcode))
 * [x] SPDX 前処理 (`prepareSpdxFile`: パス匿名化、`pipeline.noticeProductName` / `xcode.productName` → onot 見出し、generic WARN)
 * [x] `generate` デフォルト設定 `{cwd}/ack.config.json` (`doctor` と同型、ACK-002)
 * [x] `macos-app` デフォルト: `scan.exclude` (`.github` 等)、`pipeline.feluda: true`、`noticeDenylist` (CI Action)
@@ -130,30 +132,30 @@
 * [x] Vitest: `spdx-merge`、`spdx-anonymize`、`pipeline` dry-run、`workdir-cleanup`、`onot-output`
 * [x] onot あり E2E (`dir`): [e2e.md](./e2e.md)、記録 [test-results.md](./test-results.md) 2026-11-12
 
-### ホスト統合 `{@status:s-status-host}`
+### ホスト統合 `{@status:s-h014}`
 
 * [x] P5-01: [examples/cozy-brew](../examples/cozy-brew/) `ack.config.json` (`scheme` / `productName`: **CozyBrewApp**)。[examples/dir](../examples/dir/)、[examples/wordpress-plugin](../examples/wordpress-plugin/) に `noticeProductName` 例
 * [x] P5-02: `package.json.scripts.example` (`ack:*`)
 * [x] P5-03: [examples/wordpress-plugin](../examples/wordpress-plugin/) README 付き例
 * [x] P5-04: npm 公開 ([publish.md](./publish.md)、**latest v0.1.18**)
 
-### ドキュメント・リリース `{@status:s-status-docs-release}`
+### ドキュメント・リリース `{@status:s-h015}`
 
 * [x] P6-01: `docs_mod/` 確定版を `docs/` に移行
 * [x] P6-02: README クイックスタート ([README.md](../README.md))
 * [x] P6-03: CHANGELOG / Git tag **v0.1.0… v0.1.18**
 
-### 品質、CI `{@status:s-ci-status-quality}`
+### 品質、CI `{@status:s-ci}`
 
 * [x] `npm run lint`: ESLint + `tsc --noEmit`
-* [x] `npm run test`: Vitest (**35** 件、パイプライン、SPDX / Notice 名、Xcode 純関数等)
+* [x] `npm run test`: Vitest (パイプライン、SPDX / Notice 名、Xcode 純関数、`ios-app` schema 等)
 * [x] `npm run test:doctor`: ACK-001〜006
 * [x] `npm run build` / `prepare` → 配布可能 `dist/bin/cli.js`
 * [x] `npm run dist` + CI dist-zip (Lint → Test → Build & zip → artifact)
 * [x] [`.github/workflows/npm-publish.yml`](../.github/workflows/npm-publish.yml): tag `v*` で publish (0.1.4〜0.1.18)
 * [x] Node v22 `engines` と workflow 整合 (`ubuntu-24.04`)
 
-## v1ゲート外・任意 `{@status:s-v1-status-gates}`
+## v1ゲート外・任意 `{@status:s-v1}`
 
 **100% 分母外** (完了しても機能一覧の％は変えない場合あり)。
 
@@ -162,14 +164,14 @@
 | G1 | `mdfind` による `.app` 最終手段 | [xcode-target-resolution.md](./xcode-target-resolution.md) |
 | G2 | `docs-lint` CI | 姉妹 Docs Linter 同型 (任意) |
 | G3 | Windows ターゲット解決 | v1非目標 |
-| G4 | 実ホスト (Cozy Brew / WP) で `macos-app` / `wordpress` generate | **Cozy Brew 済** — generate + About で表・長文 License 表示まで ([test-results.md](./test-results.md) 2026-11-13に UI 行)。**WordPress 実ホストは未** |
+| G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 済** — generate + About で表・長文 License 表示まで ([test-results.md](./test-results.md) 2026-11-13に UI 行)。**WordPress 実ホストは未** |
 | G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.1.18** |
 
 ## 補足 `{@status:s-h018}`
 
 * **実装％** は各§チェックリストの `[x]` 比率 (仕様行・ゲート外を除く)。
 * タスクの粒度、ID は [implementation.md](./implementation.md) を正本とし、本ファイルは集計と完了条件のみを持つ。implementation の個別バージョン表記が古い場合は本ファイルと [CHANGELOG.md](../CHANGELOG.md) を優先。
-* Cozy Brew 検証で判明した **ホスト側前提:** Release 構成で `.app` を DerivedData に置くこと、`ack.config.json` の `xcode.scheme` / `productName` が実ターゲットと一致すること、`onot.yaml` が onot v1.2の `company:` 形であること。
+* [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 検証で判明した **ホスト側前提:** Release 構成で `.app` を DerivedData に置くこと、`ack.config.json` の `xcode.scheme` / `productName` が実ターゲットと一致すること、`onot.yaml` が onot v1.2の `company:` 形であること。
 
 ## 実装ロードマップ (到達順) `{@status:s-h019}`
 
@@ -178,21 +180,45 @@
 3. **ホスト例、README、publish 手順** — 済
 4. **手動 E2E (dir) 記録** — 済 ([test-results.md](./test-results.md))
 5. **npm 公開** — 済 (tag + `npm-publish` + dist-zip、`NPM_TOKEN`)
-6. **Cozy Brew 配布向け Notice + About UI** — 済 (generate → Resources 同梱、About Window で License / Acknowledgements 表示確認。[test-results.md](./test-results.md) 2026-11-13に UI 行)
+6. **[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 配布向け Notice + About UI** — 済 (generate → Resources 同梱、About Window で License / Acknowledgements 表示確認。[test-results.md](./test-results.md) 2026-11-13に UI 行)
 7. **status / test-results の整備** — 済 (2026-11-13)
-8. **0.1.10** — 済 (Xcode `productName`、onot `company:` 例、Cozy Brew 検証記録)
+8. **0.1.10** — 済 (Xcode `productName`、onot `company:` 例、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 検証記録)
 9. **0.1.11** — 済 (`noticeProductName`、SPDX 見出し、generic WARN)
 10. **0.1.11.1** — 済 (dist-zip / Prettier、Git tag のみ)
 11. **0.1.12** — 済 (npm `latest` 是正、`0.1.1-1.1` 回避)
-12. **0.1.13** — 済 (examples / docs、Cozy Brew 見出し記録)
+12. **0.1.13** — 済 (examples / docs、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 見出し記録)
 13. **0.1.14** — 済 (`docs:heading-tags`、仕様書見出しタグ)
 14. **0.1.15** — 済 (dist-zip / `package.json` Prettier、CHANGELOG)
 15. **0.1.16** — 済 (devDependencies 更新)
 16. **0.1.17** — 済 (TypeScript6 / `@typescript/native`)
 17. **0.1.18** — 済 (Notice エンジン、ホスト License 補完)
+18. **0.1.19 (実装済み・未 publish)** — `ios-app` preset ([ios-app-preset.md](./ios-app-preset.md)、[ADR004](./decisions/004-ios-app-preset.md))。CHANGELOG `unreleased` 参照
 
-## 次のアクション (推奨) `{@status:s-h020}`
+## Backlog: `preset: android-app` 着手前に確定すること `{@status:s-backlog-preset-android-app}`
+
+Issue [提案: preset に ios-app / android-app を追加し、Xcode / Gradle ホストの Acknowledgements 生成を正規化する](https://github.com/stein2nd/s2j-acknowledgements/issues/1) の Android 節については、`ios-app` と **同時に実装しません**。
+
+iOS の課題は **同じ Syft パイプライン上の Products パス差** であるのに対し、Android は **パイプライン設計** の検討が先になります。
+
+| 軸 | Xcode / iOS | Gradle / Android |
+| --- | --- | --- |
+| 成果物 | `.app` バンドル | APK / AAB / AAR / `build/` 中間物 |
+| SBOM 入力 | `syft scan dir:` が主力 | Gradle プラグイン、ディレクトリスキャン戦略が異なる |
+| ローカルキャッシュ | DerivedData | `~/.gradle/caches`、モジュール `build/` |
+| ホスト慣習 | Scheme / Configuration | flavor / buildType / variant |
+
+### 着手前に決めること (未確定) `{@status:s-h021}`
+
+* preset 名: `android-app` vs `gradle-app`
+* スキャン対象: リリース APK 展開ディレクトリ vs `app/build/outputs` vs 依存 JAR/AAR 解凍
+* Feluda / Notice エンジンは SPDX マージ以降は共通化可能か
+* CI: `assembleRelease` 後のパスを `ACK_*` 相当で明示するか
+* 別 ADR の要否と、第一ホスト候補
+
+## 次のアクション (推奨) `{@status:s-h022}`
 
 | 優先 | 内容 |
 | --- | --- |
+| **高** | **v0.1.19のリリース:** version bump、tag、`npm publish`、Package Dashboard で `preset: ios-app` 手動 E2E ([test-results.md](./test-results.md)) |
+| 中 | [S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard) で upstream 後に `preset: ios-app` に移行、[test-results.md](./test-results.md) 追記 |
 | 低 | WordPress 実ホストで `wordpress` プリセット `generate` を [test-results.md](./test-results.md) に1行追記 |

@@ -30,4 +30,18 @@ describe("validateAckConfig", () => {
     const bad = { preset: "invalid", output: "x.md" } as AckConfig;
     expect(validateAckConfig(packageRoot, bad).ok).toBe(false);
   });
+
+  it("accepts ios-app with xcode.sdk", () => {
+    const ios: AckConfig = {
+      preset: "ios-app",
+      output: "ACKNOWLEDGEMENTS.md",
+      workDir: "build/oss-notice",
+      xcode: {
+        scheme: "App",
+        configuration: "Release-iphonesimulator",
+        sdk: "iphonesimulator",
+      },
+    };
+    expect(validateAckConfig(packageRoot, ios).ok).toBe(true);
+  });
 });

@@ -137,6 +137,23 @@ export function runDoctor(argv: string[]): number {
   }
 
   if (ackConfig) {
+    const preset = ackConfig.preset;
+    const sdk = ackConfig.xcode?.sdk?.trim();
+    if (preset === "ios-app" && !sdk) {
+      rows.push({
+        name: "xcode.sdk",
+        status: "WARN",
+        detail: "recommended iphonesimulator or iphoneos for -showBuildSettings",
+      });
+    }
+    if (preset === "macos-app" && sdk) {
+      rows.push({
+        name: "xcode.sdk",
+        status: "WARN",
+        detail: "ignored for macos-app; use preset ios-app for iOS builds",
+      });
+    }
+
     const notice = resolveNoticeDocumentName(ackConfig);
     if (notice.isGeneric) {
       rows.push({

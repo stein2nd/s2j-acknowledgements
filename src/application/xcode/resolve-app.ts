@@ -3,6 +3,7 @@ import { basename, resolve } from "node:path";
 
 import { runCommand, which } from "../../adapters/exec.js";
 import type { XcodeConfig } from "../../domain/ack-config.js";
+import type { XcodeAppPreset } from "../../domain/presets.js";
 import { derivedDataProjectToken, findXcodeProject } from "./project-discovery.js";
 import { findAppsInDerivedData, pickSingleApp } from "./derived-data.js";
 import { appPathFromBuildSettings, parseBuildSettings } from "./parse-build-settings.js";
@@ -11,13 +12,45 @@ export type AppResolveResult =
   | { ok: true; appPath: string; method: string; derivedDataFolder?: string }
   | { ok: false; message: string; attempts: string[] };
 
+export type ResolveMacAppPathOptions = {
+  verbose?: boolean;
+  preset?: XcodeAppPreset;
+};
+
+export function xcodebuildShowBuildSettingsArgs(input: {
+  projectPath: string;
+  scheme: string;
+  configuration: string;
+  sdk?: string;
+  preset?: XcodeAppPreset;
+}): string[] {
+  const args = [
+    "-project",
+    input.projectPath,
+    "-scheme",
+    input.scheme,
+    "-configuration",
+    input.configuration,
+  ];
+  const sdk = input.sdk?.trim();
+  if (input.preset === "ios-app" && sdk) {
+    args.push("-sdk", sdk);
+  }
+  args.push("-showBuildSettings");
+  return args;
+}
+
 export function resolveMacAppPath(
   hostRoot: string,
   xcode: XcodeConfig | undefined,
-  options: { verbose?: boolean } = {},
+  options: ResolveMacAppPathOptions = {},
 ): AppResolveResult {
   const attempts: string[] = [];
   const cfg = xcode ?? {};
+  const preset = options.preset ?? "macos-app";
+  const defaultConfiguration =
+    preset === "ios-app" ? "Release-iphonesimulator" : "Release";
+  const configuration = cfg.configuration ?? defaultConfiguration;
 
   const explicit = cfg.appPath ?? process.env.ACK_APP;
   if (explicit) {
@@ -41,19 +74,16 @@ export function resolveMacAppPath(
   const xcodebuild = which("xcodebuild");
   const projectPath = findXcodeProject(hostRoot, cfg.project);
   const scheme = cfg.scheme;
-  const configuration = cfg.configuration ?? "Release";
 
   if (xcodebuild && projectPath && scheme) {
     attempts.push(`xcodebuild -showBuildSettings (${projectPath}, ${scheme})`);
-    const args = [
-      "-project",
+    const args = xcodebuildShowBuildSettingsArgs({
       projectPath,
-      "-scheme",
       scheme,
-      "-configuration",
       configuration,
-      "-showBuildSettings",
-    ];
+      sdk: cfg.sdk,
+      preset,
+    });
     if (options.verbose) {
       console.error(`xcodebuild ${args.join(" ")}`);
     }
@@ -105,7 +135,7 @@ export function resolveMacAppPath(
 
   return {
     ok: false,
-    message: formatResolveFailure(attempts),
+    message: formatResolveFailure(attempts, preset, configuration),
     attempts,
   };
 }
@@ -117,12 +147,16 @@ function derivedDataFolderFromPath(appPath: string): string | undefined {
   return parts.slice(0, idx + 2).join("/");
 }
 
-function formatResolveFailure(attempts: string[]): string {
+export function formatResolveFailure(
+  attempts: string[],
+  preset: XcodeAppPreset,
+  configuration: string,
+): string {
   const lines = [
-    "macos-app: could not resolve Release .app",
+    `${preset}: could not resolve .app (${configuration})`,
     "Tried:",
     ...attempts.map((a) => `  - ${a}`),
-    "Hint: Release build, then --app / ACK_APP / xcode.appPath, or set xcode.scheme for xcodebuild",
+    "Hint: build for that configuration, then --app / ACK_APP / xcode.appPath, or set xcode.scheme for xcodebuild",
     "Note: missing .app is separate from `doctor` tool checks",
   ];
   return lines.join("\n");

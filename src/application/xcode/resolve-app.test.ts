@@ -3,7 +3,11 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
 
-import { resolveMacAppPath } from "./resolve-app.js";
+import {
+  formatResolveFailure,
+  resolveMacAppPath,
+  xcodebuildShowBuildSettingsArgs,
+} from "./resolve-app.js";
 
 describe("resolveMacAppPath", () => {
   it("resolves explicit relative .app under hostRoot", () => {
@@ -19,6 +23,41 @@ describe("resolveMacAppPath", () => {
     } finally {
       rmSync(hostRoot, { recursive: true, force: true });
     }
+  });
+
+  it("builds xcodebuild args with -sdk only for ios-app", () => {
+    const base = {
+      projectPath: "/p/Proj.xcodeproj",
+      scheme: "App",
+      configuration: "Release-iphonesimulator",
+      sdk: "iphonesimulator",
+    };
+    expect(xcodebuildShowBuildSettingsArgs({ ...base, preset: "ios-app" })).toEqual([
+      "-project",
+      "/p/Proj.xcodeproj",
+      "-scheme",
+      "App",
+      "-configuration",
+      "Release-iphonesimulator",
+      "-sdk",
+      "iphonesimulator",
+      "-showBuildSettings",
+    ]);
+    expect(xcodebuildShowBuildSettingsArgs({ ...base, preset: "macos-app" })).toEqual([
+      "-project",
+      "/p/Proj.xcodeproj",
+      "-scheme",
+      "App",
+      "-configuration",
+      "Release-iphonesimulator",
+      "-showBuildSettings",
+    ]);
+  });
+
+  it("formats failure with preset name in headline", () => {
+    const message = formatResolveFailure(["explicit missing"], "ios-app", "Release-iphonesimulator");
+    expect(message).toContain("ios-app: could not resolve .app");
+    expect(message).toContain("Release-iphonesimulator");
   });
 
   it("returns structured failure when explicit path missing", () => {

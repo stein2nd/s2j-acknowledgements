@@ -38,6 +38,8 @@ export type XcodeConfig = {
   configuration?: string;
   appPath?: string;
   productName?: string;
+  /** Used with `preset: ios-app` for `xcodebuild -showBuildSettings -sdk`. Ignored at runtime for `macos-app`. */
+  sdk?: string;
   merge?: string[];
 };
 

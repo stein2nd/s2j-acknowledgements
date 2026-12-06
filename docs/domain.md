@@ -78,7 +78,7 @@ SBOM に記録されるエントリーは、実行時依存に限りません。
 | 種別 | 例 | プリセットでの扱い |
 | --- | --- | --- |
 | 実行時依存 | アプリに同梱されるフレームワーク | `macos-app` の `.app` スキャン + SPM マージ |
-| ビルド時依存 | Swift Package checkouts | Cozy Brew 向け **マージ SBOM** |
+| ビルド時依存 | Swift Package checkouts | [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 向け **マージ SBOM** |
 | 開発専用 | `node_modules` (プラグイン開発) | `wordpress` では **デフォルト除外**。同梱する場合のみ `scanPaths` で明示 |
 | グローバルツール | 手元の `syft` 自体 | 通常はスキャン対象外 (ホストが明示した場合のみ) |
 
@@ -86,7 +86,7 @@ SBOM に記録されるエントリーは、実行時依存に限りません。
 
 | 形式 | v1 | 備考 |
 | --- | --- | --- |
-| Markdown | **対象** | Cozy Brew About、WP 配布 zip に同梱しやすい |
+| Markdown | **対象** | [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) About、WP 配布 zip に同梱しやすい |
 | HTML | 将来 | onot `-f html` に委譲可能 |
 | PDF | 非対象 | v1では扱わない |
 

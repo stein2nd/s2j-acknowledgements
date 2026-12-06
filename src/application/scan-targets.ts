@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
 import type { AckConfig } from "../domain/ack-config.js";
+import { isXcodeAppPreset } from "../domain/presets.js";
 import { resolveMacAppPath } from "./xcode/resolve-app.js";
 import { resolveSpmFromAppPath } from "./xcode/resolve-spm.js";
 
@@ -27,8 +28,8 @@ export function resolveScanTargets(
 ): ResolveScanResult {
   const preset = config.preset;
 
-  if (preset === "macos-app") {
-    return resolveMacosAppTargets(hostRoot, config, options);
+  if (isXcodeAppPreset(preset)) {
+    return resolveXcodeAppTargets(hostRoot, config, options);
   }
 
   const paths = config.scanPaths ?? ["."];
@@ -40,18 +41,26 @@ export function resolveScanTargets(
   return { ok: true, targets };
 }
 
-function resolveMacosAppTargets(
+function resolveXcodeAppTargets(
   hostRoot: string,
   config: AckConfig,
   options: ResolveScanOptions,
 ): ResolveScanResult {
+  const preset = config.preset;
+  if (!isXcodeAppPreset(preset)) {
+    return { ok: false, message: "internal: xcode scan requires macos-app or ios-app preset" };
+  }
+
   const merge = config.xcode?.merge ?? ["app", "spm-checkouts"];
   const targets: ScanTarget[] = [];
 
   let resolvedAppPath: string | undefined;
 
   if (merge.includes("app")) {
-    const app = resolveMacAppPath(hostRoot, config.xcode, { verbose: options.verbose });
+    const app = resolveMacAppPath(hostRoot, config.xcode, {
+      verbose: options.verbose,
+      preset,
+    });
     if (!app.ok) {
       return { ok: false, message: app.message };
     }
@@ -74,7 +83,7 @@ function resolveMacosAppTargets(
   }
 
   if (targets.length === 0) {
-    return { ok: false, message: "macos-app: no scan targets resolved" };
+    return { ok: false, message: `${preset}: no scan targets resolved` };
   }
 
   return { ok: true, targets };

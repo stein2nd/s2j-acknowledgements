@@ -1,6 +1,6 @@
 # S2J Acknowledgements - Xcode ターゲット解決
 
-`macos-app` プリセットで Release `.app` を見つける手順です。
+`macos-app` および `ios-app` プリセットで Release 系 `.app` を見つける手順です。
 **ホストプロジェクトルート** は [cli.md](./cli.md) に従い `--cwd` (デフォルト `process.cwd()`) です。`ack.config.json` は通常このルートに置きます。`package.json` がないホスト (例: WordPress のみ) でも、`ack.config.json` + `--cwd` で運用します。
 
 ## 優先順位 `{@xcode-target-resolution:s-h001}`
@@ -24,14 +24,20 @@
 
 パスは `.app` ディレクトリを指す必要があります (ファイルでないこと)。
 
+### iOS (`ios-app`) と `-sdk` `{@xcode-target-resolution:s-ios-ios-app-sdk}`
+
+`preset: ios-app` のとき、`xcodebuild -showBuildSettings` に **`-sdk iphonesimulator`** (または `iphoneos`) を付与します。`xcode.sdk` は schema 上 optional ですが、`ios-app` の同梱 defaults では `iphonesimulator` を入れます。`macos-app` では `sdk` を付けず、設定に `sdk` があっても無視します (`doctor` WARN)。
+
+`-destination` は v1では未対応とします。不足時は [明示パス](#1-明示パス-xcode-target-resolutions1) を使います。
+
 ## 2. xcodebuild `{@xcode-target-resolution:s2}`
 
-### 前提 `{@xcode-target-resolution:s-h004}`
+### 前提 `{@xcode-target-resolution:s-h005}`
 
 * ルート付近に `ack.config.json` の `xcode.project` または自動検出した `*.xcodeproj`
 * `xcode.scheme` (未指定時はプリセットまたは単一 Scheme 推論 — 複数ある場合は設定必須)
 
-### コマンド (概念) `{@xcode-target-resolution:s-h005}`
+### コマンド (概念) `{@xcode-target-resolution:s-h006}`
 
 ```zsh
 xcodebuild \
@@ -41,7 +47,7 @@ xcodebuild \
   -showBuildSettings
 ```
 
-### 取得する設定 `{@xcode-target-resolution:s-h006}`
+### 取得する設定 `{@xcode-target-resolution:s-h007}`
 
 | キー | 用途 |
 | --- | --- |
@@ -54,11 +60,13 @@ xcodebuild \
 
 ## 3. DerivedData glob `{@xcode-target-resolution:s3}`
 
-### パスパターン (草案) `{@xcode-target-resolution:s-h008}`
+### パスパターン (草案) `{@xcode-target-resolution:s-h009}`
 
 ```text
-~/Library/Developer/Xcode/DerivedData/<DerivedDataFolder>/Build/Products/Release/*.app
+~/Library/Developer/Xcode/DerivedData/<DerivedDataFolder>/Build/Products/<CONFIGURATION>/*.app
 ```
+
+`macos-app` では `<CONFIGURATION>` は通常 `Release` です。`ios-app` では `Release-iphonesimulator` または `Release-iphoneos` などです ([ios-app-preset.md](./ios-app-preset.md))。
 
 `<DerivedDataFolder>` の推定:
 
@@ -66,7 +74,7 @@ xcodebuild \
 * `project.yml` の `name` (yaml パース — 依存 `yaml` は許容)
 * `xcode.productName` と組み合わせ
 
-### 複数ヒット時 `{@xcode-target-resolution:s-h009}`
+### 複数ヒット時 `{@xcode-target-resolution:s-h010}`
 
 | 戦略 | 説明 |
 | --- | --- |
@@ -87,17 +95,13 @@ v1では DerivedData glob が十分なら **未実装でもよい** とします
 
 `.app` 解決と独立に、`spm-checkouts` マージ用ディレクトリを探します。
 
-### 優先 `{@xcode-target-resolution:s-h012}`
+### 優先 `{@xcode-target-resolution:s-h013}`
 
-DerivedData フォルダー内:
+DerivedData フォルダー内: `.../SourcePackages/checkouts`
 
-```text
-.../SourcePackages/checkouts
-```
+### フォールバック `{@xcode-target-resolution:s-h014}`
 
-### フォールバック `{@xcode-target-resolution:s-h013}`
-
-リポジトリ内 `.build/checkouts` (SwiftPM ローカルビルド) — 存在すれば追加スキャン。
+リポジトリ内 `.build/checkouts` (SwiftPM ローカルビルド): 存在すれば追加スキャン。
 
 ## `project.yml` 手がかり `{@xcode-target-resolution:s-project-yml}`
 
@@ -110,7 +114,7 @@ XcodeGen プロジェクトでは、下記を読み取ります (ベストエフ
 
 パース失敗時は `xcode.scheme` の明示設定にフォールバックします。
 
-## 失敗時メッセージ `{@xcode-target-resolution:s-h015}`
+## 失敗時メッセージ `{@xcode-target-resolution:s-h016}`
 
 stderr に下記を含めます。
 

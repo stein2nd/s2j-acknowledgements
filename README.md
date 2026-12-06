@@ -22,7 +22,7 @@ The generated Markdown can be bundled and displayed using, for example, the `ack
 
 <!-- 
 * **CLI**: `init` / `doctor` / `generate` and JSON Schema configuration (`ack.config.json`)
-* **Presets**: `macos-app` / `wordpress` / `dir` (includes default and `onot.yaml` templates)
+* **Presets**: `macos-app` / `ios-app` / `wordpress` / `dir` (includes default and `onot.yaml` templates)
 * **Pipeline**: Syft (SPDX JSON) → (optional) Feluda → onot (Notice) → Output to specified path on the host
 * **onot**: `init` sets up `./venv/` at the host root and performs a pip installation. `doctor` and `generate` prioritize `onot` within the venv
 * **macOS App**: Resolution of Release `.app` files; Notice headers based on `pipeline.noticeProductName` / `xcode.productName`
@@ -30,10 +30,10 @@ The generated Markdown can be bundled and displayed using, for example, the `ack
  -->
 
 * **CLI**: `init` / `doctor` / `generate` と JSON Schema 設定 (`ack.config.json`)
-* **プリセット**: `macos-app` / `wordpress` / `dir` (デフォルトと `onot.yaml` ひな型同梱)
-* **パイプライン**: Syft (SPDX JSON) → (任意) Feluda → onot (Notice) → ホスト指定パスへ出力
+* **プリセット**: `macos-app` / `ios-app` / `wordpress` / `dir` (デフォルトと `onot.yaml` ひな型同梱)
+* **パイプライン**: Syft (SPDX JSON) → (任意) Feluda → onot (Notice) → ホスト指定パスに出力
 * **onot**: `init` がホストルートの `./venv/` を用意し pip インストール。`doctor` / `generate` は venv 内 `onot` を優先
-* **macOS アプリ**: Release `.app` の解決、`pipeline.noticeProductName` / `xcode.productName` による Notice 見出し
+* **Xcode アプリ (`macos-app` / `ios-app`)**: Release 系 `.app` の解決 (iOS は `Release-iphonesimulator` 等)、`pipeline.noticeProductName` / `xcode.productName` による Notice 見出し
 * **品質**: Vitest、`test:doctor` (ACK フィクスチャ)、ESLint + `tsc6`。tag `v*` で npm 公開 CI
 
 ## License
@@ -89,7 +89,7 @@ npm install -D @s2j/acknowledgements
 ```zsh
 npm install -D @s2j/acknowledgements
 npx s2j-acknowledgements init --preset dir
-# preset: macos-app | wordpress | dir
+# preset: macos-app | ios-app | wordpress | dir
 brew install syft   # If not yet installed ([install.md](docs/install.md))
 npx s2j-acknowledgements doctor --config ack.config.json
 npx s2j-acknowledgements generate --config ack.config.json --dry-run
@@ -125,7 +125,8 @@ npx s2j-acknowledgements generate --config ack.config.json
 
 | Preset | 想定ホスト |
 | --- | --- |
-| `macos-app` | Xcode アプリ (Release `.app` スキャン) |
+| `macos-app` | Xcode macOS アプリ (Release `.app` スキャン) |
+| `ios-app` | Xcode iOS アプリ (シミュレーター/デバイス `.app`。`xcode.sdk` 対応) |
 | `wordpress` | WordPress プラグイン等 |
 | `dir` | 汎用ディレクトリスキャン |
 
@@ -170,7 +171,7 @@ For more details, see the [S2J About Window README](https://github.com/stein2nd/
 
 | コマンド | 説明 |
 | --- | --- |
-| `init --preset <name>` | 設定・`./venv/`・ onot 環境のひな型 (必須: プリセット名) |
+| `init --preset <name>` | 設定、`./venv/`、onot 環境のひな型 (必須: プリセット名) |
 | `doctor [--config path]` | Syft / Python / onot / 推奨バージョンの診断 |
 | `generate [--config path]` | SBOM 収集〜 Notice 生成まで実行 |
 | `generate --dry-run` | 実行コマンドとパスのプレビュー (副作用なし) |
@@ -186,28 +187,48 @@ Original: [docs/cli.md](docs/cli.md).
 <!-- 
 | Document | Content |
 | --- | --- |
-| [docs/specs.md](docs/specs.md) | Specification Index (Master Copy) |
-| [docs/usage.md](docs/usage.md) | Workflow from the Host |
-| [docs/cli.md](docs/cli.md) | Subcommand Specifications |
-| [docs/pipeline.md](docs/pipeline.md) | Syft / Feluda / onot |
-| [docs/presets.md](docs/presets.md) | Preset Definitions |
-| [docs/status.md](docs/status.md) | Implementation Progress |
-| [docs/test-results.md](docs/test-results.md) | Manual E2E Records |
-| [docs/implementation.md](docs/implementation.md) | Task IDs |
-| [docs/publish.md](docs/publish.md) | npm Publishing Instructions |
+| [docs/specs.md](docs/specs.md) | Specification index, canonical matrix, use cases |
+| [docs/naming.md](docs/naming.md) | GitHub / npm / CLI / artifact naming |
+| [docs/domain.md](docs/domain.md) | Domain scope, terms, config merge rules |
+| [docs/cli.md](docs/cli.md) | `init` / `doctor` / `generate`, exit codes |
+| [docs/config-schema.md](docs/config-schema.md) | `ack.config.json`, `onot.yaml` (`xcode.sdk`, etc.) |
+| [docs/presets.md](docs/presets.md) | Four presets: `macos-app` / `ios-app` / `wordpress` / `dir` |
+| [docs/ios-app-preset.md](docs/ios-app-preset.md) | iOS preset design and checklist (ADR-004) |
+| [docs/xcode-target-resolution.md](docs/xcode-target-resolution.md) | Resolving Release `.app` (macOS and iOS) |
+| [docs/pipeline.md](docs/pipeline.md) | Syft → Feluda → onot / `oss-notice`, SPDX merge |
+| [docs/install.md](docs/install.md) | Syft, Python, onot, Feluda prerequisites |
+| [docs/usage.md](docs/usage.md) | Host `package.json` scripts and workflow |
+| [docs/layout.md](docs/layout.md) | Repo layout, `dist/`, `presets/`, schema |
+| [docs/implementation.md](docs/implementation.md) | v1 phase task IDs (P0–P6) |
+| [docs/status.md](docs/status.md) | Progress %, checklists, roadmap |
+| [docs/e2e.md](docs/e2e.md) | Manual E2E (Syft + onot) procedure |
+| [docs/publish.md](docs/publish.md) | npm publish checklist (`v*` tags) |
  -->
 
 | 文書 | 内容 |
 | --- | --- |
-| [docs/specs.md](docs/specs.md) | 仕様索引 (正本) |
-| [docs/usage.md](docs/usage.md) | ホストからのワークフロー |
-| [docs/cli.md](docs/cli.md) | サブコマンド契約 |
-| [docs/pipeline.md](docs/pipeline.md) | Syft / Feluda / onot |
-| [docs/presets.md](docs/presets.md) | プリセット定義 |
-| [docs/status.md](docs/status.md) | 実装進捗 |
-| [docs/test-results.md](docs/test-results.md) | 手動 E2E 記録 |
-| [docs/implementation.md](docs/implementation.md) | タスク ID |
-| [docs/publish.md](docs/publish.md) | npm 公開手順 |
+| [docs/specs.md](docs/specs.md) | 仕様索引・正本マトリックス・参照ユースケース |
+| [docs/naming.md](docs/naming.md) | GitHub / npm / CLI / 成果物の命名 |
+| [docs/domain.md](docs/domain.md) | ドメイン境界、用語、責務、設定マージ規則 |
+| [docs/cli.md](docs/cli.md) | `init` / `doctor` / `generate`、exit code (ACK-001〜007) |
+| [docs/config-schema.md](docs/config-schema.md) | `ack.config.json`・`onot.yaml` フィールド (`xcode.sdk` 等) |
+| [docs/presets.md](docs/presets.md) | プリセット4種 (`macos-app` / `ios-app` / `wordpress` / `dir`) |
+| [docs/ios-app-preset.md](docs/ios-app-preset.md) | iOS preset 設計・実装チェックリスト ([ADR-004](docs/decisions/004-ios-app-preset.md)) |
+| [docs/xcode-target-resolution.md](docs/xcode-target-resolution.md) | macOS / iOS の Release 系 `.app` 解決順序 |
+| [docs/pipeline.md](docs/pipeline.md) | Syft → Feluda → onot / `oss-notice`、SPDX マージ・出力 |
+| [docs/install.md](docs/install.md) | Syft / Python / onot / Feluda の前提インストール |
+| [docs/usage.md](docs/usage.md) | ホストの scripts と運用フロー |
+| [docs/layout.md](docs/layout.md) | リポジトリ構成、`dist/`、`presets/`、schema |
+| [docs/implementation.md](docs/implementation.md) | v1フェーズ別タスク ID (P0〜 P6) |
+| [docs/status.md](docs/status.md) | 実装％・完了条件チェックリスト・ロードマップ |
+| [docs/e2e.md](docs/e2e.md) | 手動 E2E (Syft + onot) 手順 |
+| [docs/publish.md](docs/publish.md) | npm 公開チェックリスト (tag `v*`) |
+
+<!-- 
+Records of manual E2E and production host smoke tests can be found in [docs/test-results.md](docs/test-results.md).
+ -->
+
+手動 E2E / 実ホスト smoke の記録は [docs/test-results.md](docs/test-results.md)。
 
 ## Testing
 

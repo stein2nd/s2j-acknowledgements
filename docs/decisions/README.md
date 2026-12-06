@@ -7,5 +7,6 @@
 | [001](./001-venv-and-init.md) | ホスト `./venv/` と `init` | 採用 (v1) |
 | [002](./002-canonical-sources.md) | 仕様正本マトリックス | 採用 |
 | [003](./003-spdx-merge-and-syft.md) | SPDX マージと Syft 入力 | 採用 (v1) |
+| [004](./004-ios-app-preset.md) | 独立 preset `ios-app` の追加 | 採用 (実装済み) |
 
 新規決定は連番で追加し、[specs.md](../specs.md) の正本表からリンクします。

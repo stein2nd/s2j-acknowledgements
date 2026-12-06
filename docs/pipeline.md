@@ -89,7 +89,7 @@ SPDX ドキュメント ID 等の細部は実装時に SPDX JSON 構造に合わ
 
 * 真のデフォルト値は **`presets/<name>/defaults.json` マージ後** (正本: [presets.md](./presets.md) / `presets/`)
 * 現状: `macos-app` / `wordpress` は `true`、`dir` は `false`
-* **macOS 実ホスト** (Cozy Brew 等): `init --preset macos-app` で Feluda 有効がデフォルト。[install.md](./install.md) で `feluda` を PATH に用意 → `doctor` で確認
+* **macOS 実ホスト** ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 等): `init --preset macos-app` で Feluda 有効がデフォルト。[install.md](./install.md) で `feluda` を PATH に用意 → `doctor` で確認
 * 有効時のみ子プロセスを起動。失敗時は非ゼロ exit で終了 (設定で `feluda.strict` を将来追加可)
 
 ### インストール `{@pipeline:s-h011}`
@@ -106,7 +106,7 @@ feluda --sbom-input {workDir}/sbom.spdx.json --sbom-enriched {workDir}/sbom.spdx
 
 `ack.config.json` の `pipeline.feludaArgs` で置き換え可。`{sbom}` は上記 JSON パスに展開されます。
 
-## Notice エンジン `{@pipeline:s-engine}`
+## Notice エンジン `{@pipeline:s-notice}`
 
 | `pipeline.engine` | 実行体 | 正本 |
 | --- | --- | --- |
@@ -134,13 +134,13 @@ argv は onot と同型です (下記コマンド形)。
 
 ## onot `{@pipeline:s-onot}`
 
-### 入力 `{@pipeline:s-h014}`
+### 入力 `{@pipeline:s-h015}`
 
 * Syft (および Feluda 後) の SPDX JSON
 * `--config` で指定する **onot YAML** (`pipeline.onotConfig`、通常 `onot.yaml`)
 * ファイルが **ない** 場合: v1は **WARN を出し、`--config` なしで onot を試行** (失敗時は exit コードを子プロセスに従う)
 
-### 出力 `{@pipeline:s-h015}`
+### 出力 `{@pipeline:s-h016}`
 
 onot v1.2.x の `generate -o` は **ディレクトリ** です。配下に `OSS_Notice_*.md` が1件できます。CLI は最新の `.md` を `{output}` にコピーします。
 
@@ -158,7 +158,7 @@ onot generate -i {workDir}/sbom.spdx.json -f md --config {onotConfigPath} -o {wo
 
 onot は PyPI 製です。実行ファイルは **`{host}/venv/bin/onot` を優先** (なければ PATH)。構築は [install.md](./install.md) の `init` 手順が正本です。
 
-## 作業ディレクトリ `{@pipeline:s-h018}`
+## 作業ディレクトリ `{@pipeline:s-h019}`
 
 CLI は生成前に `workDir` を作成し、終了時に `--keep-intermediate` がない限り、中間ファイル削除を試みます (削除失敗は警告のみ)。
 
@@ -167,7 +167,7 @@ CLI は生成前に `workDir` を作成し、終了時に `--keep-intermediate` 
 | `build/oss-notice/` (設定 `workDir`) | 中間 SBOM、onot 出力 | **ignore 推奨** |
 | ホスト指定 `output` | 最終 `ACKNOWLEDGEMENTS.md` (onot `.md` のコピー先) | ホスト方針 (多くは commit) |
 
-## エラー処理 `{@pipeline:s-h019}`
+## エラー処理 `{@pipeline:s-h020}`
 
 | 状況 | 挙動 |
 | --- | --- |
@@ -176,7 +176,7 @@ CLI は生成前に `workDir` を作成し、終了時に `--keep-intermediate` 
 | 出力先が既存ファイル | デフォルトは **オーバーライト** (生成物の性質上)。`--dry-run` 時は書かない |
 | ターゲット未解決 (`.app` 等) | 人間可読な解決手順を stderr に出し、exit `2` |
 
-## `@s2j/oss-notice` (`engine: "oss-notice"`) `{@pipeline:s-oss-notice}`
+## `@s2j/oss-notice` (`engine: "oss-notice"`) `{@pipeline:s-s2j-oss-notice-engine-oss-notice}`
 
 [@s2j/oss-notice](https://github.com/stein2nd/s2j-oss-notice) は onot 互換の `generate` argv を提供します。入力・出力・`onot.yaml` は onot 節と同じです。
 

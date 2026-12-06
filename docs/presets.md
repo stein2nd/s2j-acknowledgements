@@ -7,7 +7,8 @@
 
 | 名前 | 用途 | v1 |
 | --- | --- | --- |
-| `macos-app` | Xcode / XcodeGen の macOS アプリ (Cozy Brew 等) | **必須** |
+| `macos-app` | Xcode / XcodeGen の macOS アプリ ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 等) | **必須** |
+| `ios-app` | Xcode / XcodeGen の iOS アプリ (シミュレーター/デバイス `.app`) | **必須** ([ios-app-preset.md](./ios-app-preset.md)、[ADR004](./decisions/004-ios-app-preset.md)) |
 | `wordpress` | WordPress プラグイン (Composer / npm 混在) | **推奨** |
 | `dir` | 任意ディレクトリスキャン | **必須** |
 
@@ -47,9 +48,31 @@ Release ビルド済み `.app` と、Swift Package Manager の checkouts など�
 * `.app` のみの Syft スキャンではエントリーが少なすぎる場合がある → **マージ必須** とドキュメント化済み
 * CI では `xcode.appPath` または `ACK_APP` の明示を推奨
 
-## `wordpress` `{@presets:s-wordpress}`
+## `ios-app` `{@presets:s-ios-app}`
 
 ### 目的 `{@presets:s-h009}`
+
+[Xcode iOS](https://github.com/stein2nd/s2j-package-dashboard) ホスト向け。`macos-app` と **同じ Syft → Feluda → Notice パイプライン** を使い、ターゲット解決と同梱 defaults だけ iOS 向けにする ([ADR004](./decisions/004-ios-app-preset.md))。
+
+### スキャン (デフォルト) `{@presets:s-h010}`
+
+| 設定 | 値 (`presets/ios-app/defaults.json`) |
+| --- | --- |
+| `xcode.configuration` | `Release-iphonesimulator` (実機ビルド時はホストが `Release-iphoneos` に変更) |
+| `xcode.sdk` | `iphonesimulator` (`macos-app` defaults には **キーなし**) |
+| その他 `scan` / `pipeline` | `macos-app` と同型 |
+
+### ターゲット解決 `{@presets:s-h011}`
+
+[xcode-target-resolution.md](./xcode-target-resolution.md) の iOS 節。DerivedData は `Build/Products/Release-iphonesimulator/*.app` 等、`configuration` 文字列をそのまま使う。
+
+### 実装・手順の正本 `{@presets:s-h012}`
+
+背景、コードタッチ一覧、テスト計画: [ios-app-preset.md](./ios-app-preset.md) (Issue [提案: preset に ios-app / android-app を追加し、Xcode / Gradle ホストの Acknowledgements 生成を正規化する](https://github.com/stein2nd/s2j-acknowledgements/issues/1))。
+
+## `wordpress` `{@presets:s-wordpress}`
+
+### 目的 `{@presets:s-h014}`
 
 **配布物に含まれる** サードパーティーコンポーネントを SBOM に反映します。
 典型例は `composer install` 後の **`vendor/`** (推移依存含む) と、同梱するビルド成果物・手動同梱ライブラリです。
@@ -58,10 +81,10 @@ Release ビルド済み `.app` と、Swift Package Manager の checkouts など�
 `composer.json` の `require` だけ、または `package.json` の `dependencies` / `devDependencies` 列挙だけでは、配布 zip の実体とずれたり、推移依存・各パッケージの LICENSE が漏れたりするため、**v1デフォルトには使いません**。
 軽量化したい場合は、下記「Composer」の `composer.lock` を検討し、マニフェストのみモードは将来拡張または `scanPaths` 明示にとどめます。
 
-### スキャン (デフォルト) `{@presets:s-h010}`
+### スキャン (デフォルト) `{@presets:s-h015}`
 
 デフォルトの `scanPaths` (プリセット同梱 `defaults.json` 案): `[".", "vendor"]`。
-ルート `.` スキャン時は `scan.exclude` で少なくとも `vendor/**`・`node_modules/**` を除外し、`vendor` は別パスとして1回だけスキャンします。
+ルート `.` スキャン時は `scan.exclude` で少なくとも `vendor/**`、`node_modules/**` を除外し、`vendor` は別パスとして1回だけスキャンします。
 
 | 対象 | デフォルト | 備考 |
 | --- | --- | --- |
@@ -93,31 +116,35 @@ Release ビルド済み `.app` と、Swift Package Manager の checkouts など�
 PHP / Composer 主体ではライセンス穴が出やすいため、**`presets/wordpress/defaults.json` は `pipeline.feluda: true`** とします。`macos-app` も配布品質のため `true`。`dir` は `false`。
 ホストの `ack.config.json` でオーバーライト可能です。
 
-### 出力 `{@presets:s-h014}`
+### 出力 `{@presets:s-h019}`
 
-多くはプラグインルートの `ACKNOWLEDGEMENTS.md`。
-配布 zip に同梱するかはホストのリリース手順に任せます。
+多くはプラグインルートの `ACKNOWLEDGEMENTS.md` です。配布 zip に同梱するかは、ホストのリリース手順に任せます。
 
 ## `dir` `{@presets:s-dir}`
 
-### 目的 `{@presets:s-h016}`
+### 目的 `{@presets:s-h021}`
 
-汎用リポジトリ向け。`scanPaths` で Syft に渡すディレクトリを列挙します。
+汎用リポジトリ向けです。`scanPaths` で Syft に渡すディレクトリを列挙します。
 
-### デフォルト `{@presets:s-h017}`
+### デフォルト `{@presets:s-h022}`
 
-`scanPaths: ["./"]` — ホストが `vendor` / `node_modules` を含めるかは明示的に `scanPaths` で制御します。
+`scanPaths: ["./"]` — ホストが `vendor` / `node_modules` を含めるかは、明示的に `scanPaths` で制御します。
 
-## プリセットの適用順序 `{@presets:s-h018}`
+## プリセットの適用順序 `{@presets:s-h023}`
 
 1. パッケージ内 `presets/<name>/defaults.json` (同梱・**機械可読の正本**)
 2. ホストの `ack.config.json` でオーバーライト (詳細は [domain.md](./domain.md) のマージ規則)
 
-## パッケージレイアウト (予定) `{@presets:s-h019}`
+## パッケージレイアウト `{@presets:s-h024}`
+
+`onot.yaml.example` は各プリセット直下、または `presets/shared/` から **`init`** が未存在時のみ `onot.yaml` にコピーします (v1)。
 
 ```text
 presets/
 ├── macos-app/
+│   ├── defaults.json
+│   └── onot.yaml.example
+├── ios-app/
 │   ├── defaults.json
 │   └── onot.yaml.example
 ├── wordpress/
@@ -128,5 +155,3 @@ presets/
 └── shared/
     └── onot.yaml.example   # dir 等のフォールバック
 ```
-
-`onot.yaml.example` は各プリセット直下、または `presets/shared/` から **`init`** が未存在時のみ `onot.yaml` にコピーします (v1)。

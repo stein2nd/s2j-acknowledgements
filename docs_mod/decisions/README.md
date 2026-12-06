@@ -4,5 +4,6 @@
 
 | ID | タイトル | 状態 |
 | --- | --- | --- |
+| [004](./004-ios-app-preset.md) | → [docs/decisions/004-ios-app-preset.md](../../docs/decisions/004-ios-app-preset.md) | 採用 |
 
-新規決定は連番で追加し、[specs.md](../specs.md) の正本表からリンクします。
+新規決定は連番で追加し、[specs.md](../../docs/specs.md) の正本表からリンクします。
