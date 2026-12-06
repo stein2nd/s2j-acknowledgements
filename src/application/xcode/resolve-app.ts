@@ -48,8 +48,7 @@ export function resolveMacAppPath(
   const attempts: string[] = [];
   const cfg = xcode ?? {};
   const preset = options.preset ?? "macos-app";
-  const defaultConfiguration =
-    preset === "ios-app" ? "Release-iphonesimulator" : "Release";
+  const defaultConfiguration = preset === "ios-app" ? "Release-iphonesimulator" : "Release";
   const configuration = cfg.configuration ?? defaultConfiguration;
 
   const explicit = cfg.appPath ?? process.env.ACK_APP;

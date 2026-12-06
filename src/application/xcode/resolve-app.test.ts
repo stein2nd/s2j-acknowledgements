@@ -55,7 +55,11 @@ describe("resolveMacAppPath", () => {
   });
 
   it("formats failure with preset name in headline", () => {
-    const message = formatResolveFailure(["explicit missing"], "ios-app", "Release-iphonesimulator");
+    const message = formatResolveFailure(
+      ["explicit missing"],
+      "ios-app",
+      "Release-iphonesimulator",
+    );
     expect(message).toContain("ios-app: could not resolve .app");
     expect(message).toContain("Release-iphonesimulator");
   });
