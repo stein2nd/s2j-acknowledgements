@@ -2,6 +2,16 @@
 
 ## unreleased
 
+## 0.1.20 - 2026-12-06
+
+### Fixed
+
+* **CI dist-zip:** `presets/ios-app/defaults.json` と Xcode `resolve-app` 系を Prettier 整形 (`format:check` 未通過で tag `v0.1.19` の zip workflow が Lint で停止していた問題)。CLI 挙動の変更なし
+
+### Changed
+
+* **`npm run lint`:** `format:check` を含め、ローカルで dist-zip と同型の整形検査を通す
+
 ## 0.1.19 - 2026-12-06
 
 ### Added
