@@ -14,7 +14,9 @@
 
 ### Changed
 
-* **docs:** SPDX 前処理・`{SCAN:app}` 製品行を [pipeline.md](./docs/pipeline.md) 正本に同期 ([ADR-003](./docs/decisions/003-spdx-merge-and-syft.md)、[config-schema.md](./docs/config-schema.md)、[presets.md](./docs/presets.md)、[status.md](./docs/status.md))
+* **docs:** [test-results.md](./docs/test-results.md) に [S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard) 手動 E2E 行 (`preset: ios-app`、`0.1.21`、`ack:generate:skip-build` → `sync-ack-host-from-package.mjs`)。[ios-app-preset.md](./docs/ios-app-preset.md) 残タスク完了、[status.md](./docs/status.md) ロードマップ (Issue #1の iOS 節)、次アクション更新
+
+* **docs:** SPDX 前処理、`{SCAN:app}` 製品行を [pipeline.md](./docs/pipeline.md) 正本に同期 ([ADR-003](./docs/decisions/003-spdx-merge-and-syft.md)、[config-schema.md](./docs/config-schema.md)、[presets.md](./docs/presets.md)、[status.md](./docs/status.md))
 
 ## 0.1.20 - 2026-12-06
 

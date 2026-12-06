@@ -4,7 +4,7 @@
 
 索引は [specs.md](./specs.md) です。タスク ID の正本は [implementation.md](./implementation.md) です。
 
-**npm:** `@s2j/acknowledgements` **0.1.20** (`latest`、tag `v0.1.20`)
+**npm:** `@s2j/acknowledgements` **0.1.21** (`latest`、tag `v0.1.21`)
 
 **v1到達 (2026-11-13):** `dir` 手動 E2E、npm 公開、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `init` / `doctor` / `generate` / Resources 同梱 / [S2J About Window](https://github.com/stein2nd/s2j-about-window) の License、Acknowledgements 表示まで確認 ([test-results.md](./test-results.md))。
 
@@ -137,13 +137,13 @@
 * [x] P5-01: [examples/cozy-brew](../examples/cozy-brew/) `ack.config.json` (`scheme` / `productName`: **CozyBrewApp**)。[examples/dir](../examples/dir/)、[examples/wordpress-plugin](../examples/wordpress-plugin/) に `noticeProductName` 例
 * [x] P5-02: `package.json.scripts.example` (`ack:*`)
 * [x] P5-03: [examples/wordpress-plugin](../examples/wordpress-plugin/) README 付き例
-* [x] P5-04: npm 公開 ([publish.md](./publish.md)、**latest v0.1.20**)
+* [x] P5-04: npm 公開 ([publish.md](./publish.md)、**latest v0.1.21**)
 
 ### ドキュメント・リリース `{@status:s-h015}`
 
 * [x] P6-01: `docs_mod/` 確定版を `docs/` に移行
 * [x] P6-02: README クイックスタート ([README.md](../README.md))
-* [x] P6-03: CHANGELOG / Git tag **v0.1.0… v0.1.20**
+* [x] P6-03: CHANGELOG / Git tag **v0.1.0… v0.1.21**
 
 ### 品質、CI `{@status:s-ci}`
 
@@ -165,7 +165,7 @@
 | G2 | `docs-lint` CI | 姉妹 Docs Linter 同型 (任意) |
 | G3 | Windows ターゲット解決 | v1非目標 |
 | G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 済** — generate + About で表・長文 License 表示まで ([test-results.md](./test-results.md) 2026-11-13に UI 行)。**WordPress 実ホストは未** |
-| G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **v0.1.20** |
+| G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.1.21** |
 
 ## 補足 `{@status:s-h018}`
 
@@ -194,7 +194,8 @@
 17. **0.1.18** — 済 (Notice エンジン、ホスト License 補完)
 18. **0.1.19** — 済 (`ios-app` preset、[ios-app-preset.md](./ios-app-preset.md)、[ADR004](./decisions/004-ios-app-preset.md))
 19. **0.1.20** — 済 (dist-zip Prettier、`npm run lint` に `format:check`)
-20. **0.1.21 (予定)** — SPDX `{SCAN:app}` 製品行リネーム ([pipeline.md](./pipeline.md))。Package Dashboard 手動 E2E 後 [test-results.md](./test-results.md) 追記
+20. **0.1.21** — 済 (SPDX `{SCAN:app}` 製品行、[pipeline.md](./pipeline.md))
+21. **Issue #1 (iOS 節)** — 済 (`ios-app` preset v0.1.19〜 v0.1.21、[S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard) 手動 `generate` 記録 [test-results.md](./test-results.md) 2026-12-06)
 
 ## Backlog: `preset: android-app` 着手前に確定すること `{@status:s-backlog-preset-android-app}`
 
@@ -221,6 +222,6 @@ iOS の課題は **同じ Syft パイプライン上の Products パス差** で
 
 | 優先 | 内容 |
 | --- | --- |
-| **高** | **v0.1.21のリリース:** `{SCAN:app}` 修正の tag / npm publish。[S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard) で `preset: ios-app` + 製品行の手動 E2E ([test-results.md](./test-results.md)) |
-| 中 | Package Dashboard: `ack.config.json` の `noticeProductName` / `xcode.productName` を実 `.app` / marketing 名とそろえる |
+| **高** | **Issue #1:** `android-app` / Gradle preset の ADR とスパイク ([Backlog](#status-backlog-preset-android-app))。iOS 節は upstream 済 — issue は Android まで **open** 推奨 |
+| 中 | [S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard): `ack-generate-ios.sh` 縮小、About Acknowledgements の smoke を [test-results.md](./test-results.md) に任意追記 |
 | 低 | WordPress 実ホストで `wordpress` プリセット `generate` を [test-results.md](./test-results.md) に1行追記 |

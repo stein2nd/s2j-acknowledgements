@@ -114,7 +114,7 @@ presets/ios-app/onot.yaml.example   # 省略時は、shared を init がコピ�
 
 * [x] [cli.md](./cli.md): `init --preset ios-app`
 * [x] [README.md](../README.md): Presets 表
-* [ ] [test-results.md](./test-results.md): Package Dashboard 手動 E2E 行 (upstream リリース後)
+* [x] [test-results.md](./test-results.md): Package Dashboard 手動 E2E 行 (`@s2j/acknowledgements` **0.1.21**、`ack:generate:skip-build`、2026-12-06)
 
 ## テスト計画 `{@ios-app-preset:s-h016}`
 
@@ -128,9 +128,13 @@ presets/ios-app/onot.yaml.example   # 省略時は、shared を init がコピ�
 
 ## Package Dashboard への移行 (upstream リリース後) `{@ios-app-preset:s-package-dashboard-upstream}`
 
-1. `ack.config.json`: `preset: ios-app`、`xcode.sdk`、`xcode.productName: PackageDashboard.app`
-2. `ack-generate-ios.sh`: ビルドのみ残すか検討
-3. `npm run ack:generate` を CLI 直たたき一本化 (目標)
+**済 (2026-12-06):** ホストで `preset: ios-app` + `@s2j/acknowledgements` **v0.1.21**、`npm run ack:generate:skip-build` で Notice 生成 → `sync-ack-host-from-package.mjs` で Resources に ([test-results.md](./test-results.md))。
+
+**残 (ホストリポジトリ側):**
+
+1. `ack-generate-ios.sh` をビルド専用に縮小するか、`ACK_APP` 依存を減らす
+2. Release ビルド込みの `ack:generate` 一本化 (任意)
+3. About で Acknowledgements 表表示の smoke (未記録なら [test-results.md](./test-results.md) に追記)
 
 ## 関連正本 `{@ios-app-preset:s-h018}`
 
