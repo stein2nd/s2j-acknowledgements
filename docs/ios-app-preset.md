@@ -81,7 +81,7 @@ resolveScanTargets
 
 ### 4. `xcode.productName` と Notice 見出し `{@ios-app-preset:s4}`
 
-既存ルールを踏襲します。`pipeline.noticeProductName` は marketing 名です。ホスト側 `sync-ack-host-from-package.mjs` 等は別レイヤです。
+既存ルールを踏襲します。`pipeline.noticeProductName` は marketing 名です。`.app` スキャン後の SPDX では、匿名化された `{SCAN:app}` 行をこの製品名にリネームしてからパス型行を落とすため、Components のホストアプリ行と [pipeline.md](./pipeline.md) のホスト License 補完が一致します (例: `PackageDashboard.app` / `S2J Package Dashboard`)。ホスト側 `sync-ack-host-from-package.mjs` 等は別レイヤです。
 
 ## 同梱ファイル (新規) `{@ios-app-preset:s-h012}`
 

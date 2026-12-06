@@ -12,6 +12,7 @@ import {
   prepareSpdxFile,
   pruneNoticeDenylistPackages,
   prunePathLikePackages,
+  renameAnonymizedAppRootPackages,
   SPDX_GENERIC_DOCUMENT_NAME,
   spdxDocumentNameFromProductName,
 } from "./spdx-anonymize.js";
@@ -50,6 +51,21 @@ describe("spdx-anonymize", () => {
     expect(isPathLikePackageName("{SCAN:spm-checkouts}/foo")).toBe(true);
     expect(isPathLikePackageName("s2j-about-window")).toBe(false);
     expect(isPathLikePackageName("actions/checkout")).toBe(false);
+  });
+
+  it("renames anonymized app scan root before pruning path-like names", () => {
+    const doc = {
+      packages: [
+        { name: "{SCAN:app}", versionInfo: "0.0.6", licenseDeclared: "NOASSERTION" },
+        { name: "docs-linter", versionInfo: "1.0.4" },
+      ],
+    };
+    expect(renameAnonymizedAppRootPackages(doc, "S2J Package Dashboard")).toBe(1);
+    expect(prunePathLikePackages(doc)).toBe(0);
+    expect((doc.packages as { name: string }[]).map((p) => p.name)).toEqual([
+      "S2J Package Dashboard",
+      "docs-linter",
+    ]);
   });
 
   it("prunes path-like packages from SPDX", () => {

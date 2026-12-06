@@ -2,6 +2,20 @@
 
 ## unreleased
 
+## 0.1.21 - 2026-12-06
+
+### Fixed
+
+* **SPDX 前処理 (`prepareSpdxFile`):** Syft が `.app` スキャンで出す匿名化ルート行 `{SCAN:app}` が、`prunePathLikePackages` で削除されていた問題。Notice 製品名 (`pipeline.noticeProductName` / `xcode.productName` → SPDX `documentName`) にリネームしてからパス型行を除去する (`renameAnonymizedAppRootPackages`)。ホスト `package.json` の License 補完と onot Components の製品行を維持 (iOS / macOS `.app` スキャン向け)
+
+### Added
+
+* **Vitest:** `{SCAN:app}` → 製品名リネーム後にパス型パッケージ行が落ちないこと
+
+### Changed
+
+* **docs:** SPDX 前処理・`{SCAN:app}` 製品行を [pipeline.md](./docs/pipeline.md) 正本に同期 ([ADR-003](./docs/decisions/003-spdx-merge-and-syft.md)、[config-schema.md](./docs/config-schema.md)、[presets.md](./docs/presets.md)、[status.md](./docs/status.md))
+
 ## 0.1.20 - 2026-12-06
 
 ### Fixed

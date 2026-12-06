@@ -48,7 +48,7 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | --- | --- | --- |
 | CLI 契約 (`init` / `doctor` / `generate`) | [cli.md](./cli.md) | 要約・例のみ |
 | 設定フィールド | [config-schema.md](./config-schema.md) + `schema/ack.config.schema.json` | JSON 例 |
-| Syft / マージ / 成果物コピー | [pipeline.md](./pipeline.md) | 概念リンク |
+| Syft / マージ / SPDX 前処理 / 成果物コピー | [pipeline.md](./pipeline.md) | 概念リンク |
 | プリセットデフォルト値 | [presets.md](./presets.md) + `presets/<name>/defaults.json` | config 例は同期 |
 | 外部ツール、venv | [install.md](./install.md) + `config/recommended-tools.json` | `doctor` メッセージ |
 | Xcode `.app` 解決 | [xcode-target-resolution.md](./xcode-target-resolution.md) | — |

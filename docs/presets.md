@@ -47,6 +47,7 @@ Release ビルド済み `.app` と、Swift Package Manager の checkouts など�
 
 * `.app` のみの Syft スキャンではエントリーが少なすぎる場合がある → **マージ必須** とドキュメント化済み
 * CI では `xcode.appPath` または `ACK_APP` の明示を推奨
+* Notice のホストアプリ行と License 補完には `pipeline.noticeProductName` または `xcode.productName` が必要 (`{SCAN:app}` 製品行リネーム。未設定時は除去されやすい) — [pipeline.md](./pipeline.md)
 
 ## `ios-app` `{@presets:s-ios-app}`
 

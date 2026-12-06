@@ -4,9 +4,9 @@
 
 索引は [specs.md](./specs.md) です。タスク ID の正本は [implementation.md](./implementation.md) です。
 
-**npm:** `@s2j/acknowledgements` **0.1.18** (`latest`、tag `v0.1.18`)
+**npm:** `@s2j/acknowledgements` **0.1.20** (`latest`、tag `v0.1.20`)
 
-**v1到達 (2026-11-13):** `dir` 手動 E2E、npm 公開・[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `init` / `doctor` / `generate` / Resources 同梱 / [S2J About Window](https://github.com/stein2nd/s2j-about-window) の License、Acknowledgements 表示まで確認 ([test-results.md](./test-results.md))。
+**v1到達 (2026-11-13):** `dir` 手動 E2E、npm 公開、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `init` / `doctor` / `generate` / Resources 同梱 / [S2J About Window](https://github.com/stein2nd/s2j-about-window) の License、Acknowledgements 表示まで確認 ([test-results.md](./test-results.md))。
 
 ## 仕様書 (参照元) `{@status:s-h001}`
 
@@ -123,7 +123,7 @@
 * [x] P4-05: `workDir` ポリシー (`output` 外はディレクトリ削除、内側は中間のみ)
 * [x] P4-06: `--dry-run`、`--verbose`、`--keep-intermediate`、`--skip-feluda`
 * [x] スキャン対象解決 (`dir` / `wordpress` / `macos-app` / `ios-app` + [§Xcode 解決](#status-xcode))
-* [x] SPDX 前処理 (`prepareSpdxFile`: パス匿名化、`pipeline.noticeProductName` / `xcode.productName` → onot 見出し、generic WARN)
+* [x] SPDX 前処理 (`prepareSpdxFile`: パス匿名化、製品名 → onot 見出し、**`{SCAN:app}` → 製品名リネーム** 後にパス型行除去、ホスト License 補完、generic WARN) — [pipeline.md](./pipeline.md)
 * [x] `generate` デフォルト設定 `{cwd}/ack.config.json` (`doctor` と同型、ACK-002)
 * [x] `macos-app` デフォルト: `scan.exclude` (`.github` 等)、`pipeline.feluda: true`、`noticeDenylist` (CI Action)
 
@@ -137,13 +137,13 @@
 * [x] P5-01: [examples/cozy-brew](../examples/cozy-brew/) `ack.config.json` (`scheme` / `productName`: **CozyBrewApp**)。[examples/dir](../examples/dir/)、[examples/wordpress-plugin](../examples/wordpress-plugin/) に `noticeProductName` 例
 * [x] P5-02: `package.json.scripts.example` (`ack:*`)
 * [x] P5-03: [examples/wordpress-plugin](../examples/wordpress-plugin/) README 付き例
-* [x] P5-04: npm 公開 ([publish.md](./publish.md)、**latest v0.1.18**)
+* [x] P5-04: npm 公開 ([publish.md](./publish.md)、**latest v0.1.20**)
 
 ### ドキュメント・リリース `{@status:s-h015}`
 
 * [x] P6-01: `docs_mod/` 確定版を `docs/` に移行
 * [x] P6-02: README クイックスタート ([README.md](../README.md))
-* [x] P6-03: CHANGELOG / Git tag **v0.1.0… v0.1.18**
+* [x] P6-03: CHANGELOG / Git tag **v0.1.0… v0.1.20**
 
 ### 品質、CI `{@status:s-ci}`
 
@@ -165,7 +165,7 @@
 | G2 | `docs-lint` CI | 姉妹 Docs Linter 同型 (任意) |
 | G3 | Windows ターゲット解決 | v1非目標 |
 | G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 済** — generate + About で表・長文 License 表示まで ([test-results.md](./test-results.md) 2026-11-13に UI 行)。**WordPress 実ホストは未** |
-| G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.1.18** |
+| G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **v0.1.20** |
 
 ## 補足 `{@status:s-h018}`
 
@@ -192,7 +192,9 @@
 15. **0.1.16** — 済 (devDependencies 更新)
 16. **0.1.17** — 済 (TypeScript6 / `@typescript/native`)
 17. **0.1.18** — 済 (Notice エンジン、ホスト License 補完)
-18. **0.1.19 (実装済み・未 publish)** — `ios-app` preset ([ios-app-preset.md](./ios-app-preset.md)、[ADR004](./decisions/004-ios-app-preset.md))。CHANGELOG `unreleased` 参照
+18. **0.1.19** — 済 (`ios-app` preset、[ios-app-preset.md](./ios-app-preset.md)、[ADR004](./decisions/004-ios-app-preset.md))
+19. **0.1.20** — 済 (dist-zip Prettier、`npm run lint` に `format:check`)
+20. **0.1.21 (予定)** — SPDX `{SCAN:app}` 製品行リネーム ([pipeline.md](./pipeline.md))。Package Dashboard 手動 E2E 後 [test-results.md](./test-results.md) 追記
 
 ## Backlog: `preset: android-app` 着手前に確定すること `{@status:s-backlog-preset-android-app}`
 
@@ -219,6 +221,6 @@ iOS の課題は **同じ Syft パイプライン上の Products パス差** で
 
 | 優先 | 内容 |
 | --- | --- |
-| **高** | **v0.1.19のリリース:** version bump、tag、`npm publish`、Package Dashboard で `preset: ios-app` 手動 E2E ([test-results.md](./test-results.md)) |
-| 中 | [S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard) で upstream 後に `preset: ios-app` に移行、[test-results.md](./test-results.md) 追記 |
+| **高** | **v0.1.21のリリース:** `{SCAN:app}` 修正の tag / npm publish。[S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard) で `preset: ios-app` + 製品行の手動 E2E ([test-results.md](./test-results.md)) |
+| 中 | Package Dashboard: `ack.config.json` の `noticeProductName` / `xcode.productName` を実 `.app` / marketing 名とそろえる |
 | 低 | WordPress 実ホストで `wordpress` プリセット `generate` を [test-results.md](./test-results.md) に1行追記 |

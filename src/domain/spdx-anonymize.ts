@@ -74,6 +74,33 @@ export function isPathLikePackageName(name: string): boolean {
   return false;
 }
 
+/**
+ * Syft often emits the scanned `.app` as a path-shaped `packages[].name`. After anonymization
+ * that becomes `{SCAN:app}` and would be removed by {@link prunePathLikePackages}. Rename the
+ * app-root row to the Notice product name so host license patching and onot Components work.
+ */
+export function renameAnonymizedAppRootPackages(
+  doc: Record<string, unknown>,
+  productPackageName: string | undefined,
+): number {
+  const want = productPackageName?.trim();
+  if (!want) return 0;
+  const packages = doc.packages;
+  if (!Array.isArray(packages)) return 0;
+
+  let renamed = 0;
+  for (const pkg of packages) {
+    if (!pkg || typeof pkg !== "object") continue;
+    const rec = pkg as Record<string, unknown>;
+    const name = rec.name;
+    if (typeof name !== "string") continue;
+    if (name.trim() !== "{SCAN:app}") continue;
+    rec.name = want;
+    renamed++;
+  }
+  return renamed;
+}
+
 export function prunePathLikePackages(doc: Record<string, unknown>): number {
   const packages = doc.packages;
   if (!Array.isArray(packages)) return 0;
@@ -168,6 +195,8 @@ export function prepareSpdxFile(
     const want = options.documentName?.trim();
     anon.name = want ? want : SPDX_GENERIC_DOCUMENT_NAME;
   }
+
+  renameAnonymizedAppRootPackages(anon, options.documentName);
 
   const droppedPathPackages = prunePathLikePackages(anon);
   const noticeDenylist = options.noticeDenylist ?? [];

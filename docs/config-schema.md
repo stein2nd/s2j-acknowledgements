@@ -56,6 +56,8 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 | `pipeline.applyHostPackageLicense` | boolean | いいえ | デフォルト `true`。`false` でホスト `package.json` → SPDX ホスト行の License 補完を無効化 |
 | `pipeline.hostPackageJson` | string | いいえ | デフォルト `package.json`。ホストルート相対。`license` フィールドを SPDX に反映 |
 | `pipeline.hostPackageLicense` | string | いいえ | 明示 SPDX ID。設定時は `hostPackageJson` を読まない |
+
+`macos-app` / `ios-app` で `.app` を Syft スキャンすると、SPDX 前処理で匿名化された **`{SCAN:app}`** 行を、上記製品名と同じ `packages[].name` にリネームしてからパス型行を除去します。License 補完の突き合わせキーもこの名前です ([pipeline.md](./pipeline.md) § SPDX 前処理)。
 | `pipeline.onotFormat` | string | いいえ | v1は `md` のみ |
 | `pipeline.onotConfig` | string | いいえ | onot 設定 YAML へのパス |
 | `syft` | object | いいえ | Syft 追加引数 (上級者向け) |
