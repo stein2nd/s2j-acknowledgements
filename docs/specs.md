@@ -50,6 +50,7 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | 設定フィールド | [config-schema.md](./config-schema.md) + `schema/ack.config.schema.json` | JSON 例 |
 | Syft / マージ / SPDX 前処理 / 成果物コピー | [pipeline.md](./pipeline.md) | 概念リンク |
 | プリセットデフォルト値 | [presets.md](./presets.md) + `presets/<name>/defaults.json` | config 例は同期 |
+| `onot.yaml.example` 正本 (oss-notice 同期) | [presets.md](./presets.md) (`{@presets:s-onot-yaml-sync}`) + [ADR-006](./decisions/006-onot-yaml-sync.md) | `presets/**/onot.yaml.example` |
 | 外部ツール、venv | [install.md](./install.md) + `config/recommended-tools.json` | `doctor` メッセージ |
 | Xcode `.app` 解決 | [xcode-target-resolution.md](./xcode-target-resolution.md) | — |
 | 設計決定ログ | [decisions/](./decisions/) | ADR 参照 |
@@ -67,7 +68,7 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | [domain.md](./domain.md) | ドメイン境界、用語、非責務 |
 | [pipeline.md](./pipeline.md) | Syft / Feluda / onot の直列パイプライン |
 | [cli.md](./cli.md) | サブコマンド、`init` / `doctor` / `generate`、exit code |
-| [decisions/](./decisions/) | ADR (venv、正本、Syft マージ等) |
+| [decisions/](./decisions/) | ADR (venv、正本、Syft マージ、`onot.yaml` 同期等) |
 | [config-schema.md](./config-schema.md) | `ack.config.json` と共有 `onot.yaml` |
 | [presets.md](./presets.md) | `macos-app` / `ios-app` / `wordpress` / `dir` |
 | [ios-app-preset.md](./ios-app-preset.md) | `ios-app` 実装手順 (Issue #1) |

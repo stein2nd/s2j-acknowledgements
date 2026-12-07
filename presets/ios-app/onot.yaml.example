@@ -1,5 +1,9 @@
-# iOS app host — customize before `generate`.
-# See presets/shared/onot.yaml.example and https://github.com/sktelecom/onot
+# Host preset: ios-app (Xcode iOS app)
+# Notice: @s2j/oss-notice (ack.config.json pipeline.engine: oss-notice). Fill company: before generate.
+# Copied by: s2j-acknowledgements init --preset ios-app
+#            npx @s2j/oss-notice init --preset ios-app (ADR-006 phase C; byte-sync with this file)
+# Schema: onot v1.2.x — company: — https://github.com/stein2nd/s2j-acknowledgements/blob/main/docs/config-schema.md
+# Legacy engine: onot (venv) — https://github.com/stein2nd/onot — not required for oss-notice
 
 company:
   organization: ""

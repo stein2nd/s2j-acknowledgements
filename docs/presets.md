@@ -156,3 +156,21 @@ presets/
 └── shared/
     └── onot.yaml.example   # dir 等のフォールバック
 ```
+
+### `onot.yaml.example` と S2J OSS Notice (ADR-006フェーズ C) `{@presets:s-onot-yaml-sync}`
+
+`presets/**/onot.yaml.example` は **配布正本 (パス固定・バイト同期)** です。コメントはホスト向けの説明であり、同期の真値は file 内容です。決定の全文は [ADR-006](./decisions/006-onot-yaml-sync.md)。
+
+* **Ack** `init --preset <name>` — `onot.yaml` がないときのみコピー ([cli.md](./cli.md))。既存 file は上書きしない
+* **@s2j/oss-notice** `init --preset <name>` — prepack で本パスから複製 (姉妹)。`--force` で上書き可。Ack `init` の二重実装はしない ([oss-notice ADR-004 G2](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/004-doctor-and-init-scope.md))
+
+[Issue #2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) の「4preset + shared」= preset ID4種をカバーする **次の4ファイル** (`dir` 専用 example なし):
+
+| `--preset` | コピー元 (`onot.yaml.example`) |
+| --- | --- |
+| `macos-app` | `presets/macos-app/` |
+| `ios-app` | `presets/ios-app/` |
+| `wordpress` | `presets/wordpress/` |
+| `dir` | `presets/shared/` |
+
+パスまたは preset ID を変える場合は、姉妹契約テストと合わせ **CHANGELOG に破壊的変更** として記載する。

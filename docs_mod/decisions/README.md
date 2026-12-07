@@ -5,5 +5,6 @@
 | ID | タイトル | 状態 |
 | --- | --- | --- |
 | [004](./004-ios-app-preset.md) | → [docs/decisions/004-ios-app-preset.md](../../docs/decisions/004-ios-app-preset.md) | 採用 |
+| [006](./006-onot-yaml-sync.md) | → [docs/decisions/006-onot-yaml-sync.md](../../docs/decisions/006-onot-yaml-sync.md) | 採用 |
 
 新規決定は連番で追加し、[specs.md](../../docs/specs.md) の正本表からリンクします。

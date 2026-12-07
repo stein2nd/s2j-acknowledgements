@@ -2,6 +2,17 @@
 
 ## unreleased
 
+## 0.2.1 - 2026-12-07
+
+### Added
+
+* **[ADR-006](./docs/decisions/006-onot-yaml-sync.md):** `onot.yaml.example` 配布正本と `@s2j/oss-notice init --preset` バイト同期 (姉妹 ADR-006フェーズ C、Issue [#2](https://github.com/stein2nd/s2j-acknowledgements/issues/2))
+
+### Changed
+
+* **`presets/**/onot.yaml.example` (4ファイル):** `macos-app` / `ios-app` / `wordpress` / `shared` (`dir` は `shared` が正本) — S2J OSS Notice 向けコメント、`company:` スキーマ URL。`wordpress` に欠けていた `company:` ブロックを追加
+* **docs:** [presets.md](./docs/presets.md) `{@presets:s-onot-yaml-sync}`、`specs.md` 正本表、`decisions/README.md`、`status.md` (0.2.0・ Issue #2完了・ oss-notice 連携待ち)
+
 ## 0.2.0 - 2026-12-07
 
 ### Breaking changes

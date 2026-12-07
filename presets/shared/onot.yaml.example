@@ -1,6 +1,10 @@
-# onot 1.2.x — copied by `init` when the preset has no dedicated example.
-# Notice metadata is under `company:` (see onot Settings in upstream).
-# https://github.com/sktelecom/onot
+# Host preset: dir (generic directory scan)
+# Also copied when presets/<preset>/onot.yaml.example is missing (Ack init fallback)
+# Notice: @s2j/oss-notice (ack.config.json pipeline.engine: oss-notice). Fill company: before generate.
+# Copied by: s2j-acknowledgements init --preset dir
+#            npx @s2j/oss-notice init --preset dir (ADR-006 phase C; byte-sync with this file)
+# Schema: onot v1.2.x — company: — https://github.com/stein2nd/s2j-acknowledgements/blob/main/docs/config-schema.md
+# Legacy engine: onot (venv) — https://github.com/stein2nd/onot — not required for oss-notice
 
 company:
   organization: ""

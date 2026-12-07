@@ -1,10 +1,10 @@
 # S2J Acknowledgements - 実装状況
 
-最終更新: 2026-12-06
+最終更新: 2026-12-07
 
 索引は [specs.md](./specs.md) です。タスク ID の正本は [implementation.md](./implementation.md) です。
 
-**npm:** `@s2j/acknowledgements` **0.1.21** (`latest`、tag `v0.1.21`)
+**npm:** `@s2j/acknowledgements` **0.2.0** (`latest`、tag `v0.2.0`)
 
 **v1到達 (2026-11-13):** `dir` 手動 E2E、npm 公開、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `init` / `doctor` / `generate` / Resources 同梱 / [S2J About Window](https://github.com/stein2nd/s2j-about-window) の License、Acknowledgements 表示まで確認 ([test-results.md](./test-results.md))。
 
@@ -13,10 +13,10 @@
 * [specs.md](./specs.md) — 索引・正本マトリックス
 * [cli.md](./cli.md) / [pipeline.md](./pipeline.md) / [config-schema.md](./config-schema.md) / [presets.md](./presets.md)
 * [xcode-target-resolution.md](./xcode-target-resolution.md) — macOS `.app` 解決
-* [install.md](./install.md) — Syft / onot / Feluda / venv
+* [install.md](./install.md) — Syft / `@s2j/oss-notice` / レガシー onot / Feluda
 * [e2e.md](./e2e.md) / [test-results.md](./test-results.md) — 手動 E2E と記録
 * [publish.md](./publish.md) — npm 公開手順
-* [decisions/](./decisions/) — ADR-001–004 (`ios-app`)
+* [decisions/](./decisions/) — ADR-001–004、**ADR-006** (`onot.yaml.example` 正本・[oss-notice 同期](./decisions/006-onot-yaml-sync.md))
 * [ios-app-preset.md](./ios-app-preset.md) — `ios-app` preset 実装チェックリスト
 * [implementation.md](./implementation.md) — フェーズ別タスク ID
 
@@ -47,7 +47,7 @@
 ### 仕様 `{@status:s-h004}`
 
 * [x] 正本が `docs/`、`docs_mod/` はスナップショット ([decisions/002-canonical-sources.md](./decisions/002-canonical-sources.md))
-* [x] ADR-001–003 (venv、`composer.lock` 非対象、SPDX マージ)
+* [x] ADR-001–003 (venv、`composer.lock` 非対象、SPDX マージ)、**ADR-006** ([Issue #2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) / フェーズ C 正本)
 * [x] `schema/ack.config.schema.json` + [config-schema.md](./config-schema.md) 同期 (`pipeline.noticeDenylist` 等含む)
 
 ### 骨格 `{@status:s-h005}`
@@ -57,7 +57,7 @@
 * [x] P0-01: `@s2j/acknowledgements`、`bin`、`engines` >= Node v22
 * [x] P0-02: Vite SSR → `dist/bin/cli.js`
 * [x] P0-03: `--help`、`init` / `doctor` / `generate` ルーティング
-* [x] P0-04: `presets/` 4種 (`macos-app` / `ios-app` / `wordpress` / `dir`) + `shared/onot.yaml.example`
+* [x] P0-04: `presets/` 4種 (`macos-app` / `ios-app` / `wordpress` / `dir`) + `onot.yaml.example` 正本4ファイル ([ADR-006](./decisions/006-onot-yaml-sync.md))
 * [x] P0-05: `config/recommended-tools.json`、`doctor` 参照
 * [x] P0-06: JSON Schema 同梱
 * [x] P0-07: ESLint / Prettier / Vitest、`npm run lint` / `test`
@@ -68,7 +68,7 @@
 正本: [cli.md](./cli.md)
 
 * [x] P1-01: `which` + バージョン (syft、onot; 推奨版 WARN は簡易)
-* [x] P1-02: Python v3.11+
+* [x] P1-02: Python v3.11+ (`engine: onot` 時。`oss-notice` 時は行なし — v0.2.0)
 * [x] P1-03: Feluda 任意 (`--config` / `ACK_CONFIG` ありの場合)
 * [x] P1-06: `.gitignore` 行判定
 * [x] P1-04: exit code 契約 (`test-doctor.sh` ACK-001〜006、[cli.md](./cli.md))
@@ -85,7 +85,7 @@
 
 * [x] P2-02: プリセットマージ (`presets/<name>/defaults.json`)
 * [x] P2-03: Schema 同梱
-* [x] P2-04: `init`: `ack.config.json`、`onot.yaml` (onot **v1.2.x** は `company:` ネスト)、`python3 -m venv ./venv`、onot pip
+* [x] P2-04: `init`: `ack.config.json`、`onot.yaml` (onot **v1.2.x** は `company:` ネスト)。**v0.2.0:** `oss-notice` 時 venv スキップ。レガシー `engine: onot` 時のみ venv + pip
 * [x] P2-05: `.gitignore` 案内、`--write-gitignore`
 * [x] P2-06: onot 解決 (`venv/bin/onot` 優先) を `doctor` / `generate` で共有
 * [x] P2-01: `generate` 前の JSON Schema 検証 (Ajv)
@@ -137,13 +137,13 @@
 * [x] P5-01: [examples/cozy-brew](../examples/cozy-brew/) `ack.config.json` (`scheme` / `productName`: **CozyBrewApp**)。[examples/dir](../examples/dir/)、[examples/wordpress-plugin](../examples/wordpress-plugin/) に `noticeProductName` 例
 * [x] P5-02: `package.json.scripts.example` (`ack:*`)
 * [x] P5-03: [examples/wordpress-plugin](../examples/wordpress-plugin/) README 付き例
-* [x] P5-04: npm 公開 ([publish.md](./publish.md)、**latest v0.1.21**)
+* [x] P5-04: npm 公開 ([publish.md](./publish.md)、**latest v0.2.0**)
 
 ### ドキュメント・リリース `{@status:s-h015}`
 
 * [x] P6-01: `docs_mod/` 確定版を `docs/` に移行
 * [x] P6-02: README クイックスタート ([README.md](../README.md))
-* [x] P6-03: CHANGELOG / Git tag **v0.1.0… v0.1.21**
+* [x] P6-03: CHANGELOG / Git tag **v0.1.0… v0.2.0**
 
 ### 品質、CI `{@status:s-ci}`
 
@@ -165,7 +165,7 @@
 | G2 | `docs-lint` CI | 姉妹 Docs Linter 同型 (任意) |
 | G3 | Windows ターゲット解決 | v1非目標 |
 | G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 済** — generate + About で表・長文 License 表示まで ([test-results.md](./test-results.md) 2026-11-13に UI 行)。**WordPress 実ホストは未** |
-| G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.1.21** |
+| G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.2.0** (v0.2.0tag) |
 
 ## 補足 `{@status:s-h018}`
 
@@ -196,6 +196,12 @@
 19. **0.1.20** — 済 (dist-zip Prettier、`npm run lint` に `format:check`)
 20. **0.1.21** — 済 (SPDX `{SCAN:app}` 製品行、[pipeline.md](./pipeline.md))
 21. **Issue #1 (iOS 節)** — 済 (`ios-app` preset v0.1.19〜 v0.1.21、[S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard) 手動 `generate` 記録 [test-results.md](./test-results.md) 2026-12-06)
+22. **0.2.0** — 済 (`pipeline.engine: oss-notice` デフォルト、`init` / `doctor` / install、README 二本立て、[ADR-001](./decisions/001-venv-and-init.md) 改訂)
+23. **Issue #2 (ADR-006Ack 側)** — 済 (`presets/**/onot.yaml.example` コメント・`wordpress` `company:`、[ADR-006](./decisions/006-onot-yaml-sync.md)、[presets.md](./presets.md) `{@presets:s-onot-yaml-sync}`)
+
+## 連携待ち: oss-notice ADR-006フェーズ C `{@status:s-oss-notice-phase-c}`
+
+Ack 正本は npm **0.2.0+** (unreleased 節に Issue #2変更を含む次 patch 想定)。姉妹 [oss-notice Issue #1](https://github.com/stein2nd/s2j-oss-notice/issues/1): `init --preset` + prepack 複製・バイト契約テスト。**リリース順:** Ack patch → oss-notice prepack。
 
 ## Backlog: `preset: android-app` 着手前に確定すること `{@status:s-backlog-preset-android-app}`
 
@@ -222,6 +228,8 @@ iOS の課題は **同じ Syft パイプライン上の Products パス差** で
 
 | 優先 | 内容 |
 | --- | --- |
-| **高** | **Issue #1:** `android-app` / Gradle preset の ADR とスパイク ([Backlog](#status-backlog-preset-android-app))。iOS 節は upstream 済 — issue は Android まで **open** 推奨 |
-| 中 | [S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard): `ack-generate-ios.sh` 縮小、About Acknowledgements の smoke を [test-results.md](./test-results.md) に任意追記 |
+| **高** | **Issue #1 (Android 節):** `android-app` / Gradle preset の ADR とスパイク ([Backlog](#status-backlog-preset-android-app)) |
+| **高** | **次リリース:** Issue #2同梱の **patch** (例 `0.2.1`) → [oss-notice Issue #1](https://github.com/stein2nd/s2j-oss-notice/issues/1)。[#2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) クローズ |
+| 中 | ホスト移行: 既存 onot ホストは `ack.config.json` に `"pipeline": { "engine": "onot" }` 明示 ( [CHANGELOG](../CHANGELOG.md) 0.2.0Breaking) |
+| 中 | [S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard): oss-notice 移行、`@s2j/oss-notice doctor` 任意 |
 | 低 | WordPress 実ホストで `wordpress` プリセット `generate` を [test-results.md](./test-results.md) に1行追記 |
