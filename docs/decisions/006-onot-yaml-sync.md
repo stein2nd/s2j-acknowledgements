@@ -31,7 +31,7 @@ GitHub [#2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) の「**4
 `shared` は **`dir` の正本** かつ、他 preset に専用 example がないときの **フォールバック** ([src/bin/init.ts](../../src/bin/init.ts) の解決順は変更しない)。
 
 3. **コメント契約 (英語・6行固定、`shared` は7行):** (a) Host preset ID、(b) `@s2j/oss-notice` と `pipeline.engine: "oss-notice"`、(c) コピー元 CLI2行、(d) **YAML スキーマ** onot v1.2.x `company:` (URL は [config-schema.md](../config-schema.md))、(e) **レガシー実行体** [ONOT](https://github.com/stein2nd/onot) (`engine: onot` / venv)。テンプレ実体は `presets/**/onot.yaml.example`。
-4. **姉妹同期 (C1):** oss-notice は **prepack** で上記正本を複製し、契約テストで **バイト一致** (改行正規化のみ許容可)。C3 (手動で二重に管理する方式) は採用しない。任意: Ack PR で4file の checksum を CHANGELOG / PR 本文に記載し、oss-notice [#1](https://github.com/stein2nd/s2j-oss-notice/issues/1) の突合を容易にする (`presets/onot-yaml.examples.sha256` 等は将来 CI 化可)。
+4. **姉妹同期 (C1):** oss-notice は **`npm run sync:presets` + Git コミット** で上記正本を複製する (`prepack` 自動同期はしない)。契約テストは **バイト完全一致** (改行正規化なし。[`preset-onot-parity.test.ts`](https://github.com/stein2nd/s2j-oss-notice/blob/main/test/preset-onot-parity.test.ts))。
 5. **`init` と既存 `onot.yaml`:**
 
 | CLI | 既存 `onot.yaml` |
@@ -39,7 +39,7 @@ GitHub [#2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) の「**4
 | Ack `init` | **スキップ** (上書きしない) |
 | `npx @s2j/oss-notice init --force` | **上書き** (姉妹 ADR-006運用注意) |
 
-6. **リリース順:** **Ack patch 公開** (例 `0.2.1`) → 姉妹 oss-notice がその npm 版 / tag から prepack 複製。同日リリースを推奨。
+6. **リリース順:** **Ack patch 公開** (例 `0.2.1`) → 姉妹 oss-notice が clone / tag から `sync:presets` して `config/presets/` をコミット。同日反映を推奨。
 7. **`android-app`:** Ack preset 実装 (Backlog) まで example を追加しない (oss-notice 単独先行もしない)。
 
 ## 用語 (本 ADR / presets で統一) `{@006-onot-yaml-sync:s-terms}`
