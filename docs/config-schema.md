@@ -122,7 +122,7 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 | 方式 | 説明 |
 | --- | --- |
 | ホストプロジェクト直下 | `onot.yaml` を `pipeline.onotConfig` で指定 |
-| プリセット同梱 | `presets/.../onot.yaml.example` をコピー元として **`init`** がホストに生成 (`onot.yaml` 未存在時のみ) |
+| プリセット同梱 | `presets/.../onot.yaml.example` をコピー元として **`init`** がホストに生成 (`onot.yaml` 未存在時のみ)。正本4ファイル、`dir`→`shared` は [ADR-006](./decisions/006-onot-yaml-sync.md) / [presets.md](./presets.md) `{@presets:s-onot-yaml-sync}` |
 
 ### 内容 (概念) `{@config-schema:s-h008}`
 
@@ -138,7 +138,7 @@ company:
   source_download_url: "https://github.com/you/repo"
 ```
 
-トップレベルの `organization` 等は onot v1.2では **拒否** されます (`extra_forbidden`)。CLI `--help` のフラット列挙は `company` ネストと同義です。ひな型: [presets/shared/onot.yaml.example](../presets/shared/onot.yaml.example)。
+トップレベルの `organization` 等は onot v1.2では **拒否** されます (`extra_forbidden`)。CLI `--help` のフラット列挙は `company` ネストと同義です。ひな型: 各 preset の [presets/](../presets/) 配下 `onot.yaml.example` (`dir` は [presets/shared/onot.yaml.example](../presets/shared/onot.yaml.example))。
 
 ## 環境変数 (オプション) `{@config-schema:s-h009}`
 

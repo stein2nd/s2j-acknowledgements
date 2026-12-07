@@ -10,7 +10,7 @@ README と `doctor` が、下記の前提を案内します。
 | **`oss-notice`** (プリセットデフォルト) | [@s2j/oss-notice](https://github.com/stein2nd/s2j-oss-notice) | **いいえ** | `npm i -D @s2j/oss-notice` |
 | **`onot`** (レガシー) | PyPI `onot` | **はい** (pip) | `./venv/bin/onot` 優先 |
 
-`onot.yaml` のひな型は **`s2j-acknowledgements init`** が preset 例をコピーします。カタログ診断は **`npx @s2j/oss-notice doctor`** です ([pipeline.md](./pipeline.md))。
+`onot.yaml` のひな型は **`s2j-acknowledgements init --preset …`** が npm 同梱 `presets/**/onot.yaml.example` をコピーします (未存在時のみ。正本の定義は [presets.md](./presets.md) `{@presets:s-onot-yaml-sync}`)。同等の YAML だけ欲しいときは姉妹 **`npx @s2j/oss-notice init --preset …`** も可 (バイト同期契約 — [presets.md](./presets.md) `{@presets:s-onot-yaml-sync}`)。カタログ診断は **`npx @s2j/oss-notice doctor`** ([pipeline.md](./pipeline.md))。
 
 ### 推奨オンボーディング (`oss-notice`) `{@install:s-oss-notice}`
 

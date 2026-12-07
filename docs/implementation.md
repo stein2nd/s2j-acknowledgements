@@ -10,6 +10,7 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 | 仕様正本 | マトリックス + 機械可読 | [decisions/002-canonical-sources.md](./decisions/002-canonical-sources.md)、[specs.md](./specs.md) |
 | SPDX マージ / Syft exclude | 2+ 対象でマージ | [decisions/003-spdx-merge-and-syft.md](./decisions/003-spdx-merge-and-syft.md)、[pipeline.md](./pipeline.md) |
 | Feluda デフォルト | `macos-app` / `wordpress` `true`、`dir` `false` | `presets/*/defaults.json` |
+| `onot.yaml.example` 正本 | Ack `presets/**`、姉妹 `sync:presets` 追随 | [ADR-006](./decisions/006-onot-yaml-sync.md) (v0.2.1+) |
 | `composer.lock` のみ | v1非対象 | ADR-003 |
 
 ## 非目的 `{@implementation:s-h002}`
@@ -23,7 +24,7 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 | P0-01 | `package.json` ひな型 (`@s2j/acknowledgements`, `bin`, `engines`) | **完了** |
 | P0-02 | TypeScript ビルド (Vite) と `dist/bin/cli.js` | **完了** |
 | P0-03 | CLI エントリ (`--help`, サブコマンドルーティング) | **完了** |
-| P0-04 | `presets/` と `defaults.json` (3プリセット + `shared/onot.yaml.example`) | **完了** |
+| P0-04 | `presets/` 4種 + `defaults.json` + `onot.yaml.example` 正本4ファイル ([ADR-006](./decisions/006-onot-yaml-sync.md)) | **完了** |
 | P0-05 | `config/recommended-tools.json` 同梱、`doctor` 参照 | **完了** |
 | P0-06 | `schema/ack.config.schema.json` 同梱 | **完了** |
 | P0-07 | ESLint / Prettier / Vitest、`npm run lint` / `test` | **完了** |

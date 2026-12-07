@@ -27,15 +27,16 @@ flowchart LR
 npm install -D @s2j/acknowledgements
 ```
 
-### 2. `init` (設定 + `./venv/` + onot) `{@usage:s2}`
+### 2. `init` (設定 + `onot.yaml`、必要なら venv) `{@usage:s2}`
 
 ```zsh
+npm install -D @s2j/acknowledgements @s2j/oss-notice   # 推奨 (engine: oss-notice)
 s2j-acknowledgements init --preset macos-app
-# または: --preset wordpress / dir
+# または: --preset ios-app / wordpress / dir
 ```
 
-[cli.md](./cli.md) に従い、`ack.config.json`・任意で `onot.yaml`・**`./venv/`** を用意します。
-`.gitignore` がない場合は **`venv/` と `build/oss-notice/` を含めるよう案内** されます。ファイルを自動生成する場合:
+[cli.md](./cli.md) に従い、`ack.config.json` と (未存在時) `onot.yaml` を用意します。プリセットは **`pipeline.engine: "oss-notice"`** のため **`./venv/` は作りません** ([install.md](./install.md))。レガシー `engine: onot` のみ venv + pip。`onot.yaml` 正本は [presets.md](./presets.md) `{@presets:s-onot-yaml-sync}`。
+`.gitignore` がない場合、`oss-notice` 時は **`build/oss-notice/`** を案内 (`onot` 経路は `venv/` も)。ファイルを自動生成する場合:
 
 ```zsh
 s2j-acknowledgements init --preset macos-app --write-gitignore
@@ -87,16 +88,14 @@ s2j-acknowledgements doctor --config ack.config.json
 
 ## CI 例 (概念) `{@usage:s-ci}`
 
-`init` は **冪等** (既存 `ack.config.json` はスキップ、exit `0`) のため、毎ジョブ実行してもかまいません。`venv/` は **キャッシュ** するか、毎回 `init` で再構築するかを選びます。いずれも Git には載せません。
+`init` は **冪等** (既存 `ack.config.json` はスキップ、exit `0`) のため、毎ジョブ実行してもかまいません。**`oss-notice` デフォルト** では venv は不要です。`engine: onot` のみ `venv/` をキャッシュするか毎回 `init` するかを選びます。いずれも Git には載せません。
 
 中間 SBOM は artifact として残すかはホスト方針です。デフォルトでは `build/oss-notice/` を `.gitignore` 推奨。
 
 ```yaml
 # 抜粋 — ホストに合わせて調整
 - run: npm ci
-- uses: actions/setup-python@v5
-  with:
-    python-version: "3.12"
+# engine: onot のみ: setup-python + venv キャッシュ
 - run: npx s2j-acknowledgements init --preset macos-app
   # リポジトリに .gitignore がない初回のみ: --write-gitignore
 - run: npm run ack:doctor   # ack.config.json を scripts 側で --config 付き推奨
@@ -107,11 +106,12 @@ s2j-acknowledgements doctor --config ack.config.json
 
 ## `.gitignore` 推奨 `{@usage:s-gitignore}`
 
-`init` が案内する最小セット:
+`init` が案内する最小セット (`oss-notice` 時は下の1行、`onot` 時は両方):
 
 ```gitignore
-venv/
 build/oss-notice/
+# engine: onot のみ:
+# venv/
 ```
 
 ホストにすでに `.gitignore` がある場合は **手動で** 上記行を足してください (`doctor` が WARN)。
@@ -129,7 +129,8 @@ s2j-acknowledgements generate --config ack.config.json --dry-run
 
 | 症状 | 確認 |
 | --- | --- |
-| `onot` not found | `init` で `./venv/` 作成済みか、`./venv/bin/onot` を `doctor` で確認 |
+| `s2j-oss-notice` not found | `npm i -D @s2j/oss-notice`、`doctor` で解決確認 (`engine: oss-notice`) |
+| `onot` not found (レガシー) | `pipeline.engine: "onot"` かつ `init` で `./venv/` 作成済みか確認 |
 | `venv` が肥大 | `.gitignore` に `venv/` があるか。誤コミットしていないか |
 | SPDX が薄い | `macos-app` で SPM マージが有効か |
 | 古い `.app` をスキャン | `--app` で明示、DerivedData の mtime |

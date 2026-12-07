@@ -4,7 +4,7 @@
 
 このディレクトリは、**仕様の改訂案** と、**起草から正本に移行した際のリダイレクト** に使います。
 
-## Issue #2 (ADR-006— `onot.yaml.example` 正本) — 正本 `{@docs_mod_readme:s-issue-2}`
+## Issue #2 (ADR-006— `onot.yaml.example` 正本) — 正本 `{@docs_mod_readme:s-h001}`
 
 | トピック | 正本 (`docs/`) |
 | --- | --- |
@@ -22,7 +22,7 @@
 | ADR004 | [decisions/004-ios-app-preset.md](../docs/decisions/004-ios-app-preset.md) |
 | `android-app` Backlog | [status.md](../docs/status.md) (`{@status:s-backlog-android}`) |
 
-## 起草ファイル (リダイレクト) `{@docs_mod_readme:s-h002}`
+## 起草ファイル (リダイレクト) `{@docs_mod_readme:s-h003}`
 
 | ファイル | 内容 |
 | --- | --- |

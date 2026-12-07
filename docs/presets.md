@@ -157,7 +157,7 @@ presets/
     └── onot.yaml.example   # dir 等のフォールバック
 ```
 
-### `onot.yaml.example` と S2J OSS Notice (ADR-006フェーズ C) `{@presets:s-onot-yaml-sync}`
+### `onot.yaml.example` と S2J OSS Notice (ADR-006フェーズ C) `{@presets:s-h025}`
 
 `presets/**/onot.yaml.example` は **配布正本 (パス固定・バイト同期)** です。コメントはホスト向けの説明であり、同期の真値は file 内容です。決定の全文は [ADR-006](./decisions/006-onot-yaml-sync.md)。
 

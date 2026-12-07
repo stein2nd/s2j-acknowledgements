@@ -61,7 +61,7 @@ s2j-acknowledgements generate --config ack.config.json
 | 成果物 | デフォルト動作 |
 | --- | --- |
 | `ack.config.json` | 未存在時のみ、`presets/<preset>/defaults.json` をベースに作成。既存時は **スキップ** (WARN、**exit `0`**)。オーバーライトは `--force` のみ |
-| `onot.yaml` | `presets/<preset>/onot.yaml.example`、なければ `presets/shared/onot.yaml.example` をコピー (未存在時のみ) |
+| `onot.yaml` | `presets/<preset>/onot.yaml.example`、なければ `presets/shared/onot.yaml.example` をコピー (未存在時のみ)。コメント付き正本は [presets.md](./presets.md) `{@presets:s-onot-yaml-sync}` / [ADR-006](./decisions/006-onot-yaml-sync.md) |
 | `./venv/` | **`engine: onot` のみ**。未存在時: `python3 -m venv` → pip onot。既存時は **破壊しない** |
 | `oss-notice` 時 | venv ブロック **スキップ**。完了メッセージで `npm i -D @s2j/oss-notice` と `@s2j/oss-notice doctor` を案内 |
 | 壊れた venv | `engine: onot` で `bin/onot` が無効なら **WARN**、`init` は再作成しない。修復は将来の `--repair-venv` |

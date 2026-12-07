@@ -26,4 +26,4 @@ S2J ホストの標準 Notice エンジンは [@s2j/oss-notice](https://github.c
 | **`oss-notice` (推奨)** | **スキップ** | `s2j-oss-notice` (Node) |
 | **`onot` (レガシー)** | 従来どおり §決定1–3 | `./venv/bin/onot` |
 
-`onot.yaml` のひな型コピーは **`init` が継続** します。カタログ診断は Ack `doctor` ではなく **`npx @s2j/oss-notice doctor`** です ([pipeline.md](../pipeline.md) § Notice エンジン)。
+`onot.yaml` のひな型コピーは **`init` が継続** します (配布正本・姉妹同期は [ADR-006](./006-onot-yaml-sync.md))。カタログ診断は Ack `doctor` ではなく **`npx @s2j/oss-notice doctor`** です ([pipeline.md](../pipeline.md) § Notice エンジン)。

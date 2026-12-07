@@ -87,7 +87,7 @@ resolveScanTargets
 
 ```text
 presets/ios-app/defaults.json
-presets/ios-app/onot.yaml.example   # 省略時は、shared を init がコピー
+presets/ios-app/onot.yaml.example   # init がコピー (正本コメント — [ADR-006](./decisions/006-onot-yaml-sync.md))
 ```
 
 ## 1PR の最小スコープ (v0.1.19想定) `{@ios-app-preset:s1-2}`
