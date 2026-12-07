@@ -3,5 +3,11 @@
   "output": "build/oss-notice/ACKNOWLEDGEMENTS.test.md",
   "workDir": "build/oss-notice",
   "scanPaths": ["."],
-  "tools": { "venvPath": "venv" }
+  "tools": { "venvPath": "venv" },
+  "pipeline": {
+    "engine": "oss-notice",
+    "feluda": false,
+    "onotFormat": "md",
+    "onotConfig": "onot.yaml"
+  }
 }

@@ -2,6 +2,19 @@
 
 ## unreleased
 
+## 0.2.0 - 2026-12-07
+
+### Breaking changes
+
+* **0.1.x からのアップグレード:** `presets/*/defaults.json` に `pipeline.engine: "oss-notice"` を載せたため、ホストの `ack.config.json` で `engine` を書いていない場合、**マージ後は oss-notice** になる (`doctor` / `generate` が `s2j-oss-notice` を要求)。venv + [ONOT](https://github.com/stein2nd/onot) のまま使うには `"pipeline": { "engine": "onot" }` を明示し、`npm i -D @s2j/oss-notice` は不要
+
+### Changed
+
+* **`init`:** `oss-notice` 時は venv / pip onot をスキップ。`.gitignore` 案内と完了メッセージを engine に応じて分岐
+* **`doctor`:** `oss-notice` 時は Python 行なし。`.gitignore` は `build/oss-notice/` のみ必須
+* **`presets`:** 4プリセットすべて `pipeline.engine: "oss-notice"` をデフォルト化
+* **docs / README:** [S2J OSS Notice](https://github.com/stein2nd/s2j-oss-notice) 推奨と onot レガシーの二本立て ([install.md](./docs/install.md)、[cli.md](./docs/cli.md)、[specs.md](./docs/specs.md)、[ADR-001](./docs/decisions/001-venv-and-init.md)、README 主要節)
+
 ## 0.1.21 - 2026-12-06
 
 ### Fixed

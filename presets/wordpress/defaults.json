@@ -10,6 +10,7 @@
     "venvPath": "venv"
   },
   "pipeline": {
+    "engine": "oss-notice",
     "feluda": true,
     "onotFormat": "md",
     "onotConfig": "onot.yaml"

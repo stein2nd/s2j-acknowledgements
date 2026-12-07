@@ -34,10 +34,10 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | 方針 | 内容 |
 | --- | --- |
 | 実装 | **TypeScript + `tsc` (v1)** → `dist/bin/cli.js`。Vite は必要時のみ ([layout.md](./layout.md)) |
-| 外部ツール | Syft / onot / Feluda は **npm に同梱しない**。子プロセスで呼ぶ |
-| パイプライン | 成果物特定 → Syft (SPDX JSON) → (任意) Feluda → onot (Notice) → 出力コピー |
+| 外部ツール | Syft / Notice エンジン / Feluda は **npm に同梱しない**。子プロセスで呼ぶ |
+| パイプライン | 成果物特定 → Syft (SPDX JSON) → (任意) Feluda → Notice (`onot` または `s2j-oss-notice`) → 出力コピー |
 | プラットフォーム | 初期は **macOS / Linux** 想定。**Windows は v1スコープ外** |
-| onot | PyPI 前提。**`init` がホストに `./venv/` を作成** して pip インストール。`doctor` / `generate` は venv 内 `onot` を優先 |
+| Notice | **推奨:** `pipeline.engine: "oss-notice"` → `npm i -D @s2j/oss-notice`。`init` は venv を作らない。**レガシー:** `engine` 省略または `onot` → **`init` が `./venv/` + pip onot** ([install.md](./install.md)) |
 | 命名 | 成果物名に合わせ **Acknowledgements** (OSS コンプライアンス管理ツールではない) |
 
 ## 仕様正本マトリックス `{@specs:s-h004}`

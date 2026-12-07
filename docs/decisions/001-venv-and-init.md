@@ -16,3 +16,14 @@ onot は Python 製。pipx だけに依存すると CI と新人の再現性が�
 ## 影響 `{@001-venv-and-init:s-h003}`
 
 * [install.md](../install.md)、[cli.md](../cli.md)、[usage.md](../usage.md)
+
+## 改訂 (2026-12): `pipeline.engine: "oss-notice"` `{@001-venv-and-init:s-pipeline-engine-oss-notice}`
+
+S2J ホストの標準 Notice エンジンは [@s2j/oss-notice](https://github.com/stein2nd/s2j-oss-notice) (`engine: oss-notice`) です。`presets/*/defaults.json` はこの engine をデフォルトにします。
+
+| 経路 | `init` の venv + pip onot | `generate` の Notice |
+| --- | --- | --- |
+| **`oss-notice` (推奨)** | **スキップ** | `s2j-oss-notice` (Node) |
+| **`onot` (レガシー)** | 従来どおり §決定1–3 | `./venv/bin/onot` |
+
+`onot.yaml` のひな型コピーは **`init` が継続** します。カタログ診断は Ack `doctor` ではなく **`npx @s2j/oss-notice doctor`** です ([pipeline.md](../pipeline.md) § Notice エンジン)。

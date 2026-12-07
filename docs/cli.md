@@ -18,13 +18,13 @@ s2j-acknowledgements generate --config ack.config.json
 
 ## サブコマンド (v1) `{@cli:s-v1}`
 
-`init` は [S2J Docs Linter](https://github.com/stein2nd/docs-linter) と同型のオンボーディングです。**標準レイアウトはホストルートの `./venv/`** です。
+`init` は [S2J Docs Linter](https://github.com/stein2nd/docs-linter) と同型のオンボーディングです。プリセットデフォルトの **`pipeline.engine: "oss-notice"`** のときは **venv を作りません** ([install.md](./install.md))。
 
 | コマンド | 目的 | v1 |
 | --- | --- | --- |
-| `doctor` | 前提ツール、Python、推奨バージョンの診断 | **必須** |
+| `doctor` | 前提ツール、推奨バージョンの診断 (`oss-notice` 時は Python 行なし) | **必須** |
 | `generate` | パイプライン実行と成果物出力 | **必須** |
-| `init` | 設定ひな型、`./venv/` + onot、`.gitignore` 案内 | **必須 (v1)** |
+| `init` | `ack.config.json` / `onot.yaml`、engine に応じた venv、`.gitignore` 案内 | **必須 (v1)** |
 | `help` / `--help` | 使用法 | 必須 |
 
 ## ホストルートと設定パス `{@cli:s-h003}`
@@ -41,7 +41,7 @@ s2j-acknowledgements generate --config ack.config.json
 
 ### 目的 `{@cli:s-h005}`
 
-ホストプロジェクトに、Acknowledgements 生成に必要な **設定ファイル** と **プロジェクトローカルな onot 実行環境** を用意します。`npm install` だけでは venv は作りません。詳細は [decisions/001-venv-and-init.md](./decisions/001-venv-and-init.md)。
+ホストプロジェクトに、Acknowledgements 生成に必要な **設定ファイル** (`ack.config.json`、必要なら `onot.yaml`) を用意します。`pipeline.engine` が **`onot`** のときのみ **プロジェクトローカルな `./venv/` + pip onot** を作成します。詳細は [decisions/001-venv-and-init.md](./decisions/001-venv-and-init.md)。
 
 ### 必須・任意フラグ `{@cli:s-h006}`
 
@@ -52,7 +52,7 @@ s2j-acknowledgements generate --config ack.config.json
 | `--preset <name>` | **はい** | `macos-app` / `ios-app` / `wordpress` / `dir` ([ios-app](./ios-app-preset.md))。省略時 exit `2` |
 | `--cwd <path>` | いいえ | ホストルート (デフォルト: `process.cwd()`) |
 | `--force` | いいえ | 既存 `ack.config.json` をオーバーライト (設定のみ。venv は対象外) |
-| `--write-gitignore` | いいえ | **`.gitignore` がない場合のみ** 最小ファイルを新規作成 (`venv/` と `build/oss-notice/` を含む) |
+| `--write-gitignore` | いいえ | **`.gitignore` がない場合のみ** 最小ファイルを新規作成 (`oss-notice` 時は `build/oss-notice/`、`onot` 時は `venv/` も) |
 
 ### 作成・更新する成果物 `{@cli:s-h007}`
 
@@ -62,20 +62,22 @@ s2j-acknowledgements generate --config ack.config.json
 | --- | --- |
 | `ack.config.json` | 未存在時のみ、`presets/<preset>/defaults.json` をベースに作成。既存時は **スキップ** (WARN、**exit `0`**)。オーバーライトは `--force` のみ |
 | `onot.yaml` | `presets/<preset>/onot.yaml.example`、なければ `presets/shared/onot.yaml.example` をコピー (未存在時のみ) |
-| `./venv/` | 未存在時: `python3 -m venv` → `pip install` で onot + openpyxl をピン留め ([install.md](./install.md))。既存時は **破壊しない** |
-| 壊れた venv | `bin/onot` が無効なら **WARN**、`init` は再作成しない。`generate` は exit `1`。修復は将来の `--repair-venv` |
+| `./venv/` | **`engine: onot` のみ**。未存在時: `python3 -m venv` → pip onot。既存時は **破壊しない** |
+| `oss-notice` 時 | venv ブロック **スキップ**。完了メッセージで `npm i -D @s2j/oss-notice` と `@s2j/oss-notice doctor` を案内 |
+| 壊れた venv | `engine: onot` で `bin/onot` が無効なら **WARN**、`init` は再作成しない。修復は将来の `--repair-venv` |
 
 ### 冪等性 (`init` 再実行) `{@cli:s-init-2}`
 
 CI や手元で **何度でも安全に再実行** できることを v1の前提とします。
 
-| 状態 | `ack.config.json` | `venv/` | exit |
+| 状態 | `ack.config.json` | `venv/` (`engine: onot`) | exit |
 | --- | --- | --- | --- |
-| 初回 | 作成 | 作成 | `0` |
+| 初回 (`oss-notice`) | 作成 | スキップ | `0` |
+| 初回 (`onot`) | 作成 | 作成 | `0` |
 | 2回目以降 (通常) | スキップ (WARN) | スキップ | `0` |
 | `--force` | オーバーライト | 変更しない | `0` / 失敗時 `1` |
 | `--preset` 未知 | — | — | `2` |
-| Python v3.11+ 不在 | — | 作成失敗 | `2` / `1` |
+| Python v3.11+ 不在 (`onot`) | — | 作成失敗 | `2` / `1` |
 
 ### `.gitignore` 案内と `doctor` 判定 `{@cli:s-gitignore-doctor}`
 
@@ -83,7 +85,7 @@ CI や手元で **何度でも安全に再実行** できることを v1の前�
 
 | チェック | OK とみなす行の例 | WARN |
 | --- | --- | --- |
-| Ack venv | `venv/`、`venv`、`/venv/` | 該当行なし |
+| Ack venv (`engine: onot`) | `venv/`、`venv`、`/venv/` | 該当行なし (`oss-notice` 時は **任意**) |
 | 中間 SBOM | `build/oss-notice/`、`build/oss-notice` | 該当行なし |
 
 コメント行 (`#`) は無視します。` .venv/` はアプリ用として **Ack venv の OK には含めません** (別 WARN は出さない)。

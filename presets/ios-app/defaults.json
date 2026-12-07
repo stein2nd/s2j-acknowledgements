@@ -9,6 +9,7 @@
     "venvPath": "venv"
   },
   "pipeline": {
+    "engine": "oss-notice",
     "feluda": true,
     "feludaArgs": ["--sbom-input", "{sbom}", "--sbom-enriched", "{sbom}"],
     "noticeDenylist": ["actions/*", "codecov/*", "maxim-lobanov/*"],

@@ -103,22 +103,29 @@ export function runDoctor(argv: string[]): number {
     }
   }
 
-  const py = whichPython();
-  rows.push({
-    name: "python3 (3.11+)",
-    status: py ? "OK" : "WARN",
-    detail: py ?? "needed for init",
-  });
+  if (noticeEngine !== "oss-notice") {
+    const py = whichPython();
+    rows.push({
+      name: "python3 (3.11+)",
+      status: py ? "OK" : "WARN",
+      detail: py ?? "needed for init (engine: onot)",
+    });
+  }
 
   const gitignorePath = join(hostRoot, ".gitignore");
   if (existsSync(gitignorePath)) {
     const lines = parseGitignoreLines(readFileSync(gitignorePath, "utf8"));
     const venvOk = gitignoreCoversVenv(lines);
     const workOk = gitignoreCoversWorkDir(lines);
+    const gitignoreOk = noticeEngine === "oss-notice" ? workOk : venvOk && workOk;
+    const venvDetail =
+      noticeEngine === "oss-notice"
+        ? `venv: optional, build/oss-notice: ${workOk ? "yes" : "no"}`
+        : `venv: ${venvOk ? "yes" : "no"}, build/oss-notice: ${workOk ? "yes" : "no"}`;
     rows.push({
       name: ".gitignore",
-      status: venvOk && workOk ? "OK" : "WARN",
-      detail: `venv: ${venvOk ? "yes" : "no"}, build/oss-notice: ${workOk ? "yes" : "no"}`,
+      status: gitignoreOk ? "OK" : "WARN",
+      detail: venvDetail,
     });
   } else {
     rows.push({ name: ".gitignore", status: "WARN", detail: "missing" });

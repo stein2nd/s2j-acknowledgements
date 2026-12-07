@@ -7,10 +7,10 @@
 ## Description
 
 <!-- 
-S2J Acknowledgements is a lightweight **npm CLI orchestrator** that generates **acknowledgments** (e.g., `ACKNOWLEDGEMENTS.md`) for third-party software, libraries, and tools used in host projects. Similar to [S2J Docs Linter](https://github.com/stein2nd/docs-linter) (`@s2j/docs-linter`), it provides a reproducible workflow using `init`, `doctor`, and `generate`. [Syft](https://github.com/anchore/syft) (SPDX-format SBOM), [onot](https://github.com/sktelecom/onot) (Markdown notice), and the optional [Feluda](https://github.com/anistark/feluda) are not included in the package but are invoked as child processes.
+S2J Acknowledgements is a lightweight **npm CLI orchestrator** that generates **acknowledgments** (e.g., `ACKNOWLEDGEMENTS.md`) for third-party software, libraries, and tools used in host projects. Similar to [S2J Docs Linter](https://github.com/stein2nd/docs-linter) (`@s2j/docs-linter`), it provides a reproducible workflow using `init`, `doctor`, and `generate`. [Syft](https://github.com/anchore/syft) (SBOM in SPDX format), [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (Markdown Notice; the default preset is `pipeline.engine: “oss-notice”`), and the optional [Feluda](https://github.com/anistark/feluda) is not included in the package but is called as a child process. The legacy `engine: onot` uses [ONOT](https://github.com/stein2nd/onot) via the host’s `./venv/` directory.
  -->
 
-S2J Acknowledgements は、ホストプロジェクトで利用するサードパーティー製ソフトウェア、ライブラリ、ツール向けの **謝辞** (`ACKNOWLEDGEMENTS.md` 等) を生成する、薄い **npm CLI オーケストレーター** です。[S2J Docs Linter](https://github.com/stein2nd/docs-linter) (`@s2j/docs-linter`) と同型に、`init` / `doctor` / `generate` で再現可能なワークフローを提供します。[Syft](https://github.com/anchore/syft) (SPDX フォーマットの SBOM)、[onot](https://github.com/sktelecom/onot) (Markdown notice)、オプショナルな [Feluda](https://github.com/anistark/feluda) はパッケージに同梱せず、子プロセスとして呼び出します。
+S2J Acknowledgements は、ホストプロジェクトで利用するサードパーティー製ソフトウェア、ライブラリ、ツール向けの **謝辞** (`ACKNOWLEDGEMENTS.md` 等) を生成する、薄い **npm CLI オーケストレーター** です。[S2J Docs Linter](https://github.com/stein2nd/docs-linter) (`@s2j/docs-linter`) と同型に、`init` / `doctor` / `generate` で再現可能なワークフローを提供します。[Syft](https://github.com/anchore/syft) (SPDX フォーマットの SBOM)、[**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (Markdown Notice。プリセットは `pipeline.engine: "oss-notice"` デフォルト)、オプショナルな [Feluda](https://github.com/anistark/feluda) はパッケージに同梱せず、子プロセスとして呼び出します。レガシー `engine: onot` では [ONOT](https://github.com/stein2nd/onot) をホストの `./venv/` 経由で利用します。
 
 <!-- 
 The generated Markdown can be bundled and displayed using, for example, the `acknowledgementsResourceName` from the [S2J About Window](https://github.com/stein2nd/s2j-about-window).
@@ -22,17 +22,17 @@ The generated Markdown can be bundled and displayed using, for example, the `ack
 
 <!-- 
 * **CLI**: `init` / `doctor` / `generate` and JSON Schema configuration (`ack.config.json`)
-* **Presets**: `macos-app` / `ios-app` / `wordpress` / `dir` (includes default and `onot.yaml` templates)
-* **Pipeline**: Syft (SPDX JSON) → (optional) Feluda → onot (Notice) → Output to specified path on the host
-* **onot**: `init` sets up `./venv/` at the host root and performs a pip installation. `doctor` and `generate` prioritize `onot` within the venv
-* **macOS App**: Resolution of Release `.app` files; Notice headers based on `pipeline.noticeProductName` / `xcode.productName`
-* **Quality**: Vitest, `test:doctor` (ACK fixtures), ESLint + `tsc6`. CI for npm publication with `v*` tags
+* **Presets**: `macos-app` / `ios-app` / `wordpress` / `dir` (default: `pipeline.engine: “oss-notice”`; includes `onot.yaml` template)
+* **Pipeline**: Syft (SPDX JSON) → (optional) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → Output to the specified path on the host
+* **Notice**: The default preset is `oss-notice`. `init` **does not create a venv**. `doctor` / `generate` resolve `s2j-oss-notice`. The legacy path is `pipeline.engine: “onot”` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`)
+* **Xcode apps (`macos-app` / `ios-app`)**: Resolution of Release-series `.app` files (e.g., `Release-iphonesimulator` for iOS), Notice headers based on `pipeline.noticeProductName` / `xcode.productName`
+* **Quality**: Vitest, `test:doctor` (ACK fixtures), ESLint + `tsc6`. CI for npm publication with the `v*` tag
  -->
 
 * **CLI**: `init` / `doctor` / `generate` と JSON Schema 設定 (`ack.config.json`)
-* **プリセット**: `macos-app` / `ios-app` / `wordpress` / `dir` (デフォルトと `onot.yaml` ひな型同梱)
-* **パイプライン**: Syft (SPDX JSON) → (任意) Feluda → onot (Notice) → ホスト指定パスに出力
-* **onot**: `init` がホストルートの `./venv/` を用意し pip インストール。`doctor` / `generate` は venv 内 `onot` を優先
+* **プリセット**: `macos-app` / `ios-app` / `wordpress` / `dir` (`pipeline.engine: "oss-notice"` デフォルト、`onot.yaml` ひな型同梱)
+* **パイプライン**: Syft (SPDX JSON) → (任意) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → ホスト指定パスに出力
+* **Notice**: プリセットは `oss-notice` デフォルト。`init` は **venv を作らない**。`doctor` / `generate` は `s2j-oss-notice` を解決。レガシー経路は `pipeline.engine: "onot"` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`)
 * **Xcode アプリ (`macos-app` / `ios-app`)**: Release 系 `.app` の解決 (iOS は `Release-iphonesimulator` 等)、`pipeline.noticeProductName` / `xcode.productName` による Notice 見出し
 * **品質**: Vitest、`test:doctor` (ACK フィクスチャ)、ESLint + `tsc6`。tag `v*` で npm 公開 CI
 
@@ -62,13 +62,15 @@ For support, feature requests, or bug reports, please visit the [GitHub Issues](
 * Node.js v22+
 * Host OS: **macOS** or **Linux** (v1 is not supported on Windows)
 * [Syft](https://github.com/anchore/syft) (Must be installed separately on the host; not included with `init`)
-* When running `generate`: Python v3 and **onot** (`init` creates `./venv/`)
+* During `generate` (preset default): [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) — Run `npm i -D @s2j/oss-notice` on the host (`init` **does not create a venv**)
+* Legacy `pipeline.engine: “onot”`: Python v3+ and [ONOT](https://github.com/stein2nd/onot) (`init` uses `./venv/` + pip). For details, see [docs/install.md](docs/install.md)
  -->
 
 * Node.js v22+
 * ホスト OS: **macOS** または **Linux** (v1は Windows スコープ外)
 * [Syft](https://github.com/anchore/syft) (ホストに別途インストール、`init` では入れない)
-* `generate` 時: Python v3と **onot** (`init` が `./venv/` を作成)
+* `generate` 時 (プリセットデフォルト): [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) — ホストで `npm i -D @s2j/oss-notice` (`init` は **venv を作らない**)
+* レガシー `pipeline.engine: "onot"`: Python v3+ と [ONOT](https://github.com/stein2nd/onot) (`init` が `./venv/` + pip)。詳細は [docs/install.md](docs/install.md)
 
 ### npm
 
@@ -87,20 +89,21 @@ npm install -D @s2j/acknowledgements
 ### Quick start
 
 ```zsh
-npm install -D @s2j/acknowledgements
+npm install -D @s2j/acknowledgements @s2j/oss-notice
 npx s2j-acknowledgements init --preset dir
 # preset: macos-app | ios-app | wordpress | dir
-brew install syft   # If not yet installed ([install.md](docs/install.md))
+brew install syft   # If you haven't installed it yet, see ([install.md](docs/install.md))
+npx @s2j/oss-notice doctor          # Optional: onot.yaml / Catalog ([S2J OSS Notice](https://github.com/stein2nd/s2j-oss-notice))
 npx s2j-acknowledgements doctor --config ack.config.json
 npx s2j-acknowledgements generate --config ack.config.json --dry-run
 npx s2j-acknowledgements generate --config ack.config.json
 ```
 
 <!-- 
-`init` sets up `ack.config.json`, `onot.yaml`, and the host directory `./venv/` (for onot) in an **idempotent** manner. For details, see [docs/usage.md](docs/usage.md).
+`init` sets up `ack.config.json` and `onot.yaml` in an **idempotent** manner (the default preset is `oss-notice`. **It does not create a venv**). Catalog diagnostics for `onot.yaml` are handled by `@s2j/oss-notice doctor`, not Ack. For details, see [docs/usage.md](docs/usage.md) and [docs/install.md](docs/install.md).
  -->
 
-`init` は `ack.config.json`・`onot.yaml`・ホストルートの `./venv/` (onot 用) を **冪等** に用意します。詳細は [docs/usage.md](docs/usage.md) を参照してください。
+`init` は `ack.config.json` と `onot.yaml` を **冪等** に用意します (プリセットは `oss-notice` デフォルト。**venv は作りません**)。`onot.yaml` のカタログ診断は Ack ではなく `@s2j/oss-notice doctor` に任せます。詳細は [docs/usage.md](docs/usage.md) と [docs/install.md](docs/install.md)。
 
 ### Host `package.json` scripts
 
@@ -163,16 +166,16 @@ For more details, see the [S2J About Window README](https://github.com/stein2nd/
 <!-- 
 | Command | Description |
 | --- | --- |
-| `init --preset <name>` | Creates a template for the configuration, `./venv/`, and onot environment (Required: preset name) |
-| `doctor [--config path]` | Diagnoses Syft, Python, onot, and recommended versions |
+| `init --preset <name>` | Templates for `ack.config.json` and `onot.yaml` (By default, `oss-notice` uses **no venv**. Only `engine: onot` uses `./venv/` + pip) |
+| `doctor [--config path]` | Diagnostics for Syft, `s2j-oss-notice` (legacy: onot), Feluda if needed, and recommended versions |
 | `generate [--config path]` | Runs the process from SBOM collection to Notice generation |
 | `generate --dry-run` | Previews the execution commands and paths (no side effects) |
  -->
 
 | コマンド | 説明 |
 | --- | --- |
-| `init --preset <name>` | 設定、`./venv/`、onot 環境のひな型 (必須: プリセット名) |
-| `doctor [--config path]` | Syft / Python / onot / 推奨バージョンの診断 |
+| `init --preset <name>` | `ack.config.json`・`onot.yaml` のひな型 (`oss-notice` デフォルトでは **venv なし**。`engine: onot` のみ `./venv/` + pip) |
+| `doctor [--config path]` | Syft、`s2j-oss-notice` (レガシーは onot)、必要時 Feluda、推奨バージョンの診断 |
 | `generate [--config path]` | SBOM 収集〜 Notice 生成まで実行 |
 | `generate --dry-run` | 実行コマンドとパスのプレビュー (副作用なし) |
 
@@ -187,22 +190,22 @@ Original: [docs/cli.md](docs/cli.md).
 <!-- 
 | Document | Content |
 | --- | --- |
-| [docs/specs.md](docs/specs.md) | Specification index, canonical matrix, use cases |
-| [docs/naming.md](docs/naming.md) | GitHub / npm / CLI / artifact naming |
-| [docs/domain.md](docs/domain.md) | Domain scope, terms, config merge rules |
-| [docs/cli.md](docs/cli.md) | `init` / `doctor` / `generate`, exit codes |
-| [docs/config-schema.md](docs/config-schema.md) | `ack.config.json`, `onot.yaml` (`xcode.sdk`, etc.) |
-| [docs/presets.md](docs/presets.md) | Four presets: `macos-app` / `ios-app` / `wordpress` / `dir` |
-| [docs/ios-app-preset.md](docs/ios-app-preset.md) | iOS preset design and checklist (ADR-004) |
-| [docs/xcode-target-resolution.md](docs/xcode-target-resolution.md) | Resolving Release `.app` (macOS and iOS) |
-| [docs/pipeline.md](docs/pipeline.md) | Syft → Feluda → onot / `oss-notice`, SPDX merge |
-| [docs/install.md](docs/install.md) | Syft, Python, onot, Feluda prerequisites |
-| [docs/usage.md](docs/usage.md) | Host `package.json` scripts and workflow |
-| [docs/layout.md](docs/layout.md) | Repo layout, `dist/`, `presets/`, schema |
-| [docs/implementation.md](docs/implementation.md) | v1 phase task IDs (P0–P6) |
-| [docs/status.md](docs/status.md) | Progress %, checklists, roadmap |
-| [docs/e2e.md](docs/e2e.md) | Manual E2E (Syft + onot) procedure |
-| [docs/publish.md](docs/publish.md) | npm publish checklist (`v*` tags) |
+| [docs/specs.md](docs/specs.md) | Specification Index, Master Matrix, Reference Use Cases |
+| [docs/naming.md](docs/naming.md) | GitHub / npm / CLI / Artifact Naming |
+| [docs/domain.md](docs/domain.md) | Domain Boundaries, Terminology, Responsibilities, Configuration Merge Rules |
+| [docs/cli.md](docs/cli.md) | `init` / `doctor` / `generate`, Exit Codes (ACK-001–007) |
+| [docs/config-schema.md](docs/config-schema.md) | `ack.config.json` and `onot.yaml` fields (e.g., `xcode.sdk`) |
+| [docs/presets.md](docs/presets.md) | 4 presets (`macos-app` / `ios-app` / `wordpress` / `dir`) |
+| [docs/ios-app-preset.md](docs/ios-app-preset.md) | iOS preset design and implementation checklist ([ADR-004](docs/decisions/004-ios-app-preset.md)) |
+| [docs/xcode-target-resolution.md](docs/xcode-target-resolution.md) | macOS / iOS Release `.app` Resolution Order |
+| [docs/pipeline.md](docs/pipeline.md) | Syft → Feluda → **S2J OSS Notice** (`oss-notice`) / Legacy onot, SPDX merging and output |
+| [docs/install.md](docs/install.md) | Prerequisites for Syft, `@s2j/oss-notice`, legacy Python onot, and Feluda |
+| [docs/usage.md](docs/usage.md) | Host scripts and operational workflow |
+| [docs/layout.md](docs/layout.md) | Repository Structure, `dist/`, `presets/`, schema |
+| [docs/implementation.md](docs/implementation.md) | v1 Phase-by-Phase Task IDs (P0–P6) |
+| [docs/status.md](docs/status.md) | Implementation Percentage, Completion Criteria Checklist, Roadmap |
+| [docs/e2e.md](docs/e2e.md) | Manual E2E (Syft + Notice Engine) Procedure |
+| [docs/publish.md](docs/publish.md) | npm Publication Checklist (tag `v*`) |
  -->
 
 | 文書 | 内容 |
@@ -215,13 +218,13 @@ Original: [docs/cli.md](docs/cli.md).
 | [docs/presets.md](docs/presets.md) | プリセット4種 (`macos-app` / `ios-app` / `wordpress` / `dir`) |
 | [docs/ios-app-preset.md](docs/ios-app-preset.md) | iOS preset 設計・実装チェックリスト ([ADR-004](docs/decisions/004-ios-app-preset.md)) |
 | [docs/xcode-target-resolution.md](docs/xcode-target-resolution.md) | macOS / iOS の Release 系 `.app` 解決順序 |
-| [docs/pipeline.md](docs/pipeline.md) | Syft → Feluda → onot / `oss-notice`、SPDX マージ・出力 |
-| [docs/install.md](docs/install.md) | Syft / Python / onot / Feluda の前提インストール |
+| [docs/pipeline.md](docs/pipeline.md) | Syft → Feluda → **S2J OSS Notice** (`oss-notice`) / レガシー onot、SPDX マージ・出力 |
+| [docs/install.md](docs/install.md) | Syft、`@s2j/oss-notice`、レガシー Python onot、Feluda の前提 |
 | [docs/usage.md](docs/usage.md) | ホストの scripts と運用フロー |
 | [docs/layout.md](docs/layout.md) | リポジトリ構成、`dist/`、`presets/`、schema |
 | [docs/implementation.md](docs/implementation.md) | v1フェーズ別タスク ID (P0〜 P6) |
 | [docs/status.md](docs/status.md) | 実装％・完了条件チェックリスト・ロードマップ |
-| [docs/e2e.md](docs/e2e.md) | 手動 E2E (Syft + onot) 手順 |
+| [docs/e2e.md](docs/e2e.md) | 手動 E2E (Syft + Notice エンジン) 手順 |
 | [docs/publish.md](docs/publish.md) | npm 公開チェックリスト (tag `v*`) |
 
 <!-- 
@@ -362,11 +365,11 @@ We look forward to your contributions. Please follow the steps below.
 ## Acknowledgments
 
 <!-- 
-* Pipelines: [Syft](https://github.com/anchore/syft), [onot](https://github.com/postman-oss/onot), and optionally [Feluda](https://github.com/LF-Engineering/feluda)
+* Pipeline: [Syft](https://github.com/anchore/syft), [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice), and optionally [Feluda](https://github.com/LF-Engineering/feluda) (Legacy Notice is [ONOT](https://github.com/stein2nd/onot))
 * Reference for CLI and documentation structure: [S2J Docs Linter](https://github.com/stein2nd/docs-linter)
 * UI integration: [S2J About Window](https://github.com/stein2nd/s2j-about-window)
  -->
 
-* パイプライン: [Syft](https://github.com/anchore/syft)、[onot](https://github.com/postman-oss/onot)、任意で [Feluda](https://github.com/LF-Engineering/feluda)
+* パイプライン: [Syft](https://github.com/anchore/syft)、[**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice)、任意で [Feluda](https://github.com/LF-Engineering/feluda) (レガシー Notice は [ONOT](https://github.com/stein2nd/onot))
 * CLI、ドキュメント構成の参考: [S2J Docs Linter](https://github.com/stein2nd/docs-linter)
 * 表示連携: [S2J About Window](https://github.com/stein2nd/s2j-about-window)

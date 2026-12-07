@@ -1,18 +1,38 @@
 # S2J Acknowledgements - 外部ツールのインストール
 
-本 npm パッケージは **Syft / Feluda / onot を同梱しません**。
+本 npm パッケージは **Syft / Feluda / Notice エンジンを同梱しません**。
 README と `doctor` が、下記の前提を案内します。
 
-## 一覧 `{@install:s-h001}`
+## Notice エンジン (2経路) `{@install:s-notice}`
+
+| `pipeline.engine` | Notice 実体 | `init` が `./venv/` を作るか | `generate` |
+| --- | --- | --- | --- |
+| **`oss-notice`** (プリセットデフォルト) | [@s2j/oss-notice](https://github.com/stein2nd/s2j-oss-notice) | **いいえ** | `npm i -D @s2j/oss-notice` |
+| **`onot`** (レガシー) | PyPI `onot` | **はい** (pip) | `./venv/bin/onot` 優先 |
+
+`onot.yaml` のひな型は **`s2j-acknowledgements init`** が preset 例をコピーします。カタログ診断は **`npx @s2j/oss-notice doctor`** です ([pipeline.md](./pipeline.md))。
+
+### 推奨オンボーディング (`oss-notice`) `{@install:s-oss-notice}`
+
+```zsh
+npm install -D @s2j/acknowledgements @s2j/oss-notice
+s2j-acknowledgements init --preset macos-app   # 例: ack.config.json + onot.yaml (venv なし)
+npx @s2j/oss-notice doctor                     # 任意: onot.yaml / カタログ
+s2j-acknowledgements doctor
+s2j-acknowledgements generate
+```
+
+## 一覧 `{@install:s-h003}`
 
 厳密には、「すべて `brew install`」は **Syft のみ** と言えます。
-onot は brew 公式 formula 未定義を前提とします。
+Python onot は brew 公式 formula 未定義を前提とします。
 
 | ツール | 役割 | v1必須 | 推奨インストール |
 | --- | --- | --- | --- |
 | Node.js | CLI 本体 | はい | **v22 `LTS` 以上** を推奨 (`engines.node` は [layout.md](./layout.md)) |
 | Syft | SBOM / SPDX | はい | Homebrew |
-| onot | Notice 生成 | はい | **`init` がホストに `./venv/` を作り pip でインストール** (標準)。代替: pipx 等は上級者向け |
+| `@s2j/oss-notice` | Notice (`oss-notice`) | `engine: oss-notice` のとき | `npm i -D @s2j/oss-notice` |
+| onot (Python) | Notice (`onot`) | `engine: onot` のとき | **`init` が `./venv/` + pip** または pipx ([下記](#onot-s-onot)) |
 | Feluda | 補完・監査 | いいえ | 配布元 README に従う |
 
 ## Node.js と GitHub Actions `{@install:s-node-js-github-actions}`
@@ -37,17 +57,19 @@ syft version
 
 ## onot `{@install:s-onot}`
 
-### 標準: ホストの `./venv/` (`init`) `{@install:s-venv-init}`
+### レガシー: ホストの `./venv/` (`init` + `engine: onot`) `{@install:s-venv-init-engine-onot}`
 
-Python **3.11以上** の `python3` が PATH にあることが前提です。
+`ack.config.json` で `pipeline.engine` を **`onot`** にしたホスト、または古い preset のみの場合。
+Python **v3.11以上** の `python3` が PATH にあることが前提です。
 
 ```zsh
 npm install -D @s2j/acknowledgements
-s2j-acknowledgements init --preset macos-app   # 例
+# ack.config.json で pipeline.engine を onot にしたうえで:
+s2j-acknowledgements init --preset macos-app --force   # 例
 s2j-acknowledgements doctor
 ```
 
-`init` はホストルートに **`./venv/`** を作成し、[config/recommended-tools.json](../config/recommended-tools.json) に従い **onot と openpyxl を常にピン留め** で入れます。
+`init` はホストルートに **`./venv/`** を作成し、[config/recommended-tools.json](../config/recommended-tools.json) に従い **onot と openpyxl を常にピン留め** で入れます (`oss-notice` デフォルトの preset では **venv ブロックは実行されません**)。
 
 ```text
 pip install 'onot[spdx,cyclonedx]==1.2.0' openpyxl
@@ -57,10 +79,10 @@ pip install 'onot[spdx,cyclonedx]==1.2.0' openpyxl
 
 ### `.gitignore` `{@install:s-gitignore}`
 
-`venv/` は Git に含めません。`init` は次を行います。
+`build/oss-notice/` は Git に含めません。`engine: onot` のときは `venv/` も除外対象です。`init` は次を行います。
 
-* ホストに **`.gitignore` がない**: 推奨内容を案内。`--write-gitignore` で最小ファイルを **新規作成** 可能 ([cli.md](./cli.md))
-* **すでに `.gitignore` がある**: 自動追記しない。`venv/` / `build/oss-notice/` がなければ WARN
+* ホストに **`.gitignore` がない**: 推奨内容を案内 (`oss-notice` 時は `build/oss-notice/` のみ)。`--write-gitignore` で最小ファイルを **新規作成** 可能 ([cli.md](./cli.md))
+* **すでに `.gitignore` がある**: 自動追記しない。不足があれば WARN
 
 ### 代替: pipx (グローバル) `{@install:s-pipx}`
 
@@ -77,7 +99,7 @@ pipx inject onot openpyxl
 
 アプリ本体制作用の **既存 `.venv`** と、Acknowledgements 用の **`./venv/`** は **別ディレクトリ** として共存させます。本ツールはアプリ用 venv を有効化しません。
 
-### 将来 `{@install:s-h009}`
+### 将来 `{@install:s-h011}`
 
 * 上流への Homebrew formula 要望
 * `init --repair-venv` (pip 再同期)
@@ -93,7 +115,7 @@ which feluda && feluda --version
 
 `pipeline.feluda: true` のホストのみ、`doctor` で必須扱いにします。
 
-## 本ツール本体 `{@install:s-h011}`
+## 本ツール本体 `{@install:s-h013}`
 
 ```zsh
 npm install -D @s2j/acknowledgements
@@ -110,7 +132,7 @@ WordPress プラグイン CI 向けの **任意 Docker イメージ** (`syft` + 
 | npm dependency に Syft バイナリ同梱 | プラットフォーム別バイナリ管理が別製品級 |
 | Docker 必須 (ローカル) | macOS アプリ開発者の摩擦が大きい |
 
-## バージョンピン `{@install:s-h013}`
+## バージョンピン `{@install:s-h015}`
 
 正本はリポジトリ直下の **[config/recommended-tools.json](../config/recommended-tools.json)** です。`init` の pip と `doctor` の WARN がこれに従います。
 
