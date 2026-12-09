@@ -199,7 +199,7 @@
 22. **0.2.0** — 済 (`pipeline.engine: oss-notice` デフォルト、`init` / `doctor` / install、README 二本立て、[ADR-001](./decisions/001-venv-and-init.md) 改訂)
 23. **Issue #2 (ADR-006Ack 側)** — 済 (**v0.2.1**: `presets/**/onot.yaml.example`、[ADR-006](./decisions/006-onot-yaml-sync.md)、[presets.md](./presets.md) `{@presets:s-onot-yaml-sync}`)
 24. **0.2.2** — 済 (仕様書を v0.2.1 / ADR-006 / `oss-notice` デフォルトに同期、`usage.md` トラブル分岐)
-25. **0.2.3** — 済 (Vite8.4、`devDependencies` 更新、README バッジ — CLI 挙動変更なし)
+25. **0.2.3** — 済 (Vite v8.4、`devDependencies` 更新、README バッジ — CLI 挙動変更なし)
 
 ## 連携待ち: oss-notice ADR-006フェーズ C (姉妹 CLI) `{@status:s-oss-notice-adr-006-c-cli}`
 
