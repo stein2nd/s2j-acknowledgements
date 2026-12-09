@@ -1,10 +1,10 @@
 # S2J Acknowledgements - 実装状況
 
-最終更新: 2026-12-08
+最終更新: 2026-12-09
 
 索引は [specs.md](./specs.md) です。タスク ID の正本は [implementation.md](./implementation.md) です。
 
-**npm:** `@s2j/acknowledgements` **0.2.2** (`latest`、tag `v0.2.2`)
+**npm:** `@s2j/acknowledgements` **0.2.3** (`latest`、tag `v0.2.3`)
 
 **v1到達 (2026-11-13):** `dir` 手動 E2E、npm 公開、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `init` / `doctor` / `generate` / Resources 同梱 / [S2J About Window](https://github.com/stein2nd/s2j-about-window) の License、Acknowledgements 表示まで確認 ([test-results.md](./test-results.md))。
 
@@ -137,13 +137,13 @@
 * [x] P5-01: [examples/cozy-brew](../examples/cozy-brew/) `ack.config.json` (`scheme` / `productName`: **CozyBrewApp**)。[examples/dir](../examples/dir/)、[examples/wordpress-plugin](../examples/wordpress-plugin/) に `noticeProductName` 例
 * [x] P5-02: `package.json.scripts.example` (`ack:*`)
 * [x] P5-03: [examples/wordpress-plugin](../examples/wordpress-plugin/) README 付き例
-* [x] P5-04: npm 公開 ([publish.md](./publish.md)、**latest v0.2.2**)
+* [x] P5-04: npm 公開 ([publish.md](./publish.md)、**latest v0.2.3**)
 
 ### ドキュメント・リリース `{@status:s-h015}`
 
 * [x] P6-01: `docs_mod/` 確定版を `docs/` に移行
 * [x] P6-02: README クイックスタート ([README.md](../README.md))
-* [x] P6-03: CHANGELOG / Git tag **v0.1.0… v0.2.2**
+* [x] P6-03: CHANGELOG / Git tag **v0.1.0… v0.2.3**
 
 ### 品質、CI `{@status:s-ci}`
 
@@ -165,7 +165,7 @@
 | G2 | `docs-lint` CI | 姉妹 Docs Linter 同型 (任意) |
 | G3 | Windows ターゲット解決 | v1非目標 |
 | G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 済** — generate + About で表・長文 License 表示まで ([test-results.md](./test-results.md) 2026-11-13に UI 行)。**WordPress 実ホストは未** |
-| G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.2.2** (tag `v0.2.2`) |
+| G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.2.3** (tag `v0.2.3`) |
 
 ## 補足 `{@status:s-h018}`
 
@@ -199,6 +199,7 @@
 22. **0.2.0** — 済 (`pipeline.engine: oss-notice` デフォルト、`init` / `doctor` / install、README 二本立て、[ADR-001](./decisions/001-venv-and-init.md) 改訂)
 23. **Issue #2 (ADR-006Ack 側)** — 済 (**v0.2.1**: `presets/**/onot.yaml.example`、[ADR-006](./decisions/006-onot-yaml-sync.md)、[presets.md](./presets.md) `{@presets:s-onot-yaml-sync}`)
 24. **0.2.2** — 済 (仕様書を v0.2.1 / ADR-006 / `oss-notice` デフォルトに同期、`usage.md` トラブル分岐)
+25. **0.2.3** — 済 (Vite8.4、`devDependencies` 更新、README バッジ — CLI 挙動変更なし)
 
 ## 連携待ち: oss-notice ADR-006フェーズ C (姉妹 CLI) `{@status:s-oss-notice-adr-006-c-cli}`
 

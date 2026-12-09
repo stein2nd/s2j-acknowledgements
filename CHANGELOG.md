@@ -2,11 +2,19 @@
 
 ## unreleased
 
+## 0.2.3 - 2026-12-09
+
+### Changed
+
+* **devDependencies:** Vite **8.4.2** (Rolldown)、ESLint v10.16、Prettier v3.10.2、`typescript-eslint` 8.75、`@s2j/docs-linter` 1.0.39など — CLI 配布物の挙動変更なし
+* **README:** Vite v8 / Rolldown バッジ (`vite build` による `dist/bin/cli.js` 生成は従来どおり)
+* **docs:** [status.md](./docs/status.md) registry **0.2.3**
+
 ## 0.2.2 - 2026-12-08
 
 ### Changed
 
-* **docs:** `status.md`・`usage.md`・`install.md`・`cli.md`・`config-schema.md`・`implementation.md`・ ADR-001/002を v0.2.1 / ADR-006 / `oss-notice` デフォルトに同期
+* **docs:** `status.md`、`usage.md`、`install.md`、`cli.md`、`config-schema.md`、`implementation.md`、ADR-001/002を v0.2.1 / ADR-006 / `oss-notice` デフォルトに同期
 
 ## 0.2.1 - 2026-12-07
 
