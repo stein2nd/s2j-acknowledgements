@@ -8,6 +8,8 @@
 
 **v1到達 (2026-11-13):** `dir` 手動 E2E、npm 公開、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `init` / `doctor` / `generate` / Resources 同梱 / [S2J About Window](https://github.com/stein2nd/s2j-about-window) の License、Acknowledgements 表示まで確認 ([test-results.md](./test-results.md))。
 
+**ADR-007実ホスト (2026-12-10):** Cozy Brew で `noticeProductNameRef` (`xcodegen-display-name`) のみ — 見出し **OSS Notice for S2J Cozy Brew** ([test-results.md](./test-results.md) `Cozy Brew-notice-ref` 行、`@s2j/acknowledgements` **v0.3.1**)。
+
 ## 仕様書 (参照元) `{@status:s-h001}`
 
 * [specs.md](./specs.md) — 索引・正本マトリックス
@@ -110,6 +112,7 @@
 
 * [x] Vitest: `parse-build-settings`、`derived-data` (`Release-iphonesimulator` glob)、`resolve-app` (明示 `.app` / `-sdk` 引数)、`project-yml`、SPDX ドキュメント名 (Xcode / SPDX 関連含む)
 * [x] 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew)): Release ビルド後 `generate` (v0.1.9配布向け Components) + About UI — [test-results.md](./test-results.md) 2026-11-13
+* [x] 実ホスト Cozy Brew: `noticeProductNameRef` / Display Name 見出し — [test-results.md](./test-results.md) 2026-12-10 (`^0.3.1`)
 
 ### パイプライン `{@status:s-h012}`
 
@@ -123,7 +126,7 @@
 * [x] P4-05: `workDir` ポリシー (`output` 外はディレクトリ削除、内側は中間のみ)
 * [x] P4-06: `--dry-run`、`--verbose`、`--keep-intermediate`、`--skip-feluda`
 * [x] スキャン対象解決 (`dir` / `wordpress` / `macos-app` / `ios-app` + [§Xcode 解決](#status-xcode))
-* [x] SPDX 前処理 (`prepareSpdxFile`: パス匿名化、`resolveNoticeDocumentName` + **`noticeProductNameRef`**、**`{SCAN:app}` → 製品名リネーム** 後にパス型行除去、ホスト License 補完、ADR-007の WARN) — [pipeline.md](./pipeline.md)、**v0.3.0**
+* [x] SPDX 前処理 (`prepareSpdxFile`: パス匿名化、`resolveNoticeDocumentName` + **`noticeProductNameRef`**、**`{SCAN:app}` → 製品名リネーム**、ホスト製品名の重複折りたたみ、パス型行除去、ホスト License 補完、ADR-007の WARN) — [pipeline.md](./pipeline.md)、**v0.3.0** (折りたたみ **v0.3.1**)
 * [x] `generate` デフォルト設定 `{cwd}/ack.config.json` (`doctor` と同型、ACK-002)
 * [x] `macos-app` デフォルト: `scan.exclude` (`.github` 等)、`pipeline.feluda: true`、`noticeDenylist` (CI Action)
 
@@ -137,7 +140,7 @@
 正本: [ADR-007](./decisions/007-notice-product-name-resolution.md)、[implementation.md](./implementation.md) フェーズ7
 
 * [x] P7-01〜 P7-06: schema、`resolveNoticeDocumentName` + `hostRoot`、`project-yml-target.ts`、plist、`doctor` / `generate` WARN — **v0.3.0**
-* [ ] 実ホスト: [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `noticeProductNameRef` 試行 → [test-results.md](./test-results.md)
+* [x] 実ホスト: [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `noticeProductNameRef` (`xcodegen-display-name`) — **2026-12-10**、[test-results.md](./test-results.md) `Cozy Brew-notice-ref`、Ack **v0.3.1**
 
 ### ホスト統合 `{@status:s-h014}`
 
@@ -171,14 +174,14 @@
 | G1 | `mdfind` による `.app` 最終手段 | [xcode-target-resolution.md](./xcode-target-resolution.md) |
 | G2 | `docs-lint` CI | 姉妹 Docs Linter 同型 (任意) |
 | G3 | Windows ターゲット解決 | v1非目標 |
-| G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 済** — generate + About で表・長文 License 表示まで ([test-results.md](./test-results.md) 2026-11-13に UI 行)。**WordPress 実ホストは未** |
+| G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 済** — [test-results.md](./test-results.md) (About、[**ADR-007**](./decisions/007-notice-product-name-resolution.md) Ref)。**WordPress 実ホストは未** |
 | G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.3.1** (tag `v0.3.1`) |
 
 ## 補足 `{@status:s-h018}`
 
 * **実装％** は各§チェックリストの `[x]` 比率 (仕様行・ゲート外を除く)。
 * タスクの粒度、ID は [implementation.md](./implementation.md) を正本とし、本ファイルは集計と完了条件のみを持つ。implementation の個別バージョン表記が古い場合は本ファイルと [CHANGELOG.md](../CHANGELOG.md) を優先。
-* [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 検証で判明した **ホスト側前提:** Release 構成で `.app` を DerivedData に置くこと、`ack.config.json` の `xcode.scheme` / `productName` が実ターゲットと一致すること、`onot.yaml` が onot v1.2の `company:` 形であること。
+* [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 検証で判明した **ホスト側前提:** Release 構成で `.app` を DerivedData に置くこと、`ack.config.json` の `xcode.scheme` / `productName` が実ターゲットと一致すること、`onot.yaml` が onot v1.2の `company:` 形であること。`noticeProductNameRef` 利用時はホストルートに XcodeGen `project.yml` と `xcode.scheme` 一致の `type: application` ターゲットがあること ([ADR-007](./decisions/007-notice-product-name-resolution.md))。
 
 ## 実装ロードマップ (到達順) `{@status:s-h019}`
 
@@ -210,6 +213,7 @@
 26. **ADR-007** — 仕様採用 + **実装 P7完了** (`resolveNoticeDocumentName` + `hostRoot`、XcodeGen / plist Ref、[007-notice-product-name-resolution.md](./decisions/007-notice-product-name-resolution.md))
 27. **0.3.0** — 済 (**ADR-007** ランタイム、`noticeProductNameRef`、`yaml` / `plist` 依存、tag `v0.3.0`)
 28. **0.3.1** — 済 (仕様、README 追随、Cozy Brew Ref 例、SPDX ホスト製品行の重複折りたたみ、tag `v0.3.1`)
+29. **ADR-007実ホスト** — 済 ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) `noticeProductNameRef`、見出し Display Name。[test-results.md](./test-results.md) 2026-12-10)
 
 ## 連携待ち: oss-notice ADR-006フェーズ C (姉妹 CLI) `{@status:s-oss-notice-adr-006-c-cli}`
 
@@ -240,9 +244,8 @@ iOS の課題は **同じ Syft パイプライン上の Products パス差** で
 
 | 優先 | 内容 |
 | --- | --- |
-| **高** | **ADR-007実ホスト:** Cozy Brew 等で `noticeProductNameRef` 試行、[test-results.md](./test-results.md) 追記 |
 | **高** | **Issue #1 (Android 節):** `android-app` / Gradle preset の ADR とスパイク ([Backlog](#status-backlog-preset-android-app)) |
 | **高** | [oss-notice Issue #1](https://github.com/stein2nd/s2j-oss-notice/issues/1): `init --preset` + `sync:presets` (正本 **v0.2.1**)。[#2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) クローズ |
-| 中 | ホスト移行: 既存 onot ホストは `ack.config.json` に `"pipeline": { "engine": "onot" }` 明示 ( [CHANGELOG](../CHANGELOG.md) 0.2.0Breaking) |
+| 中 | ホスト移行: 既存 onot ホストは `ack.config.json` に `"pipeline": { "engine": "onot" }` 明示 ( [CHANGELOG](../CHANGELOG.md) **v0.2.0** Breaking) |
 | 中 | [S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard): oss-notice 移行、`@s2j/oss-notice doctor` 任意 |
 | 低 | WordPress 実ホストで `wordpress` プリセット `generate` を [test-results.md](./test-results.md) に1行追記 |
