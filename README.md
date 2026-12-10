@@ -27,7 +27,7 @@ The generated Markdown can be bundled and displayed using, for example, the `ack
 * **Presets**: `macos-app` / `ios-app` / `wordpress` / `dir` (default: `pipeline.engine: “oss-notice”`; includes `onot.yaml` template)
 * **Pipeline**: Syft (SPDX JSON) → (optional) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → Output to the specified path on the host
 * **Notice**: The default preset is `oss-notice`. `init` **does not create a venv**. `doctor` / `generate` resolve `s2j-oss-notice`. The legacy path is `pipeline.engine: “onot”` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`)
-* **Xcode apps (`macos-app` / `ios-app`)**: Resolution of Release-series `.app` files (e.g., `Release-iphonesimulator` for iOS), Notice headers based on `pipeline.noticeProductName` / `xcode.productName`
+* **Xcode Applications (`macos-app` / `ios-app`)**: Resolution of `.app` files in the Release branch (e.g., `Release-iphonesimulator` for iOS). **OSS Notice** The heading (`OSS Notice for …`) is resolved as the SPDX `documentName` in the following order: literal `pipeline.noticeProductName` → declarative `pipeline.noticeProductNameRef` (XcodeGen / plist) → `xcode.productName` ([ADR-007](docs/decisions/007-notice-product-name-resolution.md))
 * **Quality**: Vitest, `test:doctor` (ACK fixtures), ESLint + `tsc6`. CI for npm publication with the `v*` tag
  -->
 
@@ -35,7 +35,7 @@ The generated Markdown can be bundled and displayed using, for example, the `ack
 * **プリセット**: `macos-app` / `ios-app` / `wordpress` / `dir` (`pipeline.engine: "oss-notice"` デフォルト、`onot.yaml` ひな型同梱)
 * **パイプライン**: Syft (SPDX JSON) → (任意) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → ホスト指定パスに出力
 * **Notice**: プリセットは `oss-notice` デフォルト。`init` は **venv を作らない**。`doctor` / `generate` は `s2j-oss-notice` を解決。レガシー経路は `pipeline.engine: "onot"` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`)
-* **Xcode アプリ (`macos-app` / `ios-app`)**: Release 系 `.app` の解決 (iOS は `Release-iphonesimulator` 等)、`pipeline.noticeProductName` / `xcode.productName` による Notice 見出し
+* **Xcode アプリケーション (`macos-app` / `ios-app`)**: Release 系 `.app` の解決 (iOS は `Release-iphonesimulator` 等)。**OSS Notice** 見出し (`OSS Notice for …`) は SPDX `documentName` として、リテラル `pipeline.noticeProductName` → 宣言的 `pipeline.noticeProductNameRef` (XcodeGen / plist) → `xcode.productName` の順で解決 ([ADR-007](docs/decisions/007-notice-product-name-resolution.md))
 * **品質**: Vitest、`test:doctor` (ACK フィクスチャ)、ESLint + `tsc6`。tag `v*` で npm 公開 CI
 
 ## License
@@ -141,6 +141,38 @@ Examples by host: [examples/cozy-brew](examples/cozy-brew/) (macOS), [examples/w
 
 ホスト別の例: [examples/cozy-brew](examples/cozy-brew/) (macOS)、[examples/wordpress-plugin](examples/wordpress-plugin/)。
 
+### Notice Product Name (`macos-app` / `ios-app`)
+
+<!-- 
+`generate` / `doctor` resolves the **Product Display Name** for the Notice header (the `company.organization` in `onot.yaml` is for the corporate name). The priority order is literal `pipeline.noticeProductName` → `pipeline.noticeProductNameRef` → `xcode.productName` → generic `host-sbom` (`WARN`) if not set. `wordpress` / `dir` use literals only (Ref is rejected by the schema).
+ -->
+
+`generate` / `doctor` は Notice 見出し用の **製品表示名** を解決します (`onot.yaml` の `company.organization` は法人名用)。優先順はリテラル `pipeline.noticeProductName` → `pipeline.noticeProductNameRef` → `xcode.productName` → 未設定時は generic `host-sbom` (`WARN`)。`wordpress` / `dir` はリテラルのみ (Ref は schema で拒否)。
+
+```json
+"pipeline": {
+  "noticeProductName": "My App"
+}
+```
+
+<!-- 
+On the XcodeGen host, you can declaratively reference the `Display Name` in `project.yml` (make sure `xcode.scheme` matches the `xcode.scheme` in `ack.config.json`. If there is only one `application`, the `Scheme` can be omitted).
+ -->
+
+XcodeGen ホストでは `project.yml` の Display Name を宣言的に参照できます (`xcode.scheme` は `ack.config.json` の `xcode.scheme` と一致させること。`application` が1件なら Scheme 省略可)。
+
+```json
+"pipeline": {
+  "noticeProductNameRef": { "from": "xcodegen-display-name" }
+}
+```
+
+<!-- 
+Directly specify the plist: `{ “from”: “plist”, ‘path’: “App/Info.plist” }` (default `key`: `CFBundleDisplayName`). The field table is available at [docs/config-schema.md](docs/config-schema.md), and the design is described in [ADR-007](docs/decisions/007-notice-product-name-resolution.md).
+ -->
+
+plist 直指定: `{ "from": "plist", "path": "App/Info.plist" }` (省略時 `key`: `CFBundleDisplayName`)。フィールド表は [docs/config-schema.md](docs/config-schema.md)、設計は [ADR-007](docs/decisions/007-notice-product-name-resolution.md)。
+
 ### Integration with the `S2J About Window`
 
 <!-- 
@@ -169,17 +201,17 @@ For more details, see the [S2J About Window README](https://github.com/stein2nd/
 | Command | Description |
 | --- | --- |
 | `init --preset <name>` | Templates for `ack.config.json` and `onot.yaml` (By default, `oss-notice` uses **no venv**. Only `engine: onot` uses `./venv/` + pip) |
-| `doctor [--config path]` | Diagnostics for Syft, `s2j-oss-notice` (legacy: onot), Feluda if needed, and recommended versions |
-| `generate [--config path]` | Runs the process from SBOM collection to Notice generation |
-| `generate --dry-run` | Previews the execution commands and paths (no side effects) |
+| `doctor [--config path]` | Syft, `s2j-oss-notice` (legacy: onot), Feluda if needed, recommended versions, **OSS Notice title** (resolved display name and `source`; `WARN` if ref fails or is generic) |
+| `generate [--config path]` | SBOM collection → SPDX preprocessing (product `documentName` — [ADR-007](docs/decisions/007-notice-product-name-resolution.md)) → Notice generation |
+| `generate --dry-run` | Execution command, path, and preview of the resolved SPDX document name (no side effects) |
  -->
 
 | コマンド | 説明 |
 | --- | --- |
-| `init --preset <name>` | `ack.config.json`・`onot.yaml` のひな型 (`oss-notice` デフォルトでは **venv なし**。`engine: onot` のみ `./venv/` + pip) |
-| `doctor [--config path]` | Syft、`s2j-oss-notice` (レガシーは onot)、必要時 Feluda、推奨バージョンの診断 |
-| `generate [--config path]` | SBOM 収集〜 Notice 生成まで実行 |
-| `generate --dry-run` | 実行コマンドとパスのプレビュー (副作用なし) |
+| `init --preset <name>` | `ack.config.json`、`onot.yaml` のテンプレート (`oss-notice` デフォルトでは **venv なし**。`engine: onot` のみ `./venv/` + pip) |
+| `doctor [--config path]` | Syft、`s2j-oss-notice` (レガシーは onot)、必要時 Feluda、推奨バージョン、**OSS Notice title** (解決済み表示名と `source`。Ref 失敗、generic 時は `WARN`) |
+| `generate [--config path]` | SBOM 収集 → SPDX 前処理 (製品 `documentName` — [ADR-007](docs/decisions/007-notice-product-name-resolution.md)) → Notice 生成 |
+| `generate --dry-run` | 実行コマンド、パス、解決後の SPDX document name のプレビュー (副作用なし) |
 
 <!-- 
 Original: [docs/cli.md](docs/cli.md).
