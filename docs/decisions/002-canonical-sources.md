@@ -13,7 +13,7 @@
 * 設定フィールド: `schema/ack.config.schema.json`
 * プリセットデフォルト値: `presets/<name>/defaults.json`
 * Notice ひな型: `presets/**/onot.yaml.example` ([ADR-006](./006-onot-yaml-sync.md))
-* Notice 製品名解決: [ADR-007](./007-notice-product-name-resolution.md)
+* Notice 製品名解決: [ADR-007](./007-notice-product-name-resolution.md) (実装 [`notice-document-name.ts`](../../src/domain/notice-document-name.ts))
 * 外部ツール推奨版: `config/recommended-tools.json`
 
 ## 影響 `{@002-canonical-sources:s-h003}`

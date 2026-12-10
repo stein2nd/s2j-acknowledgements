@@ -26,13 +26,13 @@
 
 ### 症状マトリックス (現行 Ack + oss-notice) `{@007-notice-product-name:s-symptom-matrix}`
 
-| `noticeProductName` (非空) | `noticeProductNameRef` | `xcode.productName` | Ack SPDX `documentName` (現行) | 見出しが `organization` になりやすいか |
+| `noticeProductName` (非空) | `noticeProductNameRef` | `xcode.productName` | Ack SPDX `documentName` (v0.3.0+) | 見出しが `organization` になりやすいか |
 | --- | --- | --- | --- | --- |
 | なし | なし | なし | `host-sbom` | **はい** |
 | なし | なし | あり | バンドル stem | いいえ |
 | あり | * | * | 明示名 | いいえ |
 
-Ref 成功時 (本 ADR 実装後): 手順2で Display Name が `documentName` になる。
+Ref 成功時 (**v0.3.0** 以降): 手順2で Display Name が `documentName` になる。
 
 ## 決定 (v1: スキーマ B 案) `{@007-notice-product-name:s-h002}`
 
@@ -103,4 +103,4 @@ resolveNoticeDocumentName(
 
 * 既存ホストは変更不要 (Ref はオプトイン)。
 * Cozy Brew: 短期 `noticeProductName` リテラル。中期 Ref のみでも **`xcode.productName` は `.app` 解決用に残す**。
-* コード実装は [implementation.md](../implementation.md) フェーズ7 (P7)。
+* コード実装: [implementation.md](../implementation.md) フェーズ7 (P7) **完了** (tag **v0.3.0**)。

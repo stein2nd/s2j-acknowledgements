@@ -123,15 +123,16 @@ npx s2j-acknowledgements generate --config ack.config.json
 <!-- 
 | Preset | Intended Host |
 | --- | --- |
-| `macos-app` | Xcode app (Scan for Release `.app` files) |
+| `macos-app` | Xcode macOS applications (scans for `.app` files in the Release folder) |
+| `ios-app` | Xcode iOS applications (`.app` files for simulator/device; compatible with `xcode.sdk`) |
 | `wordpress` | WordPress plugins, etc. |
 | `dir` | General directory scan |
  -->
 
 | Preset | 想定ホスト |
 | --- | --- |
-| `macos-app` | Xcode macOS アプリ (Release `.app` スキャン) |
-| `ios-app` | Xcode iOS アプリ (シミュレーター/デバイス `.app`。`xcode.sdk` 対応) |
+| `macos-app` | Xcode macOS アプリケーション (Release `.app` スキャン) |
+| `ios-app` | Xcode iOS アプリケーション (シミュレーター/デバイス `.app`。`xcode.sdk` 対応) |
 | `wordpress` | WordPress プラグイン等 |
 | `dir` | 汎用ディレクトリスキャン |
 
@@ -236,7 +237,7 @@ Original: [docs/cli.md](docs/cli.md).
 | [docs/install.md](docs/install.md) | Prerequisites for Syft, `@s2j/oss-notice`, legacy Python onot, and Feluda |
 | [docs/usage.md](docs/usage.md) | Host scripts and operational workflow |
 | [docs/layout.md](docs/layout.md) | Repository Structure, `dist/`, `presets/`, schema |
-| [docs/implementation.md](docs/implementation.md) | v1 Phase-by-Phase Task IDs (P0–P6) |
+| [docs/implementation.md](docs/implementation.md) | v1 Phase-by-Phase Task IDs (P0–P7) |
 | [docs/status.md](docs/status.md) | Implementation Percentage, Completion Criteria Checklist, Roadmap |
 | [docs/e2e.md](docs/e2e.md) | Manual E2E (Syft + Notice Engine) Procedure |
 | [docs/publish.md](docs/publish.md) | npm Publication Checklist (tag `v*`) |
@@ -256,7 +257,7 @@ Original: [docs/cli.md](docs/cli.md).
 | [docs/install.md](docs/install.md) | Syft、`@s2j/oss-notice`、レガシー Python onot、Feluda の前提 |
 | [docs/usage.md](docs/usage.md) | ホストの scripts と運用フロー |
 | [docs/layout.md](docs/layout.md) | リポジトリ構成、`dist/`、`presets/`、schema |
-| [docs/implementation.md](docs/implementation.md) | v1フェーズ別タスク ID (P0〜 P6) |
+| [docs/implementation.md](docs/implementation.md) | v1フェーズ別タスク ID (P0〜 P7) |
 | [docs/status.md](docs/status.md) | 実装％・完了条件チェックリスト・ロードマップ |
 | [docs/e2e.md](docs/e2e.md) | 手動 E2E (Syft + Notice エンジン) 手順 |
 | [docs/publish.md](docs/publish.md) | npm 公開チェックリスト (tag `v*`) |

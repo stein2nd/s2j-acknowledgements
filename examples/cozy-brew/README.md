@@ -20,6 +20,10 @@ Feluda は [install.md](../../docs/install.md) のとおり PATH に用意し、
 
 `ack.config.feluda.example.json` は本例と同型の参考です。
 
+### Notice 見出し (Display Name)
+
+`xcode.productName` だけでは Notice 見出しがバンドル stem になります。**Marketing / Display Name** とそろえるには `pipeline.noticeProductName` (リテラル) か [ADR-007](../../docs/decisions/007-notice-product-name-resolution.md) の `noticeProductNameRef` を使います。XcodeGen ホストの例は `ack.config.notice-ref.example.json` (`from: xcodegen-display-name`)。`doctor` の **OSS Notice title** で effective 名を確認してください。
+
 `package.json.scripts.example` の `scripts` をホスト `package.json` にマージしてください。
 
 詳細: [docs/usage.md](../../docs/usage.md)、[docs/xcode-target-resolution.md](../../docs/xcode-target-resolution.md)

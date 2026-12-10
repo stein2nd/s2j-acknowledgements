@@ -10,9 +10,9 @@ S2J-Acknowledgements/
 ├── src/
 │   ├── bin/
 │   │   └── cli.ts          # shebang 付きエントリ
-│   ├── application/        # generate, doctor ユースケース
-│   ├── domain/             # 設定マージ、解決ロジックの純関数
-│   └── adapters/           # spawn, fs, xcodebuild, yaml
+│   ├── application/        # generate, doctor、pipeline、xcode (project.yml / plist)
+│   ├── domain/             # 設定マージ、notice-document-name、SPDX 前処理
+│   └── adapters/           # spawn, fs コピー
 ├── presets/
 │   ├── macos-app/
 │   ├── wordpress/
@@ -55,6 +55,16 @@ S2J-Acknowledgements/
   "LICENSE"
 ]
 ```
+
+## npm 本番依存 (ランタイム) `{@layout:s-runtime-deps}`
+
+CLI 配布 tarball に含まれる `dependencies` (ホストの `npm install` で追加されるもの):
+
+| パッケージ | 用途 (v0.3.0+) |
+| --- | --- |
+| `ajv` | `ack.config.json` スキーマ検証 |
+| `yaml` | `noticeProductNameRef` の XcodeGen `project.yml` |
+| `plist` | `noticeProductNameRef` の `from: plist` |
 
 ## `engines` `{@layout:s-engines}`
 
@@ -103,6 +113,7 @@ host-project/
 | --- | --- |
 | domain | 純関数のユニットテスト (Vitest 等) |
 | adapters | モック spawn / fixture パス |
+| `application/xcode` | `test/fixtures/xcodegen/` + `project-yml-target.test.ts` (Notice Ref) |
 | E2E | 外部ツール有無でスキップ可能な integration (`test:doctor`) |
 
 フル E2E (Syft + onot 必須) は CI の optional job とします。

@@ -101,6 +101,69 @@ export function renameAnonymizedAppRootPackages(
   return renamed;
 }
 
+function isWeakSpdxVersion(version: unknown): boolean {
+  if (version === undefined || version === null) return true;
+  if (typeof version !== "string") return true;
+  const s = version.trim();
+  if (!s) return true;
+  const upper = s.toUpperCase();
+  return upper === "UNKNOWN" || upper === "NOASSERTION" || upper === "NONE";
+}
+
+function hostPackageVersionRank(version: unknown): number {
+  return isWeakSpdxVersion(version) ? 0 : 1;
+}
+
+/**
+ * Syft `.app` scans may emit both `{SCAN:app}` (renamed to the product) and a metadata row with the
+ * same `packages[].name` but a weak `versionInfo` (e.g. UNKNOWN). onot then lists duplicate Components rows.
+ */
+export function collapseHostProductPackages(
+  doc: Record<string, unknown>,
+  productPackageName: string | undefined,
+): number {
+  const want = productPackageName?.trim();
+  if (!want) return 0;
+  const packages = doc.packages;
+  if (!Array.isArray(packages)) return 0;
+
+  const matching: Record<string, unknown>[] = [];
+  const rest: unknown[] = [];
+  for (const pkg of packages) {
+    if (!pkg || typeof pkg !== "object") {
+      rest.push(pkg);
+      continue;
+    }
+    const rec = pkg as Record<string, unknown>;
+    const name = rec.name;
+    if (typeof name === "string" && name.trim() === want) {
+      matching.push(rec);
+    } else {
+      rest.push(pkg);
+    }
+  }
+  if (matching.length <= 1) return 0;
+
+  const sorted = [...matching].sort(
+    (a, b) => hostPackageVersionRank(b.versionInfo) - hostPackageVersionRank(a.versionInfo),
+  );
+  const winner = { ...sorted[0] };
+  for (const row of sorted.slice(1)) {
+    const license = row.licenseDeclared;
+    if (
+      isWeakSpdxVersion(winner.licenseDeclared) &&
+      typeof license === "string" &&
+      license.trim() &&
+      !isWeakSpdxVersion(license)
+    ) {
+      winner.licenseDeclared = license;
+    }
+  }
+
+  doc.packages = [...rest, winner];
+  return matching.length - 1;
+}
+
 export function prunePathLikePackages(doc: Record<string, unknown>): number {
   const packages = doc.packages;
   if (!Array.isArray(packages)) return 0;
@@ -160,6 +223,7 @@ export type HostPackageLicenseSpdx = {
 export type PrepareSpdxResult = {
   droppedPathPackages: number;
   droppedNoticePackages: number;
+  collapsedHostProductPackages: number;
   hostLicensePackagesPatched: number;
 };
 
@@ -197,6 +261,7 @@ export function prepareSpdxFile(
   }
 
   renameAnonymizedAppRootPackages(anon, options.documentName);
+  const collapsedHostProductPackages = collapseHostProductPackages(anon, options.documentName);
 
   const droppedPathPackages = prunePathLikePackages(anon);
   const noticeDenylist = options.noticeDenylist ?? [];
@@ -208,5 +273,10 @@ export function prepareSpdxFile(
   }
 
   writeFileSync(filePath, `${JSON.stringify(anon, null, 2)}\n`, "utf8");
-  return { droppedPathPackages, droppedNoticePackages, hostLicensePackagesPatched };
+  return {
+    droppedPathPackages,
+    droppedNoticePackages,
+    collapsedHostProductPackages,
+    hostLicensePackagesPatched,
+  };
 }

@@ -181,6 +181,17 @@ CI や手元で **何度でも安全に再実行** できることを v1の前�
 4. [pipeline.md](./pipeline.md) に従い子プロセス実行 (`onot` は venv 優先で解決)
 5. onot が `{workDir}/onot-notice/` に書いた `.md` を `output` / `--out` にコピー ([pipeline.md](./pipeline.md))
 
+### Notice 製品名と WARN (`generate`) `{@cli:s-generate-notice-name}`
+
+開始時に `resolveNoticeDocumentName(config, { hostRoot: --cwd })` を評価します ([ADR-007](./decisions/007-notice-product-name-resolution.md))。
+
+| 出力 | 内容 |
+| --- | --- |
+| `--dry-run` (stdout) | 解決後の SPDX `documentName` |
+| stderr `warn:` | [ADR-007 WARN 表](./decisions/007-notice-product-name-resolution.md) — Ref 失敗、generic `host-sbom`、リテラル併記時の Ref 無視など |
+
+`doctor` フルモードの **OSS Notice title** 行と同じ解決ロジックです。`source` の列挙型は実装 [`NoticeDocumentNameSource`](../src/domain/notice-document-name.ts) を参照してください。
+
 ### ファイルオーバーライト `{@cli:s-h020}`
 
 `generate` は **最終 Acknowledgements のみ** をオーバーライトします。

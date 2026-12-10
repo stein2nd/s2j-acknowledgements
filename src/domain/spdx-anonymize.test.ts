@@ -7,6 +7,7 @@ import {
   anonymizeSpdxValue,
   anonymizeString,
   buildSpdxPathReplacements,
+  collapseHostProductPackages,
   isPathLikePackageName,
   matchesNoticeDenylist,
   prepareSpdxFile,
@@ -51,6 +52,22 @@ describe("spdx-anonymize", () => {
     expect(isPathLikePackageName("{SCAN:spm-checkouts}/foo")).toBe(true);
     expect(isPathLikePackageName("s2j-about-window")).toBe(false);
     expect(isPathLikePackageName("actions/checkout")).toBe(false);
+  });
+
+  it("collapses duplicate host product rows (weak UNKNOWN version)", () => {
+    const doc = {
+      packages: [
+        { name: "S2J Cozy Brew", versionInfo: "1.2.0", licenseDeclared: "GPL-3.0-or-later" },
+        { name: "S2J Cozy Brew", versionInfo: "UNKNOWN", licenseDeclared: "GPL-3.0-or-later" },
+        { name: "s2j-source-list", versionInfo: "2.0.27" },
+      ],
+    };
+    expect(collapseHostProductPackages(doc, "S2J Cozy Brew")).toBe(1);
+    expect(doc.packages).toHaveLength(2);
+    const host = (doc.packages as { name: string; versionInfo: string }[]).find(
+      (p) => p.name === "S2J Cozy Brew",
+    );
+    expect(host?.versionInfo).toBe("1.2.0");
   });
 
   it("renames anonymized app scan root before pruning path-like names", () => {

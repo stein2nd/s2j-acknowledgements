@@ -59,7 +59,7 @@ syft scan dir:{path} -o spdx-json={out} --exclude {pattern} ...
 3. マージ結果を `{workDir}/sbom.spdx.json` として保存
 4. **SPDX 前処理** (Feluda / onot の前、`prepareSpdxFile`。実装: `src/domain/spdx-anonymize.ts`):
    1. **匿名化**: スキャン絶対パス → `{SCAN:<label>}`、ホストルート → `{HOST_ROOT}`、`$HOME` → `{HOME}`
-   2. **ドキュメント名** (`merged-sbom` 置換、onot 見出し `OSS Notice for …`): (1) `pipeline.noticeProductName` (リテラル)、(2) `pipeline.noticeProductNameRef` 評価成功、(3) `xcode.productName` (`.app` 除去)、(4) `host-sbom` — 優先順、WARN は [ADR-007](./decisions/007-notice-product-name-resolution.md)。配布向けは (1)、(2) または Display Name と一致する明示名を推奨
+   2. **ドキュメント名** (`merged-sbom` 置換、Notice 見出し `OSS Notice for …`): `resolveNoticeDocumentName(config, { hostRoot })` — (1) `pipeline.noticeProductName`、(2) `noticeProductNameRef` 成功、(3) `xcode.productName` (`.app` 除去)、(4) `host-sbom`。実装 [`notice-document-name.ts`](../src/domain/notice-document-name.ts)。WARN は [ADR-007](./decisions/007-notice-product-name-resolution.md)。`generate` 開始時と SPDX 書き込みの両方で同じ解決結果を使う
    3. **`.app` 製品行の保持** (`label: app` のとき): Syft が報告した `.app` パス行は匿名化後 **`{SCAN:app}`** になる。これもパス型判定に入るため、**パス型行の除去の前** に、手順2の製品名と同じ文字列に `packages[].name` をリネームする (`renameAnonymizedAppRootPackages`)。`{SCAN:app}/Contents/…` 等の下位パス行は従来どおり除去する
    4. **除去**: `packages[].name` がパス型 (先頭 `/`、`{SCAN:…}` / `{HOME}` 等) の行を削除。コンポーネント名 (`s2j-about-window` 等) は残す
    5. **Notice denylist**: `pipeline.noticeDenylist[]` の glob に一致する `name` を削除 (CI Action 等、配布物に含めないコンポーネント)。`macos-app` デフォルト: `actions/*` / `codecov/*` / `maxim-lobanov/*`
@@ -77,7 +77,7 @@ syft scan dir:{path} -o spdx-json={out} --exclude {pattern} ...
 `.app` 単体の Syft スキャンだけではパッケージ数が不足し得ます。
 `macos-app` / `ios-app` では `xcode.merge` により `.app` と SPM checkouts を **2対象スキャン → マージ** します ([presets.md](./presets.md))。
 
-`.app` 単体行を Notice の Components に残す手順は、上記 **SPDX 前処理** の「`.app` 製品行の保持」を正本とします (`noticeProductName` / `xcode.productName` 未設定時はリネームされず、製品行は除去されやすい)。
+`.app` 単体行を Notice の Components に残す手順は、上記 **SPDX 前処理** の「`.app` 製品行の保持」を正本とします (製品名が generic のまま、または `{SCAN:app}` にリネームできない場合は、製品行が除去されやすいです — [config-schema.md](./config-schema.md) § Notice 製品名)。
 
 SPDX ドキュメント ID 等の細部は実装時に SPDX JSON 構造に合わせて調整しますが、**マージ条件と一意化キーは上記を変更しません**。
 

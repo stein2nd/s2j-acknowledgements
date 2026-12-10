@@ -13,6 +13,7 @@
 | Ack venv | ホストルート直下の **`./venv/`**。`init` が作成し **onot** を入れる Python 仮想環境 (ホストのアプリ開発用 `.venv` とは別) |
 | Preset | ホスト種別ごとのデフォルトスキャン方針とパイプラインデフォルト値 |
 | Notice (onot 出力) | onot が `{workDir}/onot-notice/` に書く `OSS_Notice_*.md`。CLI が1件を選び **加工せず** 最終 `output` にコピー |
+| Notice 製品名 / `documentName` | OSS Notice 見出し `OSS Notice for …` および SPDX `documentName` に載せる **製品表示名**。`pipeline.noticeProductName` / `noticeProductNameRef` / `xcode.productName` で解決 ([ADR-007](./decisions/007-notice-product-name-resolution.md))。`onot.yaml` `company.organization` は法人名で、見出し正本にしない |
 | ひな型 | `init` が作る設定・`onot.yaml` のスケルトン (README 等の「スケルトン」と同義) |
 
 ### プリセット適用マージ (v1) `{@domain:s-v1}`
@@ -27,7 +28,7 @@
 本ツール (`@s2j/acknowledgements`) が担うことは、下記に限ります。
 
 1. ホストが指定する **スキャン対象** (ディレクトリ、macOS `.app`、マージ対象など) の解決
-2. 外部 CLI (**Syft** → 任意 **Feluda** → **onot**) の順序付き実行
+2. 外部 CLI (**Syft** → 任意 **Feluda** → Notice エンジン) の順序付き実行。マージ後 SPDX に **製品 `documentName`** を載せる ([pipeline.md](./pipeline.md)、[ADR-007](./decisions/007-notice-product-name-resolution.md))
 3. 生成された Notice 文書を、ホスト指定の **出力パス** に配置する
 4. 前提ツールの有無・バージョンを報告する **`doctor`**
 5. 種別ごとの **プリセット** と設定スキーマの提供

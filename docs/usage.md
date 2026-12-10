@@ -71,10 +71,12 @@ s2j-acknowledgements doctor --config ack.config.json
 
 ビルド前に generate すると `.app` 未解決になる場合があります。[xcode-target-resolution.md](./xcode-target-resolution.md) を参照してください。
 
-1. Xcode で **Release** ビルド (または CI でビルド)
-2. `npm run ack:generate`
-3. 生成された `ACKNOWLEDGEMENTS.md` をアプリバンドル/リポジトリにコミット
-4. About 画面は **同梱 MD を表示** (ランタイムで onot を呼ばない)
+1. `ack.config.json` で Notice 見出し用の製品名を決める — リテラル `pipeline.noticeProductName`、または XcodeGen なら `noticeProductNameRef: { "from": "xcodegen-display-name" }` ([config-schema.md](./config-schema.md) `{@config-schema:s-pipeline-notice-product-name}`)。`xcode.productName` は **`.app` 解決用** に残し、Display Name と stem が違う場合は Ref またはリテラルを推奨
+2. `s2j-acknowledgements doctor --config ack.config.json` で **OSS Notice title** 行 (effective 名と `source`) を確認
+3. Xcode で **Release** ビルド (または CI でビルド)
+4. `npm run ack:generate` (`--dry-run` で SPDX document name のプレビュー可)
+5. 生成された `ACKNOWLEDGEMENTS.md` をアプリバンドル/リポジトリにコミット
+6. About 画面は **同梱 MD を表示** (ランタイムで onot を呼ばない)
 
 ### WordPress プラグイン `{@usage:s-wordpress}`
 

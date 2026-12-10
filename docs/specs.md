@@ -77,7 +77,7 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | [install.md](./install.md) | 外部ツールの前提インストール |
 | [usage.md](./usage.md) | ホストプロジェクトからの呼び出し |
 | [layout.md](./layout.md) | リポジトリ構成、`bin`、プリセット配置 |
-| [implementation.md](./implementation.md) | v1実装タスク一覧 |
+| [implementation.md](./implementation.md) | v1実装タスク一覧 (P0〜 P7、`noticeProductNameRef` 含む) |
 | [status.md](./status.md) | 進行状況の集計 |
 | [e2e.md](./e2e.md) | 手動 E2E (Syft + onot) 手順 |
 | [test-results.md](./test-results.md) | 手動 E2E / ホスト smoke の記録 |

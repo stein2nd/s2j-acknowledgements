@@ -11,7 +11,7 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 | SPDX マージ / Syft exclude | 2+ 対象でマージ | [decisions/003-spdx-merge-and-syft.md](./decisions/003-spdx-merge-and-syft.md)、[pipeline.md](./pipeline.md) |
 | Feluda デフォルト | `macos-app` / `wordpress` `true`、`dir` `false` | `presets/*/defaults.json` |
 | `onot.yaml.example` 正本 | Ack `presets/**`、姉妹 `sync:presets` 追随 | [ADR-006](./decisions/006-onot-yaml-sync.md) (v0.2.1+) |
-| Notice 製品名 Ref | スキーマ B 案、統合 `resolveNoticeDocumentName` | [ADR-007](./decisions/007-notice-product-name-resolution.md) |
+| Notice 製品名 Ref | スキーマ B 案、統合 `resolveNoticeDocumentName` — **v0.3.0実装済み** | [ADR-007](./decisions/007-notice-product-name-resolution.md) |
 | `composer.lock` のみ | v1非対象 | ADR-003 |
 
 ## 非目的 `{@implementation:s-h002}`

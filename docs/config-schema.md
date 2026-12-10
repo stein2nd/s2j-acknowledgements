@@ -57,8 +57,6 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 | `pipeline.applyHostPackageLicense` | boolean | いいえ | デフォルト `true`。`false` でホスト `package.json` → SPDX ホスト行の License 補完を無効化 |
 | `pipeline.hostPackageJson` | string | いいえ | デフォルト `package.json`。ホストルート相対。`license` フィールドを SPDX に反映 |
 | `pipeline.hostPackageLicense` | string | いいえ | 明示 SPDX ID。設定時は `hostPackageJson` を読まない |
-
-`macos-app` / `ios-app` で `.app` を Syft スキャンすると、SPDX 前処理で匿名化された **`{SCAN:app}`** 行を、上記製品名と同じ `packages[].name` にリネームしてからパス型行を除去します。License 補完の突き合わせキーもこの名前です ([pipeline.md](./pipeline.md) § SPDX 前処理)。
 | `pipeline.onotFormat` | string | いいえ | v1は `md` のみ |
 | `pipeline.onotConfig` | string | いいえ | onot 設定 YAML へのパス |
 | `syft` | object | いいえ | Syft 追加引数 (上級者向け) |
@@ -66,6 +64,43 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 | `tools` | object | いいえ | 外部ツールのパス解決 |
 | `tools.venvPath` | string | いいえ | ホストルート相対。デフォルト `venv` (`init` が作成) |
 | `tools.onotPath` | string | いいえ | onot 実行ファイルを明示 (通常は `{venvPath}/bin/onot` を自動使用) |
+
+`macos-app` / `ios-app` で `.app` を Syft スキャンすると、SPDX 前処理で匿名化された **`{SCAN:app}`** 行を、[§Notice 製品名](#config-schema-s-pipeline-notice-product-name) で解決した表示名と同じ `packages[].name` にリネームしてからパス型行を除去します。License 補完の突き合わせキーもこの名前です ([pipeline.md](./pipeline.md) § SPDX 前処理)。
+
+### Notice 製品名 (`pipeline`) `{@config-schema:s-pipeline-notice-product-name}`
+
+正本の優先順、WARN、実装 API は [ADR-007](./decisions/007-notice-product-name-resolution.md) です。ランタイムは `resolveNoticeDocumentName(config, { hostRoot })` です ([`notice-document-name.ts`](../src/domain/notice-document-name.ts))。Ref 読取は [`project-yml-target.ts`](../src/application/xcode/project-yml-target.ts) (`yaml` / `plist` 依存、npm **v0.3.0+**) です。
+
+| 設定 | 用途 |
+| --- | --- |
+| `noticeProductName` | リテラル表示名。**trim 後非空なら Ref は評価しない** (`doctor` WARN) |
+| `noticeProductNameRef` | `macos-app` / `ios-app` のみ。リテラル未設定時に `hostRoot` 相対で評価 |
+
+```json
+"pipeline": {
+  "noticeProductName": "S2J Cozy Brew"
+}
+```
+
+```json
+"pipeline": {
+  "noticeProductNameRef": { "from": "xcodegen-display-name" }
+}
+```
+
+`xcode.scheme` は `project.yml` の `targets` キーと一致する `type: application` を選びます。`application` が1件なら Scheme 省略可です。
+
+```json
+"pipeline": {
+  "noticeProductNameRef": {
+    "from": "plist",
+    "path": "CozyBrewApp/Info.plist",
+    "key": "CFBundleDisplayName"
+  }
+}
+```
+
+`key` 省略時は `CFBundleDisplayName` です。`$(PRODUCT_NAME)` 等の未解決マクロのみの値は Ref **失敗** です (フォールバックは [ADR-007](./decisions/007-notice-product-name-resolution.md) §3)。
 
 ## WordPress プリセット例 `{@config-schema:s-wordpress}`
 

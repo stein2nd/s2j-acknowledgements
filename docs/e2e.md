@@ -26,8 +26,10 @@ node "${OLDPWD}/dist/bin/cli.js" generate --config ack.config.json --cwd .
 
 **期待:**
 
-* `doctor` — syft / onot が OK (WARN のみなら exit `0`)
+* `doctor` — syft / onot が OK (WARN のみなら exit `0`)。`macos-app` / `ios-app` フルモードでは **OSS Notice title** 行も表示 ([cli.md](./cli.md))
 * `generate` — exit `0`、`build/oss-notice/ACKNOWLEDGEMENTS.test.md` (fixture の `output`) が **通常ファイル** として作成される (onot は `workDir/onot-notice/` に MD を書き、CLI がコピーする)
+
+**Notice 製品名 (任意):** `npm test` の `notice-document-name`、`project-yml-target` が XcodeGen ・ plist fixture を検証します。実ホストでの `noticeProductNameRef` は [usage.md](./usage.md) と [test-results.md](./test-results.md) に記録します。
 
 ## 記録 `{@e2e:s-h003}`
 

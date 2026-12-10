@@ -2,6 +2,18 @@
 
 ## unreleased
 
+## 0.3.1 - 2026-12-10
+
+### Added
+
+* **examples/cozy-brew:** `ack.config.notice-ref.example.json` (`noticeProductNameRef`: `xcodegen-display-name`)、README に Display Name 手順
+
+### Changed
+
+* **SPDX 前処理:** 製品名と同じ `packages[].name` の重複行を折りたたみ (`UNKNOWN` 等の弱い `versionInfo` を除去) — Notice Components の二重表示を抑止
+* **README:** Features / Usage / CLI Reference に ADR-007 (製品名解決、`noticeProductNameRef`、doctor、`dry-run`)
+* **docs:** v0.3.0実装に追随 — `config-schema.md` § Notice 製品名 (表整形)、`domain.md`、`usage.md`、`cli.md` `generate` WARN、`pipeline.md`、`layout.md` (`yaml` / `plist` 依存)、`e2e.md`、`status.md` (P7節)、`issue-notice-product-name-resolution.md` 受け入れ [x]、`xcode-target-resolution.md`、ADR-007 / `decisions/README.md`
+
 ## 0.3.0 - 2026-12-10
 
 ### Added

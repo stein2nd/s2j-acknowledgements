@@ -1,0 +1,17 @@
+{
+  "preset": "macos-app",
+  "output": "ACKNOWLEDGEMENTS.md",
+  "workDir": "build/oss-notice",
+  "xcode": {
+    "project": "CozyBrew.xcodeproj",
+    "scheme": "CozyBrewApp",
+    "configuration": "Release",
+    "productName": "CozyBrewApp.app",
+    "merge": ["app", "spm-checkouts"]
+  },
+  "pipeline": {
+    "noticeProductNameRef": { "from": "xcodegen-display-name" },
+    "feluda": true,
+    "onotConfig": "onot.yaml"
+  }
+}

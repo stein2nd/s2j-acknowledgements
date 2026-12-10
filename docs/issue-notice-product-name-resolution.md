@@ -9,12 +9,13 @@
 
 ## 受け入れ条件 (実装)
 
-[implementation.md](./implementation.md) フェーズ7 (P7) を正本とします。要約:
+[implementation.md](./implementation.md) フェーズ7 (P7) を正本とします (**v0.3.0** で充足):
 
-* `schema/ack.config.schema.json` に `noticeProductNameRef` (`wordpress` / `dir` 拒否)
-* `resolveNoticeDocumentName(config, { hostRoot })` 統合方式
-* XcodeGen / plist fixture テスト、WARN 表、doctor 表示
-* oss-notice 側変更は必須としない
+* [x] `schema/ack.config.schema.json` に `noticeProductNameRef` (`wordpress` / `dir` 拒否)
+* [x] `resolveNoticeDocumentName(config, { hostRoot })` 統合方式
+* [x] XcodeGen / plist fixture テスト、WARN 表、`doctor` / `generate` 表示
+* [x] oss-notice 側変更は必須としない
+* [ ] 実ホスト (Cozy Brew) で Ref 試行 → [test-results.md](./test-results.md)
 
 ## 移行 (Cozy Brew)
 

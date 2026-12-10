@@ -114,7 +114,7 @@ XcodeGen プロジェクトでは、下記を読み取ります (ベストエフ
 
 パース失敗時は `xcode.scheme` の明示設定にフォールバックします。
 
-**Notice 製品名 (Display Name):** `.app` 解決とは別に、[ADR-007](./decisions/007-notice-product-name-resolution.md) が `project.yml` から `CFBundleDisplayName` を読む (`pipeline.noticeProductNameRef`)。実装は `project-yml-target.ts` (DerivedData 用の `name:` 読み取りは [上表](#xcode-target-resolution-s-project-yml) のまま)。
+**Notice 製品名 (Display Name):** `.app` 解決とは別責務です。[ADR-007](./decisions/007-notice-product-name-resolution.md) が `noticeProductNameRef` で `project.yml` / plist から `CFBundleDisplayName` を読みます。実装は [`project-yml-target.ts`](../src/application/xcode/project-yml-target.ts) (`readXcodegenDisplayName` / `readPlistDisplayName`)。`project.yml` のトップ `name:` だけを読む DerivedData 補助は [上表](#xcode-target-resolution-s-project-yml) のままです。
 
 ## 失敗時メッセージ `{@xcode-target-resolution:s-h016}`
 

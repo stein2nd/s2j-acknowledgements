@@ -4,7 +4,7 @@
 
 索引は [specs.md](./specs.md) です。タスク ID の正本は [implementation.md](./implementation.md) です。
 
-**npm:** `@s2j/acknowledgements` **0.3.0** (`latest`、tag `v0.3.0`)
+**npm:** `@s2j/acknowledgements` **0.3.1** (`latest`、tag `v0.3.1`)
 
 **v1到達 (2026-11-13):** `dir` 手動 E2E、npm 公開、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `init` / `doctor` / `generate` / Resources 同梱 / [S2J About Window](https://github.com/stein2nd/s2j-about-window) の License、Acknowledgements 表示まで確認 ([test-results.md](./test-results.md))。
 
@@ -123,27 +123,34 @@
 * [x] P4-05: `workDir` ポリシー (`output` 外はディレクトリ削除、内側は中間のみ)
 * [x] P4-06: `--dry-run`、`--verbose`、`--keep-intermediate`、`--skip-feluda`
 * [x] スキャン対象解決 (`dir` / `wordpress` / `macos-app` / `ios-app` + [§Xcode 解決](#status-xcode))
-* [x] SPDX 前処理 (`prepareSpdxFile`: パス匿名化、製品名 → onot 見出し、**`{SCAN:app}` → 製品名リネーム** 後にパス型行除去、ホスト License 補完、generic WARN) — [pipeline.md](./pipeline.md)
+* [x] SPDX 前処理 (`prepareSpdxFile`: パス匿名化、`resolveNoticeDocumentName` + **`noticeProductNameRef`**、**`{SCAN:app}` → 製品名リネーム** 後にパス型行除去、ホスト License 補完、ADR-007の WARN) — [pipeline.md](./pipeline.md)、**v0.3.0**
 * [x] `generate` デフォルト設定 `{cwd}/ack.config.json` (`doctor` と同型、ACK-002)
 * [x] `macos-app` デフォルト: `scan.exclude` (`.github` 等)、`pipeline.feluda: true`、`noticeDenylist` (CI Action)
 
 #### Test `{@status:s-test-4}`
 
-* [x] Vitest: `spdx-merge`、`spdx-anonymize`、`pipeline` dry-run、`workdir-cleanup`、`onot-output`
+* [x] Vitest: `spdx-merge`、`spdx-anonymize`、`notice-document-name`、`project-yml-target`、`pipeline` dry-run、`workdir-cleanup`、`onot-output`
 * [x] onot あり E2E (`dir`): [e2e.md](./e2e.md)、記録 [test-results.md](./test-results.md) 2026-11-12
+
+### Notice 製品名 Ref (P7 / ADR-007) `{@status:s-p7-notice-ref}`
+
+正本: [ADR-007](./decisions/007-notice-product-name-resolution.md)、[implementation.md](./implementation.md) フェーズ7
+
+* [x] P7-01〜 P7-06: schema、`resolveNoticeDocumentName` + `hostRoot`、`project-yml-target.ts`、plist、`doctor` / `generate` WARN — **v0.3.0**
+* [ ] 実ホスト: [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `noticeProductNameRef` 試行 → [test-results.md](./test-results.md)
 
 ### ホスト統合 `{@status:s-h014}`
 
-* [x] P5-01: [examples/cozy-brew](../examples/cozy-brew/) `ack.config.json` (`scheme` / `productName`: **CozyBrewApp**)。[examples/dir](../examples/dir/)、[examples/wordpress-plugin](../examples/wordpress-plugin/) に `noticeProductName` 例
+* [x] P5-01: [examples/cozy-brew](../examples/cozy-brew/) `ack.config.json` (`scheme` / `productName`: **CozyBrewApp**)、`ack.config.notice-ref.example.json` (ADR-007の Ref 例)。[examples/dir](../examples/dir/)、[examples/wordpress-plugin](../examples/wordpress-plugin/) に `noticeProductName` 例
 * [x] P5-02: `package.json.scripts.example` (`ack:*`)
 * [x] P5-03: [examples/wordpress-plugin](../examples/wordpress-plugin/) README 付き例
-* [x] P5-04: npm 公開 ([publish.md](./publish.md)、**latest v0.3.0**)
+* [x] P5-04: npm 公開 ([publish.md](./publish.md)、**latest v0.3.1**)
 
 ### ドキュメント・リリース `{@status:s-h015}`
 
 * [x] P6-01: `docs_mod/` 確定版を `docs/` に移行
 * [x] P6-02: README クイックスタート ([README.md](../README.md))
-* [x] P6-03: CHANGELOG / Git tag **v0.1.0… v0.3.0**
+* [x] P6-03: CHANGELOG / Git tag **v0.1.0… v0.3.1**
 
 ### 品質、CI `{@status:s-ci}`
 
@@ -165,7 +172,7 @@
 | G2 | `docs-lint` CI | 姉妹 Docs Linter 同型 (任意) |
 | G3 | Windows ターゲット解決 | v1非目標 |
 | G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 済** — generate + About で表・長文 License 表示まで ([test-results.md](./test-results.md) 2026-11-13に UI 行)。**WordPress 実ホストは未** |
-| G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.3.0** (tag `v0.3.0`) |
+| G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.3.1** (tag `v0.3.1`) |
 
 ## 補足 `{@status:s-h018}`
 
@@ -202,6 +209,7 @@
 25. **0.2.3** — 済 (Vite v8.4、`devDependencies` 更新、README バッジ — CLI 挙動変更なし)
 26. **ADR-007** — 仕様採用 + **実装 P7完了** (`resolveNoticeDocumentName` + `hostRoot`、XcodeGen / plist Ref、[007-notice-product-name-resolution.md](./decisions/007-notice-product-name-resolution.md))
 27. **0.3.0** — 済 (**ADR-007** ランタイム、`noticeProductNameRef`、`yaml` / `plist` 依存、tag `v0.3.0`)
+28. **0.3.1** — 済 (仕様、README 追随、Cozy Brew Ref 例、SPDX ホスト製品行の重複折りたたみ、tag `v0.3.1`)
 
 ## 連携待ち: oss-notice ADR-006フェーズ C (姉妹 CLI) `{@status:s-oss-notice-adr-006-c-cli}`
 
