@@ -1,0 +1,12 @@
+name: Multi
+targets:
+  AppA:
+    type: application
+    info:
+      properties:
+        CFBundleDisplayName: App A
+  AppB:
+    type: application
+    info:
+      properties:
+        CFBundleDisplayName: App B

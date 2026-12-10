@@ -46,12 +46,13 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 | `xcode.configuration` | string | いいえ | デフォルト `Release` (`ios-app` 同梱 defaults: `Release-iphonesimulator`) |
 | `xcode.sdk` | string | いいえ | `ios-app` のみ `-showBuildSettings` に使用 (`macos-app` では無視、`doctor` WARN)。例 `iphonesimulator` / `iphoneos`。[ADR004](./decisions/004-ios-app-preset.md) |
 | `xcode.appPath` | string | いいえ | `.app` 明示 (CI)。設定時は自動探索より優先 |
-| `xcode.productName` | string | いいえ | DerivedData / `xcodebuild` 解決の `.app` 名 (`CozyBrewApp.app`)。`pipeline.noticeProductName` 未設定時、SPDX ドキュメント名 (onot 見出し) は `.app` を除いた値 |
+| `xcode.productName` | string | いいえ | DerivedData / `xcodebuild` 解決の `.app` 名 (`CozyBrewApp.app`)。**見出し** の優先順は [ADR-007](./decisions/007-notice-product-name-resolution.md) (Ref 未設定時は `.app` を除いた stem) |
 | `xcode.merge` | string[] | いいえ | デフォルト `["app", "spm-checkouts"]` (`macos-app`) |
 | `pipeline` | object | いいえ | パイプライン制御 |
 | `pipeline.feluda` | boolean | いいえ | プリセットデフォルト: `macos-app` / `wordpress` `true`、`dir` `false` |
 | `pipeline.feludaArgs` | string[] | いいえ | Feluda 引数。`{sbom}` はマージ後 SBOM パス。未指定時は `--sbom-input` / `--sbom-enriched` |
-| `pipeline.noticeProductName` | string | いいえ | 全プリセット共通の製品名 (SPDX `name` / onot 見出し `OSS Notice for …`)。**最優先**。未設定かつ macOS 以外は `host-sbom` になり `doctor` / `generate` が WARN |
+| `pipeline.noticeProductName` | string | いいえ | 製品の正式表示名 (SPDX / onot 見出し `OSS Notice for …`)。**最優先** (`trim` 後非空)。`onot.yaml` の `company.organization` は法人名用 ([ADR-007](./decisions/007-notice-product-name-resolution.md)) |
+| `pipeline.noticeProductNameRef` | object | いいえ | 宣言的解決 (`from`: `xcodegen-display-name` \| `plist`)。**`macos-app` / `ios-app` のみ** (`wordpress` / `dir` は schema 拒否)。リテラル未設定時のみ評価。詳細は [ADR-007](./decisions/007-notice-product-name-resolution.md) `{@config-schema:s-pipeline-notice-product-name}` |
 | `pipeline.noticeDenylist` | string[] | いいえ | Notice から省く SPDX `packages[].name` glob (`actions/*` 等)。[pipeline.md](./pipeline.md) |
 | `pipeline.applyHostPackageLicense` | boolean | いいえ | デフォルト `true`。`false` でホスト `package.json` → SPDX ホスト行の License 補完を無効化 |
 | `pipeline.hostPackageJson` | string | いいえ | デフォルト `package.json`。ホストルート相対。`license` フィールドを SPDX に反映 |

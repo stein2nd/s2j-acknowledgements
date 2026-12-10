@@ -11,6 +11,7 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 | SPDX マージ / Syft exclude | 2+ 対象でマージ | [decisions/003-spdx-merge-and-syft.md](./decisions/003-spdx-merge-and-syft.md)、[pipeline.md](./pipeline.md) |
 | Feluda デフォルト | `macos-app` / `wordpress` `true`、`dir` `false` | `presets/*/defaults.json` |
 | `onot.yaml.example` 正本 | Ack `presets/**`、姉妹 `sync:presets` 追随 | [ADR-006](./decisions/006-onot-yaml-sync.md) (v0.2.1+) |
+| Notice 製品名 Ref | スキーマ B 案、統合 `resolveNoticeDocumentName` | [ADR-007](./decisions/007-notice-product-name-resolution.md) |
 | `composer.lock` のみ | v1非対象 | ADR-003 |
 
 ## 非目的 `{@implementation:s-h002}`
@@ -89,6 +90,17 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 | P6-01 | `docs_mod/` 確定版を `docs/` に移行 | **完了** |
 | P6-02 | README クイックスタート | **完了** |
 | P6-03 | CHANGELOG / Git tag リリース記載 | **完了** (`v0.1.0` … `v0.1.18`) |
+
+## フェーズ7: Notice 製品名 Ref (ADR-007) `{@implementation:s-notice-ref-adr-007}`
+
+| ID | タスク | 状態 |
+| --- | --- | --- |
+| P7-01 | 仕様 `docs/` 昇格 (ADR-007、[issue-notice-product-name-resolution.md](./issue-notice-product-name-resolution.md)) | **完了** |
+| P7-02 | `schema/ack.config.schema.json` — `noticeProductNameRef`、preset 制約 | **完了** |
+| P7-03 | `resolveNoticeDocumentName(config, { hostRoot })` + `source` 型 | **完了** |
+| P7-04 | `project-yml-target.ts`、`test/fixtures/xcodegen/` | **完了** |
+| P7-05 | plist 読取、`from: "plist"` | **完了** |
+| P7-06 | `pipeline.ts` / `doctor.ts` — WARN 表、effective 表示 | **完了** |
 
 ## 将来 (v1スコープ外) `{@implementation:s-v1}`
 

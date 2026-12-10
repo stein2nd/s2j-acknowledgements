@@ -55,6 +55,28 @@
           "type": "string",
           "minLength": 1
         },
+        "noticeProductNameRef": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from"],
+              "properties": {
+                "from": { "const": "xcodegen-display-name" }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "path"],
+              "properties": {
+                "from": { "const": "plist" },
+                "path": { "type": "string", "minLength": 1 },
+                "key": { "type": "string", "minLength": 1 }
+              }
+            }
+          ]
+        },
         "noticeDenylist": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
@@ -102,5 +124,23 @@
         "ossNoticePath": { "type": "string" }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "preset": { "enum": ["wordpress", "dir"] } },
+        "required": ["preset"]
+      },
+      "then": {
+        "properties": {
+          "pipeline": {
+            "type": "object",
+            "properties": {
+              "noticeProductNameRef": false
+            }
+          }
+        }
+      }
+    }
+  ]
 }

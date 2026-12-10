@@ -1,0 +1,12 @@
+name: Multi
+targets:
+  AppA:
+    type: application
+    info:
+      properties:
+        CFBundleDisplayName: Wrong
+  AppB:
+    type: application
+    info:
+      properties:
+        CFBundleDisplayName: Picked App

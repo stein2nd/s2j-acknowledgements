@@ -2,6 +2,21 @@
 
 ## unreleased
 
+## 0.3.0 - 2026-12-10
+
+### Added
+
+* **[ADR-007](./docs/decisions/007-notice-product-name-resolution.md):** `pipeline.noticeProductNameRef` — `from: xcodegen-display-name` (`project.yml` の `type: application` → `CFBundleDisplayName`) / `from: plist` (`path`、省略時 `key`: `CFBundleDisplayName`)。`macos-app` / `ios-app` のみ ([issue-notice-product-name-resolution.md](./docs/issue-notice-product-name-resolution.md))
+* **Notice 製品名解決:** `resolveNoticeDocumentName(config, { hostRoot })` — 優先順はリテラル `noticeProductName` → Ref → `xcode.productName` → `host-sbom`。解決 `source` を返す ([implementation.md](./docs/implementation.md) P7完了)
+* **dependencies:** `yaml`、`plist` (XcodeGen / plist 読取)
+
+### Changed
+
+* **`generate`:** SPDX 前処理で上記解決を使用。**ADR-007** WARN 表に沿って `stderr` に `warn:` 出力 (Ref 失敗、generic、リテラル併記時 Ref 無視)
+* **`doctor`:** OSS Notice title に effective 名と `source` を表示。Ref 失敗、generic、Ref 無視時は `WARN`
+* **docs:** `config-schema.md`、`pipeline.md`、`cli.md`、`specs.md` 正本表、`xcode-target-resolution.md`、`presets.md`、`ios-app-preset.md`、`status.md`、`implementation.md`
+* **schema:** `ack.config.schema.json` — `noticeProductNameRef`、`wordpress` / `dir` で Ref 拒否
+
 ## 0.2.3 - 2026-12-09
 
 ### Changed

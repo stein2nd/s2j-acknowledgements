@@ -1,0 +1,7 @@
+name: FixtureApp
+targets:
+  FixtureApp:
+    type: application
+    info:
+      properties:
+        CFBundleDisplayName: Cozy Brew

@@ -1,0 +1,6 @@
+name: FixtureApp
+targets:
+  FixtureApp:
+    type: application
+    info:
+      path: App/Info.plist

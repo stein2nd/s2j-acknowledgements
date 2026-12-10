@@ -9,5 +9,6 @@
 | [003](./003-spdx-merge-and-syft.md) | SPDX マージと Syft 入力 | 採用 (v1) |
 | [004](./004-ios-app-preset.md) | 独立 preset `ios-app` の追加 | 採用 (実装済み) |
 | [006](./006-onot-yaml-sync.md) | `onot.yaml.example` 正本と oss-notice 同期 (ADR-006フェーズ C) | 採用 |
+| [007](./007-notice-product-name-resolution.md) | Notice 製品名の宣言的解決 (`noticeProductNameRef`) | 採用 (実装 P7) |
 
 新規決定は連番で追加し、[specs.md](../specs.md) の正本表からリンクします。

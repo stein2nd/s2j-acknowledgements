@@ -4,8 +4,8 @@ import { dirname, join, resolve } from "node:path";
 import { copyArtifactFile } from "../adapters/copy-artifact.js";
 import type { AckConfig } from "../domain/ack-config.js";
 import {
+  emitNoticeDocumentNameWarnings,
   resolveNoticeDocumentName,
-  warnIfGenericNoticeDocumentName,
 } from "../domain/notice-document-name.js";
 import { readHostPackageLicense } from "../domain/host-package-license.js";
 import { prepareSpdxFile } from "../domain/spdx-anonymize.js";
@@ -91,8 +91,10 @@ export function runPipeline(options: PipelineOptions): number {
     return 2;
   }
 
-  const noticeName = resolveNoticeDocumentName(options.config);
-  warnIfGenericNoticeDocumentName(noticeName);
+  const noticeName = resolveNoticeDocumentName(options.config, {
+    hostRoot: options.hostRoot,
+  });
+  emitNoticeDocumentNameWarnings(noticeName);
 
   if (options.dryRun) {
     console.log("dry-run: host root", options.hostRoot);

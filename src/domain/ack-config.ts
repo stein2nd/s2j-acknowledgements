@@ -5,6 +5,9 @@ import { mergeHostConfig } from "./config-merge.js";
 import type { NoticeEngine } from "./notice-engine.js";
 import { isPresetName } from "./presets.js";
 
+export type NoticeProductNameRef =
+  { from: "xcodegen-display-name" } | { from: "plist"; path: string; key?: string };
+
 export type PipelineConfig = {
   /** Notice generator: Python onot (default) or `@s2j/oss-notice` (ADR-001). */
   engine?: NoticeEngine;
@@ -13,6 +16,8 @@ export type PipelineConfig = {
   feludaArgs?: string[];
   /** SPDX document / onot Notice title (overrides xcode.productName when set). */
   noticeProductName?: string;
+  /** Declarative display name (macos-app / ios-app). ADR-007. */
+  noticeProductNameRef?: NoticeProductNameRef;
   /** SPDX `packages[].name` globs omitted from user-facing notices (not shipped OSS). */
   noticeDenylist?: string[];
   /**
