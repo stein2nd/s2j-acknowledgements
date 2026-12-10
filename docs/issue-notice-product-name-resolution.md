@@ -1,6 +1,6 @@
 # S2J Acknowledgements - Issue: Notice 製品名の宣言的解決 (`noticeProductNameRef`)
 
-**状態:** 実装完了 (2026-12-10) — [implementation.md](./implementation.md) P7  
+**状態:** 実装・実ホスト受け入れ完了 (2026-12-10) — [implementation.md](./implementation.md) P7、[test-results.md](./test-results.md)  
 **ADR:** [decisions/007-notice-product-name-resolution.md](./decisions/007-notice-product-name-resolution.md)
 
 ## 背景
@@ -15,9 +15,9 @@
 * [x] `resolveNoticeDocumentName(config, { hostRoot })` 統合方式
 * [x] XcodeGen / plist fixture テスト、WARN 表、`doctor` / `generate` 表示
 * [x] oss-notice 側変更は必須としない
-* [ ] 実ホスト (Cozy Brew) で Ref 試行 → [test-results.md](./test-results.md)
+* [x] 実ホスト (Cozy Brew) で Ref 試行 → [test-results.md](./test-results.md) 2026-12-10 (`Cozy Brew-notice-ref`)
 
 ## 移行 (Cozy Brew)
 
-* 短期: `pipeline.noticeProductName`: 正式表示名
-* 中期: `noticeProductNameRef: { "from": "xcodegen-display-name" }` + `xcode.productName` 維持
+* ~~短期: `pipeline.noticeProductName` リテラル~~ — 任意 (Ref と併用時はリテラル優先)
+* **採用済み (中期):** `noticeProductNameRef: { "from": "xcodegen-display-name" }` + `xcode.productName` 維持 — Ack **v0.3.1** 実ホストで確認
