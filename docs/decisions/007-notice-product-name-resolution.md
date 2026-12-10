@@ -102,5 +102,5 @@ resolveNoticeDocumentName(
 ## 影響 `{@007-notice-product-name:s-h003}`
 
 * 既存ホストは変更不要 (Ref はオプトイン)。
-* Cozy Brew: 短期 `noticeProductName` リテラル。中期 Ref のみでも **`xcode.productName` は `.app` 解決用に残す**。
+* Cozy Brew: **中期 Ref 採用済み** (2026-12-10、[test-results.md](../test-results.md) `Cozy Brew-notice-ref`)。リテラルは任意。**`xcode.productName` は `.app` 解決用に残す**。
 * コード実装: [implementation.md](../implementation.md) フェーズ7 (P7) **完了** (tag **v0.3.0**)。
