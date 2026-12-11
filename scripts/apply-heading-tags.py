@@ -24,6 +24,10 @@ TARGETS = [
     "docs/decisions/002-canonical-sources.md",
     "docs/decisions/003-spdx-merge-and-syft.md",
     "docs/decisions/004-ios-app-preset.md",
+    "docs/decisions/006-onot-yaml-sync.md",
+    "docs/decisions/007-notice-product-name-resolution.md",
+    "docs/decisions/008-package-overrides-schema.md",
+    "docs/decisions/008-spm-sbom-license-and-copyright.md",
     "docs/decisions/README.md",
     "docs/cli.md",
     "docs/config-schema.md",
@@ -32,11 +36,14 @@ TARGETS = [
     "docs/implementation.md",
     "docs/install.md",
     "docs/ios-app-preset.md",
+    "docs/issue-notice-product-name-resolution.md",
+    "docs/issue-package-overrides-adr-008.md",
     "docs/layout.md",
     "docs/naming.md",
     "docs/pipeline.md",
     "docs/presets.md",
     "docs/publish.md",
+    "docs/sbom-license-copyright-trace.md",
     "docs/specs.md",
     "docs/status.md",
     "docs/test-results.md",
@@ -45,7 +52,6 @@ TARGETS = [
     "docs_mod/decisions/README.md",
     "docs_mod/README.md",
 ]
-
 
 def doc_id_for(path: Path) -> str:
     """拡張子を除いたファイル名（小文字）。"""

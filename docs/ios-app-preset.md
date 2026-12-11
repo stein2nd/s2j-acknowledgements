@@ -20,7 +20,7 @@
 
 ## ゴール `{@ios-app-preset:s-h002}`
 
-1. `init --preset ios-app` で、iOS Xcode アプリ向けの **意図が読める** デフォルト `ack.config.json` を出す。
+1. `init --preset ios-app` で、iOS Xcode アプリケーション向けの **意図が読める** デフォルト `ack.config.json` を出す。
 2. Release シミュレーター/デバイス向け `.app` を **[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) に近い優先順位** (明示 → `xcodebuild` → DerivedData) で解決する。
 3. SPM `checkouts` マージ、Feluda / Notice パイプラインは **`macos-app` と共有** (二重実装しない)。
 4. Package Dashboard の `ack-generate-ios.sh` を **ビルド + `ACK_APP` 以外は薄く** できる。
@@ -81,7 +81,7 @@ resolveScanTargets
 
 ### 4. `xcode.productName` と Notice 見出し `{@ios-app-preset:s4}`
 
-既存ルールを踏襲します。`pipeline.noticeProductName` は marketing 名です。XcodeGen ホストでは `noticeProductNameRef: { "from": "xcodegen-display-name" }` も可 ([ADR-007](./decisions/007-notice-product-name-resolution.md))。`onot.yaml` の `organization` は見出し用にしないでください。`.app` スキャン後の SPDX では、匿名化された `{SCAN:app}` 行をこの製品名にリネームしてからパス型行を落とすため、Components のホストアプリ行と [pipeline.md](./pipeline.md) のホスト License 補完が一致します (例: `PackageDashboard.app` / `S2J Package Dashboard`)。ホスト側 `sync-ack-host-from-package.mjs` 等は別レイヤです。
+既存ルールを踏襲します。`pipeline.noticeProductName` は marketing 名です。XcodeGen ホストでは `noticeProductNameRef: { "from": "xcodegen-display-name" }` も可 ([ADR-007](./decisions/007-notice-product-name-resolution.md))。`onot.yaml` の `organization` は見出し用にしないでください。`.app` スキャン後の SPDX では、匿名化された `{SCAN:app}` 行をこの製品名にリネームしてからパス型行を落とすため、Components のホストアプリケーション行と [pipeline.md](./pipeline.md) のホスト License 補完が一致します (例: `PackageDashboard.app` / `S2J Package Dashboard`)。ホスト側 `sync-ack-host-from-package.mjs` 等は別レイヤです。
 
 ## 同梱ファイル (新規) `{@ios-app-preset:s-h012}`
 

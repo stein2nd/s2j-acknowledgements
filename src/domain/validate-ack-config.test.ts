@@ -44,4 +44,21 @@ describe("validateAckConfig", () => {
     };
     expect(validateAckConfig(packageRoot, ios).ok).toBe(true);
   });
+
+  it("rejects duplicate packageOverrides match", () => {
+    const bad: AckConfig = {
+      ...valid,
+      pipeline: {
+        packageOverrides: [
+          { match: { name: "a", version: "1" }, license: "MIT" },
+          { match: { name: "a", version: "1" }, license: "Apache-2.0" },
+        ],
+      },
+    };
+    const result = validateAckConfig(packageRoot, bad);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.message).toContain("duplicate");
+    }
+  });
 });

@@ -1,6 +1,6 @@
 # S2J Acknowledgements - 実装状況
 
-最終更新: 2026-12-10
+最終更新: 2026-12-11
 
 索引は [specs.md](./specs.md) です。タスク ID の正本は [implementation.md](./implementation.md) です。
 
@@ -10,6 +10,8 @@
 
 **ADR-007実ホスト (2026-12-10):** Cozy Brew で `noticeProductNameRef` (`xcodegen-display-name`) のみ — 見出し **OSS Notice for S2J Cozy Brew** ([test-results.md](./test-results.md) `Cozy Brew-notice-ref` 行、`@s2j/acknowledgements` **v0.3.1**)。
 
+**ADR-008 / P8 (2026-12-11):** 案 C `pipeline.packageOverrides` を [issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md) として `docs/` 昇格。**P8-01〜06** (schema、`package-overrides.ts`、`prepareSpdxFile`、`doctor`、仕様、例 JSON) コード済み。**P8-07 / P8-08** (Cozy Brew 実ホスト) は未記録。
+
 ## 仕様書 (参照元) `{@status:s-h001}`
 
 * [specs.md](./specs.md) — 索引・正本マトリックス
@@ -18,7 +20,8 @@
 * [install.md](./install.md) — Syft / `@s2j/oss-notice` / レガシー onot / Feluda
 * [e2e.md](./e2e.md) / [test-results.md](./test-results.md) — 手動 E2E と記録
 * [publish.md](./publish.md) — npm 公開手順
-* [decisions/](./decisions/) — ADR-001–004、**ADR-006**、**ADR-007** ([Notice 製品名](./decisions/007-notice-product-name-resolution.md))
+* [decisions/](./decisions/) — ADR-001–004、**ADR-006**、**ADR-007**、**ADR-008** ([SPM SBOM License](./decisions/008-spm-sbom-license-and-copyright.md)、[packageOverrides schema](./decisions/008-package-overrides-schema.md))
+* [issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md) — P8振る舞い正本
 * [ios-app-preset.md](./ios-app-preset.md) — `ios-app` preset 実装チェックリスト
 * [implementation.md](./implementation.md) — フェーズ別タスク ID
 
@@ -39,8 +42,9 @@
 | ホスト統合 (フェーズ5) | 実装済み | 100 | [§ホスト統合](#status-host) (4/4) |
 | ドキュメント・リリース (フェーズ6) | 実装済み | 100 | [§ドキュメント](#status-docs-release) (3/3) |
 | 品質、CI | 実装済み | 100 | [§品質・CI](#status-quality) (7/7) |
+| `packageOverrides` (フェーズ8 / ADR-008) | 実装中 | 75 | [§P8](#status-p8-package-overrides) (6/8) |
 
-**v1全体 (上表の加重なし平均):** **100%** (仕様行・ゲート外 G1〜 G3を除くチェックリスト完走)。
+**v1 (npm0.3.1タグ時点):** **100%** (上表のフェーズ0〜7)。**v1.y / P8** は別行 (実ホスト2項が残り)。
 
 ## 100% 完了条件チェックリスト `{@status:s100}`
 
@@ -50,7 +54,8 @@
 
 * [x] 正本が `docs/`、`docs_mod/` はスナップショット ([decisions/002-canonical-sources.md](./decisions/002-canonical-sources.md))
 * [x] ADR-001–003 (venv、`composer.lock` 非対象、SPDX マージ)、**ADR-006** ([Issue #2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) / フェーズ C 正本)
-* [x] `schema/ack.config.schema.json` + [config-schema.md](./config-schema.md) 同期 (`pipeline.noticeDenylist` 等含む)
+* [x] `schema/ack.config.schema.json` + [config-schema.md](./config-schema.md) 同期 (`pipeline.noticeDenylist`、`pipeline.packageOverrides` 等)
+* [x] ADR-008案 C 仕様昇格 ([issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md)、[008-package-overrides-schema.md](./decisions/008-package-overrides-schema.md))
 
 ### 骨格 `{@status:s-h005}`
 
@@ -126,30 +131,48 @@
 * [x] P4-05: `workDir` ポリシー (`output` 外はディレクトリ削除、内側は中間のみ)
 * [x] P4-06: `--dry-run`、`--verbose`、`--keep-intermediate`、`--skip-feluda`
 * [x] スキャン対象解決 (`dir` / `wordpress` / `macos-app` / `ios-app` + [§Xcode 解決](#status-xcode))
-* [x] SPDX 前処理 (`prepareSpdxFile`: パス匿名化、`resolveNoticeDocumentName` + **`noticeProductNameRef`**、**`{SCAN:app}` → 製品名リネーム**、ホスト製品名の重複折りたたみ、パス型行除去、ホスト License 補完、ADR-007の WARN) — [pipeline.md](./pipeline.md)、**v0.3.0** (折りたたみ **v0.3.1**)
+* [x] SPDX 前処理 (`prepareSpdxFile`: パス匿名化、`resolveNoticeDocumentName` + **`noticeProductNameRef`**、**`{SCAN:app}` → 製品名リネーム**、ホスト製品名の重複折りたたみ、パス型行除去、ホスト License 補完、**`packageOverrides`**、ADR-007の WARN) — [pipeline.md](./pipeline.md)、**v0.3.0** (折りたたみ **v0.3.1**、overrides **未リリース**)
 * [x] `generate` デフォルト設定 `{cwd}/ack.config.json` (`doctor` と同型、ACK-002)
 * [x] `macos-app` デフォルト: `scan.exclude` (`.github` 等)、`pipeline.feluda: true`、`noticeDenylist` (CI Action)
 
 #### Test `{@status:s-test-4}`
 
-* [x] Vitest: `spdx-merge`、`spdx-anonymize`、`notice-document-name`、`project-yml-target`、`pipeline` dry-run、`workdir-cleanup`、`onot-output`
+* [x] Vitest: `spdx-merge`、`spdx-anonymize`、`package-overrides`、`notice-document-name`、`project-yml-target`、`pipeline` dry-run、`workdir-cleanup`、`onot-output`
 * [x] onot あり E2E (`dir`): [e2e.md](./e2e.md)、記録 [test-results.md](./test-results.md) 2026-11-12
 
-### Notice 製品名 Ref (P7 / ADR-007) `{@status:s-p7-notice-ref}`
+### Notice 製品名 Ref (P7 / ADR-007) `{@status:s-notice-ref-p7-adr-007}`
 
 正本: [ADR-007](./decisions/007-notice-product-name-resolution.md)、[implementation.md](./implementation.md) フェーズ7
 
 * [x] P7-01〜 P7-06: schema、`resolveNoticeDocumentName` + `hostRoot`、`project-yml-target.ts`、plist、`doctor` / `generate` WARN — **v0.3.0**
 * [x] 実ホスト: [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `noticeProductNameRef` (`xcodegen-display-name`) — **2026-12-10**、[test-results.md](./test-results.md) `Cozy Brew-notice-ref`、Ack **v0.3.1**
 
-### ホスト統合 `{@status:s-h014}`
+### packageOverrides (P8 / ADR-008) `{@status:s-packageoverrides-p8-adr-008}`
 
-* [x] P5-01: [examples/cozy-brew](../examples/cozy-brew/) `ack.config.json` (`scheme` / `productName`: **CozyBrewApp**)、`ack.config.notice-ref.example.json` (ADR-007の Ref 例)。[examples/dir](../examples/dir/)、[examples/wordpress-plugin](../examples/wordpress-plugin/) に `noticeProductName` 例
+正本: [issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md)、[implementation.md](./implementation.md) フェーズ8
+
+* [x] P8-01: `schema/ack.config.schema.json` + `ack-config.ts`
+* [x] P8-02: `applyPackageOverridesToSpdx` + Vitest (`package-overrides.test.ts`)
+* [x] P8-03: `prepareSpdxFile` 順序 (denylist → ホスト License → overrides) / `pipeline.ts` WARN、verbose
+* [x] P8-04: `doctor` — `ack.config validation` (Ajv + 重複 `name@version`)
+* [x] P8-05: [config-schema.md](./config-schema.md)、[pipeline.md](./pipeline.md)、[ADR-008](./decisions/008-spm-sbom-license-and-copyright.md)
+* [x] P8-06: [examples/cozy-brew/ack.package-overrides.example.json](../examples/cozy-brew/ack.package-overrides.example.json)
+* [ ] P8-07: Cozy Brew 実ホスト — バケツ2の1行で Notice License が SPDX ID ([test-results.md](./test-results.md))
+* [ ] P8-08: Feluda ON で overrides 行が Notice まで残る (1件 trace)
+
+#### Test `{@status:s-test-5}`
+
+* [x] Vitest: `package-overrides`、`prepareSpdxFile` 統合、`validateAckConfig` 重複ルール
+* [ ] 手動: Cozy Brew `generate` + `ack.package-overrides` マージ (P8-07/08)
+
+### ホスト統合 `{@status:s-h017}`
+
+* [x] P5-01: [examples/cozy-brew](../examples/cozy-brew/) `ack.config.json` (`scheme` / `productName`: **CozyBrewApp**)、`ack.config.notice-ref.example.json` (ADR-007の Ref 例)、`ack.package-overrides.example.json` (ADR-008)。[examples/dir](../examples/dir/)、[examples/wordpress-plugin](../examples/wordpress-plugin/) に `noticeProductName` 例
 * [x] P5-02: `package.json.scripts.example` (`ack:*`)
 * [x] P5-03: [examples/wordpress-plugin](../examples/wordpress-plugin/) README 付き例
 * [x] P5-04: npm 公開 ([publish.md](./publish.md)、**latest v0.3.1**)
 
-### ドキュメント・リリース `{@status:s-h015}`
+### ドキュメント・リリース `{@status:s-h018}`
 
 * [x] P6-01: `docs_mod/` 確定版を `docs/` に移行
 * [x] P6-02: README クイックスタート ([README.md](../README.md))
@@ -177,13 +200,13 @@
 | G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 済** — [test-results.md](./test-results.md) (About、[**ADR-007**](./decisions/007-notice-product-name-resolution.md) Ref)。**WordPress 実ホストは未** |
 | G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.3.1** (tag `v0.3.1`) |
 
-## 補足 `{@status:s-h018}`
+## 補足 `{@status:s-h021}`
 
 * **実装％** は各§チェックリストの `[x]` 比率 (仕様行・ゲート外を除く)。
 * タスクの粒度、ID は [implementation.md](./implementation.md) を正本とし、本ファイルは集計と完了条件のみを持つ。implementation の個別バージョン表記が古い場合は本ファイルと [CHANGELOG.md](../CHANGELOG.md) を優先。
 * [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 検証で判明した **ホスト側前提:** Release 構成で `.app` を DerivedData に置くこと、`ack.config.json` の `xcode.scheme` / `productName` が実ターゲットと一致すること、`onot.yaml` が onot v1.2の `company:` 形であること。`noticeProductNameRef` 利用時はホストルートに XcodeGen `project.yml` と `xcode.scheme` 一致の `type: application` ターゲットがあること ([ADR-007](./decisions/007-notice-product-name-resolution.md))。
 
-## 実装ロードマップ (到達順) `{@status:s-h019}`
+## 実装ロードマップ (到達順) `{@status:s-h022}`
 
 1. **骨格 + 品質 + パイプライン + Xcode** — 済
 2. **Schema 検証、Feluda、workDir、test-doctor、onot 出力ディレクトリ** — 済
@@ -214,6 +237,7 @@
 27. **0.3.0** — 済 (**ADR-007** ランタイム、`noticeProductNameRef`、`yaml` / `plist` 依存、tag `v0.3.0`)
 28. **0.3.1** — 済 (仕様、README 追随、Cozy Brew Ref 例、SPDX ホスト製品行の重複折りたたみ、tag `v0.3.1`)
 29. **ADR-007実ホスト** — 済 ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) `noticeProductNameRef`、見出し Display Name。[test-results.md](./test-results.md) 2026-12-10)
+30. **ADR-008P8** — 仕様昇格 + **P8-01〜06コード** (2026-12-11)。実ホスト P8-07/08、npm tag は未
 
 ## 連携待ち: oss-notice ADR-006フェーズ C (姉妹 CLI) `{@status:s-oss-notice-adr-006-c-cli}`
 
@@ -232,7 +256,7 @@ iOS の課題は **同じ Syft パイプライン上の Products パス差** で
 | ローカルキャッシュ | DerivedData | `~/.gradle/caches`、モジュール `build/` |
 | ホスト慣習 | Scheme / Configuration | flavor / buildType / variant |
 
-### 着手前に決めること (未確定) `{@status:s-h022}`
+### 着手前に決めること (未確定) `{@status:s-h025}`
 
 * preset 名: `android-app` vs `gradle-app`
 * スキャン対象: リリース APK 展開ディレクトリ vs `app/build/outputs` vs 依存 JAR/AAR 解凍
@@ -240,10 +264,12 @@ iOS の課題は **同じ Syft パイプライン上の Products パス差** で
 * CI: `assembleRelease` 後のパスを `ACK_*` 相当で明示するか
 * 別 ADR の要否と、第一ホスト候補
 
-## 次のアクション (推奨) `{@status:s-h023}`
+## 次のアクション (推奨) `{@status:s-h026}`
 
 | 優先 | 内容 |
 | --- | --- |
+| **高** | **P8-07 / P8-08:** [sbom-license-copyright-trace.md § P8](./sbom-license-copyright-trace.md#sbom-trace-s-package-overrides-p8) に沿い Cozy Brew で検証 → [test-results.md](./test-results.md) |
+| **中** | **案 D** (`Package.resolved` ノイズ) — overrides と独立 ([ADR-008](./decisions/008-spm-sbom-license-and-copyright.md)) |
 | **高** | **Issue #1 (Android 節):** `android-app` / Gradle preset の ADR とスパイク ([Backlog](#status-backlog-preset-android-app)) |
 | **高** | [oss-notice Issue #1](https://github.com/stein2nd/s2j-oss-notice/issues/1): `init --preset` + `sync:presets` (正本 **v0.2.1**)。[#2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) クローズ |
 | 中 | ホスト移行: 既存 onot ホストは `ack.config.json` に `"pipeline": { "engine": "onot" }` 明示 ( [CHANGELOG](../CHANGELOG.md) **v0.2.0** Breaking) |

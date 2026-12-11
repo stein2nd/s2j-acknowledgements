@@ -2,6 +2,21 @@
 
 ## unreleased
 
+## 0.4.0 - 2026-12-11
+
+### Added
+
+* **[ADR-008](./docs/decisions/008-spm-sbom-license-and-copyright.md) 案 C:** `pipeline.packageOverrides[]` — SPDX `packages[]` の `licenseDeclared` / `copyrightText` を `match.name` + `match.version` で補完 (`fill-unknown` デフォルト、`force` 可)。`prepareSpdxFile` 内で denylist、ホスト License の後、Feluda 前に適用 ([issue-package-overrides-adr-008.md](./docs/issue-package-overrides-adr-008.md)、P8)
+* **`src/domain/package-overrides.ts`:** `applyPackageOverridesToSpdx`、`isBlankOrUnknownSpdxCopyrightText` ([`host-package-license.ts`](./src/domain/host-package-license.ts))
+* **`doctor`:** `ack.config validation` 行 (Ajv + `packageOverrides` 重複 `name@version`)
+* **`generate`:** 未マッチルール WARN、`--verbose` で patch 件数、`info: packageOverrides patched …`
+* **examples/cozy-brew:** `ack.package-overrides.example.json`、README § P8チェックリスト
+
+### Changed
+
+* **schema:** `ack.config.schema.json` — `pipeline.packageOverrides` (`match.version` 必須、license/copyright いずれか必須)
+* **docs:** `config-schema.md` / `pipeline.md` / `implementation.md` (P8)、`sbom-license-copyright-trace.md` § P8受け入れ手順、`status.md`、`specs.md`、ADR-008案 C 採用、`docs_mod/` 昇格リダイレクト
+
 ## 0.3.1 - 2026-12-10
 
 ### Added

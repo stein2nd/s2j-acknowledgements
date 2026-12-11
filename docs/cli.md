@@ -88,7 +88,7 @@ CI や手元で **何度でも安全に再実行** できることを v1の前�
 | Ack venv (`engine: onot`) | `venv/`、`venv`、`/venv/` | 該当行なし (`oss-notice` 時は **任意**) |
 | 中間 SBOM | `build/oss-notice/`、`build/oss-notice` | 該当行なし |
 
-コメント行 (`#`) は無視します。` .venv/` はアプリ用として **Ack venv の OK には含めません** (別 WARN は出さない)。
+コメント行 (`#`) は無視します。` .venv/` はアプリケーション用として **Ack venv の OK には含めません** (別 WARN は出さない)。
 
 `init` の案内:
 
@@ -137,6 +137,7 @@ CI や手元で **何度でも安全に再実行** できることを v1の前�
 | `feluda` | `pipeline.feluda: true` のときのみ必須。`false` なら未インストール可 |
 | `onot.yaml` | `pipeline.onotConfig` が指すファイルの存在 (なければ WARN。生成は v1でも試行する — [pipeline.md](./pipeline.md)) |
 | OSS Notice title | `resolveNoticeDocumentName(config, { hostRoot })` — リテラル、`noticeProductNameRef`、`xcode.productName` の順 ([ADR-007](./decisions/007-notice-product-name-resolution.md)、[config-schema.md](./config-schema.md))。effective 名と `source` を表示 |
+| `ack.config` validation | マージ後 JSON Schema (Ajv) + `pipeline.packageOverrides` の重複 `name@version` (WARN)。未マッチルールは **`generate` 本実行** 時 ([issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md)) |
 
 ### 出力 `{@cli:s-h015}`
 
@@ -181,7 +182,7 @@ CI や手元で **何度でも安全に再実行** できることを v1の前�
 4. [pipeline.md](./pipeline.md) に従い子プロセス実行 (`onot` は venv 優先で解決)
 5. onot が `{workDir}/onot-notice/` に書いた `.md` を `output` / `--out` にコピー ([pipeline.md](./pipeline.md))
 
-### Notice 製品名と WARN (`generate`) `{@cli:s-generate-notice-name}`
+### Notice 製品名と WARN (`generate`) `{@cli:s-notice-warn-generate}`
 
 開始時に `resolveNoticeDocumentName(config, { hostRoot: --cwd })` を評価します ([ADR-007](./decisions/007-notice-product-name-resolution.md))。
 
@@ -192,7 +193,7 @@ CI や手元で **何度でも安全に再実行** できることを v1の前�
 
 `doctor` フルモードの **OSS Notice title** 行と同じ解決ロジックです。`source` の列挙型は実装 [`NoticeDocumentNameSource`](../src/domain/notice-document-name.ts) を参照してください。
 
-### ファイルオーバーライト `{@cli:s-h020}`
+### ファイルオーバーライト `{@cli:s-h021}`
 
 `generate` は **最終 Acknowledgements のみ** をオーバーライトします。
 `ack.config.json` やホストの `package.json` は変更しません ([S2J Docs Linter](https://github.com/stein2nd/docs-linter) の安全方針と同型)。
@@ -220,7 +221,7 @@ CI の `npm run test:doctor` (`scripts/test-doctor.sh`) が再現する最小契
 | ACK-006 | `generate --dry-run` (有効な `ack.config.json`) | `0` | `dry-run` |
 | ACK-007 | `doctor --cwd` (サンドボックス) | `0` または `1` | `@s2j/oss-notice doctor` |
 
-## ログ `{@cli:s-h023}`
+## ログ `{@cli:s-h024}`
 
 子プロセスの生ログは `--verbose` 時のみ stdout/stderr に転送します。
 
@@ -229,7 +230,7 @@ CI の `npm run test:doctor` (`scripts/test-doctor.sh`) が再現する最小契
 | stdout | 人間向け進捗、成功時の出力パス |
 | stderr | 警告、子プロセスの要約エラー |
 
-## アーキテクチャー (実装指針) `{@cli:s-h024}`
+## アーキテクチャー (実装指針) `{@cli:s-h025}`
 
 [S2J Docs Linter](https://github.com/stein2nd/docs-linter) / [Global Composer Setup](https://github.com/stein2nd/global-composer-setup) と同様、**フル Clean Architecture は採用しません**。
 

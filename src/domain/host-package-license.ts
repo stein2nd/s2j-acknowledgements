@@ -33,13 +33,18 @@ export function readHostPackageLicense(
   }
 }
 
-function isBlankOrUnknownSpdxLicense(value: unknown): boolean {
+export function isBlankOrUnknownSpdxLicense(value: unknown): boolean {
   if (value === undefined || value === null) return true;
   if (typeof value !== "string") return true;
   const s = value.trim();
   if (!s) return true;
   const upper = s.toUpperCase();
   return upper === "NOASSERTION" || upper === "NONE";
+}
+
+/** Same sentinels as license for SPDX `copyrightText` fill-unknown matching. */
+export function isBlankOrUnknownSpdxCopyrightText(value: unknown): boolean {
+  return isBlankOrUnknownSpdxLicense(value);
 }
 
 /**

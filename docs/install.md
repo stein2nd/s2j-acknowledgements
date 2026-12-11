@@ -97,7 +97,7 @@ pipx inject onot openpyxl
 
 ### Cozy Brew との関係 `{@install:s-cozy-brew}`
 
-アプリ本体制作用の **既存 `.venv`** と、Acknowledgements 用の **`./venv/`** は **別ディレクトリ** として共存させます。本ツールはアプリ用 venv を有効化しません。
+アプリケーション本体制作用の **既存 `.venv`** と、Acknowledgements 用の **`./venv/`** は **別ディレクトリ** として共存させます。本ツールはアプリケーション用 venv を有効化しません。
 
 ### 将来 `{@install:s-h011}`
 
@@ -130,7 +130,7 @@ WordPress プラグイン CI 向けの **任意 Docker イメージ** (`syft` + 
 | --- | --- |
 | `postinstall` で venv / pipx / brew 実行 | 権限、再現性、CI で壊れやすい。**venv は `init` のみ** |
 | npm dependency に Syft バイナリ同梱 | プラットフォーム別バイナリ管理が別製品級 |
-| Docker 必須 (ローカル) | macOS アプリ開発者の摩擦が大きい |
+| Docker 必須 (ローカル) | macOS アプリケーション開発者の摩擦が大きい |
 
 ## バージョンピン `{@install:s-h015}`
 

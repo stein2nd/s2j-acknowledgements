@@ -8,6 +8,7 @@ import {
   resolveNoticeDocumentName,
 } from "../domain/notice-document-name.js";
 import { readHostPackageLicense } from "../domain/host-package-license.js";
+import { formatPackageOverrideWarnings } from "../domain/package-overrides.js";
 import { prepareSpdxFile } from "../domain/spdx-anonymize.js";
 import { intermediatePathsToRemove, isOutputInsideWorkDir } from "../domain/workdir-cleanup.js";
 import { runFeludaPass } from "./feluda.js";
@@ -172,8 +173,25 @@ export function runPipeline(options: PipelineOptions): number {
       hostRoot: options.hostRoot,
       targets: plan.targets,
     },
-    { noticeDenylist, documentName, hostPackageLicense },
+    {
+      noticeDenylist,
+      documentName,
+      hostPackageLicense,
+      packageOverrides: pipeline?.packageOverrides,
+    },
   );
+  for (const line of formatPackageOverrideWarnings(spdxPrep.packageOverrideWarnings)) {
+    console.warn(line);
+  }
+  for (const idx of spdxPrep.packageOverridesForceRuleIndices) {
+    console.error(`info: packageOverrides[${idx}]: force mode applied`);
+  }
+  const overrideRuleCount = pipeline?.packageOverrides?.length ?? 0;
+  if (options.verbose && overrideRuleCount > 0) {
+    console.error(
+      `verbose: packageOverrides: patched ${spdxPrep.packageOverridesPatched} row(s) from ${spdxPrep.packageOverridesMatchedRules}/${overrideRuleCount} rule(s)`,
+    );
+  }
   if (options.verbose) {
     console.error(
       `verbose: SPDX prepared (${plan.sbomPath}, collapsed ${spdxPrep.collapsedHostProductPackages} host dup(s), dropped ${spdxPrep.droppedPathPackages} path-like, ${spdxPrep.droppedNoticePackages} notice-denylist, host license patched ${spdxPrep.hostLicensePackagesPatched} package(s))`,
@@ -187,6 +205,11 @@ export function runPipeline(options: PipelineOptions): number {
     if (spdxPrep.droppedNoticePackages > 0) {
       console.error(
         `info: dropped ${spdxPrep.droppedNoticePackages} notice-denylist SPDX package(s) before onot`,
+      );
+    }
+    if (spdxPrep.packageOverridesPatched > 0) {
+      console.error(
+        `info: packageOverrides patched ${spdxPrep.packageOverridesPatched} SPDX row(s)`,
       );
     }
     if (spdxPrep.hostLicensePackagesPatched > 0) {

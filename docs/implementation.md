@@ -102,6 +102,21 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 | P7-05 | plist 読取、`from: "plist"` | **完了** |
 | P7-06 | `pipeline.ts` / `doctor.ts` — WARN 表、effective 表示 | **完了** |
 
+## フェーズ8: `packageOverrides` (ADR-008案 C) `{@implementation:s-packageoverrides-adr-008-c}`
+
+| ID | タスク | 状態 |
+| --- | --- | --- |
+| P8-01 | `schema/ack.config.schema.json` + `ack-config.ts` | **完了** |
+| P8-02 | `package-overrides.ts` + Vitest | **完了** |
+| P8-03 | `prepareSpdxFile` / `pipeline.ts` | **完了** |
+| P8-04 | `doctor` — `ack.config validation` | **完了** |
+| P8-05 | `config-schema.md` / `pipeline.md` / ADR-008 | **完了** |
+| P8-06 | `examples/cozy-brew/ack.package-overrides.example.json` | **完了** |
+| P8-07 | Cozy Brew 実ホスト (バケツ2→ Notice License) | **未** |
+| P8-08 | Feluda ON で overrides が Notice まで残る trace | **未** |
+
+正本: [issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md)、[008-package-overrides-schema.md](./decisions/008-package-overrides-schema.md)。
+
 ## 将来 (v1スコープ外) `{@implementation:s-v1}`
 
 | 項目 | 備考 |

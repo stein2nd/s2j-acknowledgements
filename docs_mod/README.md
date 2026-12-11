@@ -29,9 +29,19 @@
 | ADR-007 | [decisions/007-notice-product-name-resolution.md](../docs/decisions/007-notice-product-name-resolution.md) |
 | Issue / 受け入れ | [issue-notice-product-name-resolution.md](../docs/issue-notice-product-name-resolution.md) |
 
-実装: [implementation.md](../docs/implementation.md) フェーズ7 (P7)。コード未完了 (P7-03〜)。
+実装: [implementation.md](../docs/implementation.md) フェーズ7 (P7) — **完了** (v0.3.x)。
 
-## 起草ファイル (リダイレクト) `{@docs_mod_readme:s-h004}`
+## ADR-008案 C (`packageOverrides`) — 正本 `{@docs_mod_readme:s-adr-008-c-packageoverrides}`
+
+| トピック | 正本 (`docs/`) |
+| --- | --- |
+| Issue / P8 / パイプライン | [issue-package-overrides-adr-008.md](../docs/issue-package-overrides-adr-008.md) |
+| schema | [decisions/008-package-overrides-schema.md](../docs/decisions/008-package-overrides-schema.md) |
+| 親 ADR | [decisions/008-spm-sbom-license-and-copyright.md](../docs/decisions/008-spm-sbom-license-and-copyright.md) |
+
+実装: [implementation.md](../docs/implementation.md) フェーズ8— **P8-01〜06完了**、P8-07/08実ホスト待ち。
+
+## 起草ファイル (リダイレクト) `{@docs_mod_readme:s-h005}`
 
 | ファイル | 内容 |
 | --- | --- |
@@ -42,3 +52,5 @@
 | [decisions/006-onot-yaml-sync.md](./decisions/006-onot-yaml-sync.md) | → `docs/decisions/006-onot-yaml-sync.md` |
 | [issue-notice-product-name-resolution.md](./issue-notice-product-name-resolution.md) | → `docs/issue-notice-product-name-resolution.md` |
 | [decisions/007-notice-product-name-resolution.md](./decisions/007-notice-product-name-resolution.md) | → `docs/decisions/007-notice-product-name-resolution.md` |
+| [issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md) | → `docs/issue-package-overrides-adr-008.md` |
+| [decisions/008-package-overrides-schema.md](./decisions/008-package-overrides-schema.md) | → `docs/decisions/008-package-overrides-schema.md` |

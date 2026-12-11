@@ -67,7 +67,7 @@ s2j-acknowledgements doctor --config ack.config.json
 
 ## 典型的なワークフロー `{@usage:s-h008}`
 
-### macOS アプリ (Cozy Brew) `{@usage:s-macos-cozy-brew}`
+### macOS アプリケーション (Cozy Brew) `{@usage:s-macos-cozy-brew}`
 
 ビルド前に generate すると `.app` 未解決になる場合があります。[xcode-target-resolution.md](./xcode-target-resolution.md) を参照してください。
 
@@ -75,8 +75,10 @@ s2j-acknowledgements doctor --config ack.config.json
 2. `s2j-acknowledgements doctor --config ack.config.json` で **OSS Notice title** 行 (effective 名と `source`) を確認
 3. Xcode で **Release** ビルド (または CI でビルド)
 4. `npm run ack:generate` (`--dry-run` で SPDX document name のプレビュー可)
-5. 生成された `ACKNOWLEDGEMENTS.md` をアプリバンドル/リポジトリにコミット
+5. 生成された `ACKNOWLEDGEMENTS.md` をアプリケーションバンドル/リポジトリにコミット
 6. About 画面は **同梱 MD を表示** (ランタイムで onot を呼ばない)
+
+依存の License が Syft で `(unknown)` のまま残る場合は [sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md) で段階を切り分け、`pipeline.packageOverrides` で監査済み SPDX を載せられます ([§ P8 受け入れ手順](./sbom-license-copyright-trace.md#sbom-trace-s-package-overrides-p8))。
 
 ### WordPress プラグイン `{@usage:s-wordpress}`
 

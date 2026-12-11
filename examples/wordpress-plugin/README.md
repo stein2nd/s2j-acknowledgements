@@ -12,4 +12,4 @@
 
 ### OSS Notice 見出し
 
-配布物向けには `pipeline.noticeProductName` に **プラグインの正式名**を入れます (onot 見出し `OSS Notice for …`)。未設定のまま `generate` すると `host-sbom` となり、`doctor` / `generate` が WARN します。macOS アプリは代わりに `xcode.productName` でも可 ([config-schema.md](../../docs/config-schema.md))。
+配布物向けには `pipeline.noticeProductName` に **プラグインの正式名**を入れます (onot 見出し `OSS Notice for …`)。未設定のまま `generate` すると `host-sbom` となり、`doctor` / `generate` が WARN します。macOS アプリケーションは代わりに `xcode.productName` でも可 ([config-schema.md](../../docs/config-schema.md))。

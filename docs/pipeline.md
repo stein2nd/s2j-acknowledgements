@@ -64,6 +64,7 @@ syft scan dir:{path} -o spdx-json={out} --exclude {pattern} ...
    4. **除去**: `packages[].name` がパス型 (先頭 `/`、`{SCAN:…}` / `{HOME}` 等) の行を削除。コンポーネント名 (`s2j-about-window` 等) は残す
    5. **Notice denylist**: `pipeline.noticeDenylist[]` の glob に一致する `name` を削除 (CI Action 等、配布物に含めないコンポーネント)。`macos-app` デフォルト: `actions/*` / `codecov/*` / `maxim-lobanov/*`
    6. **ホスト License** (デフォルト ON): Syft の `.app` 行は `licenseDeclared` が空になりやすい。手順3で製品名にそろえた `packages[].name` に、`pipeline.applyHostPackageLicense` が `true` のとき `pipeline.hostPackageJson` (デフォルト `package.json`) の `license`、または `pipeline.hostPackageLicense` 明示値を Feluda / onot の前に反映
+   7. **packageOverrides** (任意): `pipeline.packageOverrides[]` で `name` + `versionInfo` 一致行の `licenseDeclared` / `copyrightText` を監査値で補完。適用は手順5 **denylist 除去後**、手順6 **後** (製品 `documentName` 行はスキップ)。`doctor` は schema / 重複キー、`generate` 本実行は未マッチを WARN ([issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md))
 
 `composer.lock` のみを Syft 入力にする運用は **v1非対象** (将来 v1.1)。v1では `vendor/` ディレクトリスキャンを使います。
 
@@ -72,12 +73,14 @@ syft scan dir:{path} -o spdx-json={out} --exclude {pattern} ...
 * ファイル: `{workDir}/sbom.spdx.json` (ファイル名は設定で変更可)
 * 形式: **SPDX JSON** (`-o spdx-json=...`)
 
-### macOS アプリ向け注意 (Cozy Brew) `{@pipeline:s-macos-cozy-brew}`
+### macOS アプリケーション向け注意 (Cozy Brew) `{@pipeline:s-macos-cozy-brew}`
 
 `.app` 単体の Syft スキャンだけではパッケージ数が不足し得ます。
 `macos-app` / `ios-app` では `xcode.merge` により `.app` と SPM checkouts を **2対象スキャン → マージ** します ([presets.md](./presets.md))。
 
 `.app` 単体行を Notice の Components に残す手順は、上記 **SPDX 前処理** の「`.app` 製品行の保持」を正本とします (製品名が generic のまま、または `{SCAN:app}` にリネームできない場合は、製品行が除去されやすいです — [config-schema.md](./config-schema.md) § Notice 製品名)。
+
+**SPM 依存の License / Copyright 列** (`(unknown)`、空欄の追跡): [sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md)、設計ドラフト [ADR-008](./decisions/008-spm-sbom-license-and-copyright.md)。
 
 SPDX ドキュメント ID 等の細部は実装時に SPDX JSON 構造に合わせて調整しますが、**マージ条件と一意化キーは上記を変更しません**。
 

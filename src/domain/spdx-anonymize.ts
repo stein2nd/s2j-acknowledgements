@@ -2,7 +2,9 @@ import { homedir } from "node:os";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import type { PackageOverride } from "./ack-config.js";
 import { applyHostPackageLicenseToSpdx } from "./host-package-license.js";
+import { applyPackageOverridesToSpdx, type PackageOverrideWarning } from "./package-overrides.js";
 
 export type SpdxAnonymizeContext = {
   hostRoot: string;
@@ -225,6 +227,10 @@ export type PrepareSpdxResult = {
   droppedNoticePackages: number;
   collapsedHostProductPackages: number;
   hostLicensePackagesPatched: number;
+  packageOverridesPatched: number;
+  packageOverridesMatchedRules: number;
+  packageOverrideWarnings: PackageOverrideWarning[];
+  packageOverridesForceRuleIndices: number[];
 };
 
 /** Internal SPDX document name when no product name is configured (onot: OSS Notice for host-sbom). */
@@ -236,6 +242,7 @@ export type PrepareSpdxOptions = {
   documentName?: string;
   /** Host app row in Components (SPDX `packages[].name` === `documentName`). */
   hostPackageLicense?: HostPackageLicenseSpdx;
+  packageOverrides?: PackageOverride[];
 };
 
 /** `xcode.productName` → SPDX document name (strip `.app` if present). */
@@ -272,11 +279,19 @@ export function prepareSpdxFile(
     hostLicensePackagesPatched = applyHostPackageLicenseToSpdx(anon, options.hostPackageLicense);
   }
 
+  const overrideResult = applyPackageOverridesToSpdx(anon, options.packageOverrides, {
+    skipProductDocumentName: options.documentName?.trim(),
+  });
+
   writeFileSync(filePath, `${JSON.stringify(anon, null, 2)}\n`, "utf8");
   return {
     droppedPathPackages,
     droppedNoticePackages,
     collapsedHostProductPackages,
     hostLicensePackagesPatched,
+    packageOverridesPatched: overrideResult.patchedRows,
+    packageOverridesMatchedRules: overrideResult.matchedRules,
+    packageOverrideWarnings: overrideResult.warnings,
+    packageOverridesForceRuleIndices: overrideResult.forceRuleIndices,
   };
 }

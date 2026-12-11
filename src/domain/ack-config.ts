@@ -29,9 +29,25 @@ export type PipelineConfig = {
   hostPackageJson?: string;
   /** Explicit SPDX id; overrides `hostPackageJson` when set. */
   hostPackageLicense?: string;
+  /** Per-component SPDX license/copyright overrides (ADR-008 option C). */
+  packageOverrides?: PackageOverride[];
   onotFormat?: string;
   onotConfig?: string;
 };
+
+export type PackageOverrideMode = "fill-unknown" | "force";
+
+export interface PackageOverrideMatch {
+  name: string;
+  version: string;
+}
+
+export interface PackageOverride {
+  match: PackageOverrideMatch;
+  license?: string;
+  copyright?: string;
+  mode?: PackageOverrideMode;
+}
 
 export type ScanConfig = {
   exclude?: string[];

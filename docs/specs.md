@@ -25,7 +25,7 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | --- | --- | --- |
 | Third-Party Software | 依存ライブラリ、ビルドツール、参照 OSS | **対象** |
 | Acknowledgements 成果物 | `ACKNOWLEDGEMENTS.md` | **生成** |
-| Application License | GPL-3.0-or-later 等、自アプリのライセンス表示 | **非対象** |
+| Application License | GPL-3.0-or-later 等、自アプリケーションのライセンス表示 | **非対象** |
 
 ## 設計方針 (要約) `{@specs:s-h003}`
 
@@ -54,6 +54,7 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | 外部ツール、venv | [install.md](./install.md) + `config/recommended-tools.json` | `doctor` メッセージ |
 | Xcode `.app` 解決 | [xcode-target-resolution.md](./xcode-target-resolution.md) | — |
 | Notice 製品名 / `documentName` | [ADR-007](./decisions/007-notice-product-name-resolution.md) + [pipeline.md](./pipeline.md) § SPDX 前処理 | [config-schema.md](./config-schema.md) |
+| SBOM License / Copyright (SPM と Notice 表) | [ADR-008](./decisions/008-spm-sbom-license-and-copyright.md) + [sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md) | [pipeline.md](./pipeline.md) |
 | 設計決定ログ | [decisions/](./decisions/) | ADR 参照 |
 
 ## ドキュメント命名規則 `{@specs:s-h005}`
@@ -77,7 +78,8 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | [install.md](./install.md) | 外部ツールの前提インストール |
 | [usage.md](./usage.md) | ホストプロジェクトからの呼び出し |
 | [layout.md](./layout.md) | リポジトリ構成、`bin`、プリセット配置 |
-| [implementation.md](./implementation.md) | v1実装タスク一覧 (P0〜 P7、`noticeProductNameRef` 含む) |
+| [implementation.md](./implementation.md) | 実装タスク一覧 (P0〜 P8、`packageOverrides` 含む) |
+| [issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md) | ADR-008案 C 振る舞い (P8) |
 | [status.md](./status.md) | 進行状況の集計 |
 | [e2e.md](./e2e.md) | 手動 E2E (Syft + onot) 手順 |
 | [test-results.md](./test-results.md) | 手動 E2E / ホスト smoke の記録 |

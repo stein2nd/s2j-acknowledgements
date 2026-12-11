@@ -12,8 +12,10 @@ logs/
 *.seed
 *.tgz
 
-# Editor / agent (local only)
-.cursor/
+# Editor / agent (local only; shared project rules under .cursor/rules/)
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
 
 # Editor settings
 .vscode/*

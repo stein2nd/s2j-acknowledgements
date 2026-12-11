@@ -6,11 +6,11 @@
 
 | 用語 | 定義 |
 | --- | --- |
-| Third-Party Software | 参考・利用したサードパーティーのソフトウェア (アプリ、ツール、ライブラリ、フレームワーク) |
+| Third-Party Software | 参考・利用したサードパーティーのソフトウェア (アプリケーション、ツール、ライブラリ、フレームワーク) |
 | SBOM | Software Bill of Materials。本ツールでは主に **SPDX JSON** に正規化する中間表現 |
 | Acknowledgements | サードパーティーコンポーネントの名称・バージョン・ライセンス (および必要な場合ライセンス全文) を列挙した文書 |
 | Host Project | CLI を `devDependency` で入れ、`ack.config.json` を置くリポジトリ |
-| Ack venv | ホストルート直下の **`./venv/`**。`init` が作成し **onot** を入れる Python 仮想環境 (ホストのアプリ開発用 `.venv` とは別) |
+| Ack venv | ホストルート直下の **`./venv/`**。`init` が作成し **onot** を入れる Python 仮想環境 (ホストのアプリケーション開発用 `.venv` とは別) |
 | Preset | ホスト種別ごとのデフォルトスキャン方針とパイプラインデフォルト値 |
 | Notice (onot 出力) | onot が `{workDir}/onot-notice/` に書く `OSS_Notice_*.md`。CLI が1件を選び **加工せず** 最終 `output` にコピー |
 | Notice 製品名 / `documentName` | OSS Notice 見出し `OSS Notice for …` および SPDX `documentName` に載せる **製品表示名**。`pipeline.noticeProductName` / `noticeProductNameRef` / `xcode.productName` で解決 ([ADR-007](./decisions/007-notice-product-name-resolution.md))。`onot.yaml` `company.organization` は法人名で、見出し正本にしない |
@@ -40,7 +40,7 @@
 
 | 項目 | 理由 |
 | --- | --- |
-| 自プロジェクトのアプリケーションライセンス (例: GPL-3.0-or-later) | About の「本アプリのライセンス」とは別表示 |
+| 自プロジェクトのアプリケーションライセンス (例: GPL-3.0-or-later) | About の「本アプリケーションのライセンス」とは別表示 |
 | `npm install` 時の Syft / Feluda / venv 自動作成 (`postinstall`) | 権限、再現性、CI で壊れやすい。onot は **`init` 明示時のみ** `./venv/` を作成 |
 | Syft / Feluda のインストール自動化 (v1) | エコシステムが異なり、ホストは [install.md](./install.md) と `doctor` に従う |
 | 既存 `.gitignore` の黙示的マージ | `init` は **案内** または `--write-gitignore` による明示作成のみ。既存ファイルの追記はホスト判断 |
@@ -78,7 +78,7 @@ SBOM に記録されるエントリーは、実行時依存に限りません。
 
 | 種別 | 例 | プリセットでの扱い |
 | --- | --- | --- |
-| 実行時依存 | アプリに同梱されるフレームワーク | `macos-app` の `.app` スキャン + SPM マージ |
+| 実行時依存 | アプリケーションに同梱されるフレームワーク | `macos-app` の `.app` スキャン + SPM マージ |
 | ビルド時依存 | Swift Package checkouts | [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 向け **マージ SBOM** |
 | 開発専用 | `node_modules` (プラグイン開発) | `wordpress` では **デフォルト除外**。同梱する場合のみ `scanPaths` で明示 |
 | グローバルツール | 手元の `syft` 自体 | 通常はスキャン対象外 (ホストが明示した場合のみ) |

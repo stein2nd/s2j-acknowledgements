@@ -10,5 +10,7 @@
 | [004](./004-ios-app-preset.md) | 独立 preset `ios-app` の追加 | 採用 (実装済み) |
 | [006](./006-onot-yaml-sync.md) | `onot.yaml.example` 正本と oss-notice 同期 (ADR-006フェーズ C) | 採用 |
 | [007](./007-notice-product-name-resolution.md) | Notice 製品名の宣言的解決 (`noticeProductNameRef`) | 採用 (**v0.3.0** 実装済み) |
+| [008](./008-spm-sbom-license-and-copyright.md) | SPM / SBOM の `licenseDeclared`、`copyrightText` と Notice 表 (案 C `packageOverrides` 採用) | **採用** (P8コード済み、[トレース](../sbom-license-copyright-trace.md)) |
+| [008 補足](./008-package-overrides-schema.md) | `pipeline.packageOverrides` の schema | **採用** |
 
 新規決定は連番で追加し、[specs.md](../specs.md) の正本表からリンクします。

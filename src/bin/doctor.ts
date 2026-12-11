@@ -19,6 +19,7 @@ import {
   formatNoticeDocumentNameDetail,
   resolveNoticeDocumentName,
 } from "../domain/notice-document-name.js";
+import { validateAckConfig } from "../domain/validate-ack-config.js";
 import { resolvePackageRoot } from "../lib/package-root.js";
 
 type Row = { name: string; status: "OK" | "WARN" | "MISSING"; detail?: string };
@@ -166,6 +167,19 @@ export function runDoctor(argv: string[]): number {
       name: "OSS Notice title",
       status: noticeWarn ? "WARN" : "OK",
       detail: formatNoticeDocumentNameDetail(notice),
+    });
+
+    const validation = validateAckConfig(resolvePackageRoot(), ackConfig);
+    const overrideCount = ackConfig.pipeline?.packageOverrides?.length ?? 0;
+    const validationDetail = validation.ok
+      ? overrideCount > 0
+        ? `${overrideCount} packageOverrides rule(s)`
+        : "schema ok"
+      : (validation.message.split("\n")[1]?.trim() ?? "invalid");
+    rows.push({
+      name: "ack.config validation",
+      status: validation.ok ? "OK" : "WARN",
+      detail: validationDetail,
     });
   }
 

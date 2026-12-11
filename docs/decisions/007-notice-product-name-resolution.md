@@ -24,7 +24,7 @@
 * WordPress / `dir` は **`noticeProductName` 手書き**。Ref は schema 拒否。
 * シェル風 **`$(…)` による任意コマンド実行** は v1非採用。
 
-### 症状マトリックス (現行 Ack + oss-notice) `{@007-notice-product-name:s-symptom-matrix}`
+### 症状マトリックス (現行 Ack + oss-notice) `{@007-notice-product-name:s-ack-oss-notice}`
 
 | `noticeProductName` (非空) | `noticeProductNameRef` | `xcode.productName` | Ack SPDX `documentName` (v0.3.0+) | 見出しが `organization` になりやすいか |
 | --- | --- | --- | --- | --- |
@@ -34,9 +34,9 @@
 
 Ref 成功時 (**v0.3.0** 以降): 手順2で Display Name が `documentName` になる。
 
-## 決定 (v1: スキーマ B 案) `{@007-notice-product-name:s-h002}`
+## 決定 (v1: スキーマ B 案) `{@007-notice-product-name:s-v1-b}`
 
-### 1. 責務の境界
+### 1. 責務の境界 `{@007-notice-product-name-resolution:s1}`
 
 | 層 | 役割 |
 | --- | --- |
@@ -44,7 +44,7 @@ Ref 成功時 (**v0.3.0** 以降): 手順2で Display Name が `documentName` �
 | **`onot.yaml` `company.organization`** | 法人・著作権主体。製品表示名の正本にしない |
 | **`@s2j/oss-notice`** | 解決済み SPDX `documentName` を受け取る。姉妹変更は v1必須としない |
 
-#### 1.5API `{@007-notice-product-name:s-api}`
+#### 1.5API `{@007-notice-product-name:s1-5}`
 
 ```ts
 resolveNoticeDocumentName(
@@ -57,7 +57,7 @@ resolveNoticeDocumentName(
 * **`NoticeDocumentNameSource`** に Ref 系を追加。
 * domain から **`application/xcode`** の `readXcodegenDisplayName(hostRoot, config)` (仮称) と plist ヘルパを import。
 
-### 2. 設定フィールド
+### 2. 設定フィールド `{@007-notice-product-name-resolution:s2}`
 
 * `pipeline.noticeProductName` — `trim()` 後非空なら **最優先** (Ref 未評価)。空白のみは未設定扱い。
 * `pipeline.noticeProductNameRef` — object。未設定時のみ評価。リテラルと併記時は Ref 無視 (`doctor` WARN)。
@@ -66,7 +66,7 @@ resolveNoticeDocumentName(
 
 正本フィールド表: [config-schema.md](../config-schema.md) `{@config-schema:s-pipeline-notice-product-name}`。
 
-### 3. 解決優先順 `{@007-notice-product-name:s-priority}`
+### 3. 解決優先順 `{@007-notice-product-name:s3}`
 
 1. `pipeline.noticeProductName`
 2. `pipeline.noticeProductNameRef` 成功
@@ -75,7 +75,7 @@ resolveNoticeDocumentName(
 
 パイプライン正本: [pipeline.md](../pipeline.md) § SPDX 前処理。
 
-#### WARN 本数 (v1) `{@007-notice-product-name:s-warn-table}`
+#### WARN 本数 (v1) `{@007-notice-product-name:s-warn-v1}`
 
 | 終端 | WARN |
 | --- | --- |
@@ -85,7 +85,7 @@ resolveNoticeDocumentName(
 
 同種 generic を二重に出さない。
 
-### 4. XcodeGen (`from: "xcodegen-display-name"`) `{@007-notice-product-name:s-xcodegen}`
+### 4. XcodeGen (`from: "xcodegen-display-name"`) `{@007-notice-product-name:s4}`
 
 * ホストルート `project.yml`。
 * `xcode.scheme` 設定時: `targets` キーと一致する `type: application`。
@@ -95,11 +95,11 @@ resolveNoticeDocumentName(
 
 実装: `project-yml-target.ts` (新規)、fixture `test/fixtures/xcodegen/` ([implementation.md](../implementation.md) P7)。
 
-### 5. 第2段階・非ゴール `{@007-notice-product-name:s-future}`
+### 5. 第2段階・非ゴール `{@007-notice-product-name:s5}`
 
 ビルド済み `.app` 内 plist、案 β (`targets.*.scheme`)、スキーマ A 案ミニ DSL、`onot.yaml` からの製品名。
 
-## 影響 `{@007-notice-product-name:s-h003}`
+## 影響 `{@007-notice-product-name:s-h011}`
 
 * 既存ホストは変更不要 (Ref はオプトイン)。
 * Cozy Brew: **中期 Ref 採用済み** (2026-12-10、[test-results.md](../test-results.md) `Cozy Brew-notice-ref`)。リテラルは任意。**`xcode.productName` は `.app` 解決用に残す**。

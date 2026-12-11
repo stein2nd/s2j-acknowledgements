@@ -56,7 +56,7 @@ S2J-Acknowledgements/
 ]
 ```
 
-## npm 本番依存 (ランタイム) `{@layout:s-runtime-deps}`
+## npm 本番依存 (ランタイム) `{@layout:s-npm}`
 
 CLI 配布 tarball に含まれる `dependencies` (ホストの `npm install` で追加されるもの):
 
@@ -94,7 +94,7 @@ CLI 配布 tarball に含まれる `dependencies` (ホストの `npm install` �
 
 ## ホストプロジェクトレイアウト (`init` 後) `{@layout:s-init}`
 
-本パッケージが **ホスト側** に追加する標準配置です (ホストのアプリ用 `.venv` とは別名)。
+本パッケージが **ホスト側** に追加する標準配置です (ホストのアプリケーション用 `.venv` とは別名)。
 
 ```text
 host-project/
@@ -107,7 +107,7 @@ host-project/
 
 `venv/` は [install.md](./install.md) / [usage.md](./usage.md) の `.gitignore` 案内の正本です。
 
-## テスト方針 (草案) `{@layout:s-h007}`
+## テスト方針 (草案) `{@layout:s-h008}`
 
 | 層 | 手法 |
 | --- | --- |
@@ -118,7 +118,7 @@ host-project/
 
 フル E2E (Syft + onot 必須) は CI の optional job とします。
 
-## ドキュメント `{@layout:s-h008}`
+## ドキュメント `{@layout:s-h009}`
 
 | 場所 | 役割 |
 | --- | --- |
@@ -126,7 +126,7 @@ host-project/
 | `docs_mod/` | 確定に移行時のスナップショット |
 | `README.md` | クイックスタート + `docs/` へのリンク |
 
-## ライセンス `{@layout:s-h009}`
+## ライセンス `{@layout:s-h010}`
 
 リポジトリ `LICENSE` に従います (現行 GPL-3.0-or-later)。
 生成される Acknowledgements の内容は **サードパーティーライセンス**であり、本ツールのライセンスとは別です。

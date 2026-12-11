@@ -7,8 +7,8 @@
 
 | 名前 | 用途 | v1 |
 | --- | --- | --- |
-| `macos-app` | Xcode / XcodeGen の macOS アプリ ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 等) | **必須** |
-| `ios-app` | Xcode / XcodeGen の iOS アプリ (シミュレーター/デバイス `.app`) | **必須** ([ios-app-preset.md](./ios-app-preset.md)、[ADR004](./decisions/004-ios-app-preset.md)) |
+| `macos-app` | Xcode / XcodeGen の macOS アプリケーション ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 等) | **必須** |
+| `ios-app` | Xcode / XcodeGen の iOS アプリケーション (シミュレーター/デバイス `.app`) | **必須** ([ios-app-preset.md](./ios-app-preset.md)、[ADR004](./decisions/004-ios-app-preset.md)) |
 | `wordpress` | WordPress プラグイン (Composer / npm 混在) | **推奨** |
 | `dir` | 任意ディレクトリスキャン | **必須** |
 

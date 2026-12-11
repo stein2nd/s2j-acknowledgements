@@ -57,6 +57,12 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 | `pipeline.applyHostPackageLicense` | boolean | いいえ | デフォルト `true`。`false` でホスト `package.json` → SPDX ホスト行の License 補完を無効化 |
 | `pipeline.hostPackageJson` | string | いいえ | デフォルト `package.json`。ホストルート相対。`license` フィールドを SPDX に反映 |
 | `pipeline.hostPackageLicense` | string | いいえ | 明示 SPDX ID。設定時は `hostPackageJson` を読まない |
+| `pipeline.packageOverrides` | array | いいえ | サードパーティコンポーネント行の `licenseDeclared` / `copyrightText` 補完 ([ADR-008](./decisions/008-spm-sbom-license-and-copyright.md) 案 C、[issue](./issue-package-overrides-adr-008.md)) |
+| `pipeline.packageOverrides[]..match.name` | string | **はい** | SPDX `packages[].name` と完全一致 (`trim` 後) |
+| `pipeline.packageOverrides[]..match.version` | string | **はい** | SPDX `versionInfo` と完全一致。v1では省略不可 |
+| `pipeline.packageOverrides[]..license` | string | 条件付き | `license` / `copyright` の少なくとも一方必須。SPDX license 式または ID |
+| `pipeline.packageOverrides[]..copyright` | string | 条件付き | 同上。`copyrightText` に反映 |
+| `pipeline.packageOverrides[]..mode` | string | いいえ | `fill-unknown` (デフォルト) または `force` |
 | `pipeline.onotFormat` | string | いいえ | v1は `md` のみ |
 | `pipeline.onotConfig` | string | いいえ | onot 設定 YAML へのパス |
 | `syft` | object | いいえ | Syft 追加引数 (上級者向け) |
@@ -67,7 +73,7 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 
 `macos-app` / `ios-app` で `.app` を Syft スキャンすると、SPDX 前処理で匿名化された **`{SCAN:app}`** 行を、[§Notice 製品名](#config-schema-s-pipeline-notice-product-name) で解決した表示名と同じ `packages[].name` にリネームしてからパス型行を除去します。License 補完の突き合わせキーもこの名前です ([pipeline.md](./pipeline.md) § SPDX 前処理)。
 
-### Notice 製品名 (`pipeline`) `{@config-schema:s-pipeline-notice-product-name}`
+### Notice 製品名 (`pipeline`) `{@config-schema:s-notice-pipeline}`
 
 正本の優先順、WARN、実装 API は [ADR-007](./decisions/007-notice-product-name-resolution.md) です。ランタイムは `resolveNoticeDocumentName(config, { hostRoot })` です ([`notice-document-name.ts`](../src/domain/notice-document-name.ts))。Ref 読取は [`project-yml-target.ts`](../src/application/xcode/project-yml-target.ts) (`yaml` / `plist` 依存、npm **v0.3.0+**) です。
 
@@ -153,14 +159,14 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 
 ## onot 設定 YAML `{@config-schema:s-onot-yaml}`
 
-### 配置 `{@config-schema:s-h007}`
+### 配置 `{@config-schema:s-h008}`
 
 | 方式 | 説明 |
 | --- | --- |
 | ホストプロジェクト直下 | `onot.yaml` を `pipeline.onotConfig` で指定 |
 | プリセット同梱 | `presets/.../onot.yaml.example` をコピー元として **`init`** がホストに生成 (`onot.yaml` 未存在時のみ)。正本4ファイル、`dir`→`shared` は [ADR-006](./decisions/006-onot-yaml-sync.md) / [presets.md](./presets.md) `{@presets:s-onot-yaml-sync}` |
 
-### 内容 (概念) `{@config-schema:s-h008}`
+### 内容 (概念) `{@config-schema:s-h009}`
 
 **Notice テンプレートのメタデータ** を記述します (onot **1.2.x** は `company:` 配下)。
 サードパーティーパッケージのライセンス本文そのものは SBOM / onot が解決します。
@@ -176,7 +182,7 @@ company:
 
 トップレベルの `organization` 等は onot v1.2では **拒否** されます (`extra_forbidden`)。CLI `--help` のフラット列挙は `company` ネストと同義です。ひな型: 各 preset の [presets/](../presets/) 配下 `onot.yaml.example` (`dir` は [presets/shared/onot.yaml.example](../presets/shared/onot.yaml.example))。
 
-## 環境変数 (オプション) `{@config-schema:s-h009}`
+## 環境変数 (オプション) `{@config-schema:s-h010}`
 
 CLI 引数より優先度は低くします (CI でのオーバーライト用)。
 
@@ -188,7 +194,7 @@ CLI 引数より優先度は低くします (CI でのオーバーライト用)�
 
 `doctor` のフルモードは `ACK_CONFIG` または `--config` を参照します ([cli.md](./cli.md))。
 
-## バリデーション `{@config-schema:s-h010}`
+## バリデーション `{@config-schema:s-h011}`
 
 * `output` が空、または親ディレクトリが作成不能 → exit `2`
 * `preset` 未知 → exit `2`
