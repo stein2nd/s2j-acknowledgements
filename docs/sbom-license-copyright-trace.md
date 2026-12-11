@@ -129,13 +129,13 @@ SPDX 行の `licenseDeclared` / `copyrightText` が、そのまま (または os
 rg '^\\| swift-syntax ' CozyBrewApp/Resources/ACKNOWLEDGEMENTS.md
 ```
 
-## P8受け入れ: `packageOverrides` (Cozy Brew) `{@sbom-trace:s-package-overrides-p8}`
+## P8受け入れ: `packageOverrides` (Cozy Brew) `{@sbom-trace:s-p8-packageoverrides-cozy-brew}`
 
 **目的:** [issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md) の **P8-07** (バケツ2の1行で Notice License が SPDX ID)、**P8-08** (Feluda ON のまま Notice まで残る) を満たし、[test-results.md](./test-results.md) に1〜2行追記する。
 
 **対象例 (バケツ2):** checkout に LICENSE があるのに Syft が `NOASSERTION` のままの行 (2026-12-11実測: `textual`、`swift-concurrency-extras` 等6行 — [ADR-008](./decisions/008-spm-sbom-license-and-copyright.md))。**P8-07では1パッケージで十分** (推奨: 最初の候補 `textual`)。
 
-### A. Ack **0.4.0** をホストに載せる `{@sbom-license-copyright-trace:s-p8-ack-link}`
+### A. Ack **0.4.0** をホストに載せる `{@sbom-license-copyright-trace:s-a-ack}`
 
 `packageOverrides` は **npm `@s2j/acknowledgements` ≥0.4.0** に同梱されています。Cozy Brew では `npm install -D @s2j/acknowledgements@0.4.0` (または `^0.4.0`) で足り、**`npm link` は不要** です。
 
@@ -148,7 +148,7 @@ npm run ack:doctor --config ack.config.json
 
 **Ack リポジトリを開発中** だけ `npm link` / `file:../s2j-acknowledgements` を使います。
 
-### B. `match.version` を SBOM から pin する `{@sbom-license-copyright-trace:s-p8-pin-version}`
+### B. `match.version` を SBOM から pin する `{@sbom-license-copyright-trace:s-h013}`
 
 v1では **`match.version` 必須** です。例 JSON のバージョンはそのまま使わず、**いまの DerivedData / checkouts スキャン結果** を正とします。
 
@@ -180,7 +180,7 @@ head -20 "$CHECKOUT_ROOT/$PKG/LICENSE" 2>/dev/null || head -20 "$CHECKOUT_ROOT/$
 # 先頭の SPDX 式 (例: MIT) と Copyright 行をルールに反映
 ```
 
-### C. `ack.config.json` にルールをマージする `{@sbom-license-copyright-trace:s-p8-merge-config}`
+### C. `ack.config.json` にルールをマージする `{@sbom-license-copyright-trace:s-c-ack-config-json}`
 
 リポジトリの [examples/cozy-brew/ack.package-overrides.example.json](../examples/cozy-brew/ack.package-overrides.example.json) をひな型に、**pin した `version` と監査した `license` / `copyright`** に書き換えてからマージします。
 
@@ -198,7 +198,7 @@ mv ack.config.with-overrides.json ack.config.json
 
 `doctor` で **ack.config validation** が OK、`packageOverrides` 件数が期待どおりであることを確認します。重複 `name@version` ルールは **generate 前に ERROR** です。
 
-### D. `generate` と P8-07判定 (Notice License) `{@sbom-license-copyright-trace:s-p8-07}`
+### D. `generate` と P8-07判定 (Notice License) `{@sbom-license-copyright-trace:s-h015}`
 
 ```zsh
 npx s2j-acknowledgements generate --config ack.config.json --verbose
@@ -227,7 +227,7 @@ npx s2j-acknowledgements generate --config ack.config.json --skip-feluda --verbo
 # 同上 jq — overrides が SPDX に入っていることを確認したら、次に Feluda ON で P8-08
 ```
 
-### E. P8-08判定 (Feluda ON、Notice まで) `{@sbom-license-copyright-trace:s-p8-08}`
+### E. P8-08判定 (Feluda ON、Notice まで) `{@sbom-license-copyright-trace:s-h016}`
 
 Cozy Brew デフォルトは `pipeline.feluda: true` です。**§ D を Feluda ON** (`--skip-feluda` なし) で実行済みなら、同じ `generate` 結果で P8-08も確認できます。
 
@@ -238,7 +238,7 @@ Cozy Brew デフォルトは `pipeline.feluda: true` です。**§ D を Feluda 
 
 Feluda ON で `(unknown)` に戻る場合は [issue](./issue-package-overrides-adr-008.md) O1どおり post-Feluda 適用を ADR 化する課題です (現時点の実装は **Feluda 前** 適用)。
 
-### F. 記録テンプレート (`test-results.md`) `{@sbom-license-copyright-trace:s-p8-record}`
+### F. 記録テンプレート (`test-results.md`) `{@sbom-license-copyright-trace:s-f-test-results-md}`
 
 | 日付 | 段階 | 環境 | 手順 | 結果 |
 | --- | --- | --- | --- | --- |
@@ -265,6 +265,6 @@ ScanCode / Trivy は、**同じ「ファイルを読んで LICENSE を拾う」�
 * **SPDX オーバーライド層** (`packageOverrides`、P8実装済み)、
 * 別ツールの **併用** (運用コスト増)
 
-## 記録 `{@sbom-trace:s-h013}`
+## 記録 `{@sbom-trace:s-h020}`
 
 ホスト検証で根本原因が分かったら [test-results.md](./test-results.md) に1行 (パッケージ名、SBOM 値、checkout の有無、Feluda 効果) 追記します。ADR-008採用時は [decisions/](./decisions/) を更新します。

@@ -2,6 +2,16 @@
 
 ## unreleased
 
+### Added
+
+* **P8受け入れ (Cozy Brew):** `textual@0.5.0` — Notice **MIT** / Copyright 監査値、Feluda ON で SPDX、Notice 維持 ([test-results.md](./docs/test-results.md) `Cozy Brew-packageOverrides-p807` / `p808`)
+
+### Changed
+
+* **CI:** `npm-publish.yml` — `npm run build` の後に publish、`npm publish --ignore-scripts`、registry に同一 version がある場合はスキップ (staged 再 publish の `E409` 回避)
+* **docs:** P8完了に追随 — `status.md` (8/8、npm `latest` v0.4.0)、`issue-package-overrides-adr-008.md` / `implementation.md` / ADR-008補足、`sbom-license-copyright-trace.md` § A (`^0.4.0`、`npm link` 不要)
+* **examples/cozy-brew:** `ack.package-overrides.example.json` の `textual` を **0.5.0** に pin (実ホスト監査値)
+
 ## 0.4.0 - 2026-12-11
 
 ### Added
