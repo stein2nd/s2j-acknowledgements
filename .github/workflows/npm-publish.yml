@@ -25,7 +25,17 @@ jobs:
       - name: Lint & test
         run: npm run lint && npm run test
 
+      - name: Build dist (package.json bin)
+        run: npm run build
+
       - name: Publish
-        run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "@s2j/acknowledgements@${VERSION}" version --prefer-online >/dev/null 2>&1; then
+            echo "Version ${VERSION} is already on the registry (published or staged). Skipping npm publish."
+            exit 0
+          fi
+          npm publish --access public --ignore-scripts

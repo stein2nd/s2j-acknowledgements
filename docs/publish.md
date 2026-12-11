@@ -30,7 +30,8 @@ v1初回公開のチェックリストです。
 
 1. [npm Access Token](https://www.npmjs.com/settings/~tokens) で **Automation** または publish 権限付き Granular Token を発行
 2. リポジトリ Secret に `NPM_TOKEN` を登録
-3. tag push で [npm-publish workflow](../.github/workflows/npm-publish.yml) が動く。既存タグのみ追い付けたいときは Actions から **workflow_dispatch** で実行 (`main` の `package.json` バージョンが publish される)
+3. **tag push** で [npm-publish workflow](../.github/workflows/npm-publish.yml) が動く。**workflow_dispatch** は同じ `package.json` の version が registry にすでにある (公開済みまたは **staged**) と再 publish できず `E409` になるため、通常は tag push のみで足ります。dispatch は version を上げたあと、`npm stage approve` 前に tag publish が失敗した場合の再試行向けです
+4. workflow は `npm run build` のあと `npm publish --ignore-scripts` を実行する (`npm ci --ignore-scripts` 直後の `No bin file found at dist/bin/cli.js` 警告を避ける)
 
 ## ステージ公開 `{@publish:s-h005}`
 
