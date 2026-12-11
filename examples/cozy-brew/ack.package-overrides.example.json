@@ -2,9 +2,9 @@
   "pipeline": {
     "packageOverrides": [
       {
-        "match": { "name": "textual", "version": "0.2.2" },
+        "match": { "name": "textual", "version": "0.5.0" },
         "license": "MIT",
-        "copyright": "Copyright (c) Textual contributors"
+        "copyright": "Copyright (c) 2024 Guille Gonzalez"
       },
       {
         "match": { "name": "swift-concurrency-extras", "version": "1.3.1" },

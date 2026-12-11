@@ -112,8 +112,8 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 | P8-04 | `doctor` — `ack.config validation` | **完了** |
 | P8-05 | `config-schema.md` / `pipeline.md` / ADR-008 | **完了** |
 | P8-06 | `examples/cozy-brew/ack.package-overrides.example.json` | **完了** |
-| P8-07 | Cozy Brew 実ホスト (バケツ2→ Notice License) | **未** |
-| P8-08 | Feluda ON で overrides が Notice まで残る trace | **未** |
+| P8-07 | Cozy Brew 実ホスト (`textual@0.5.0` → Notice MIT) | **完了** |
+| P8-08 | Feluda ON で overrides が Notice / SBOM まで残る | **完了** |
 
 正本: [issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md)、[008-package-overrides-schema.md](./decisions/008-package-overrides-schema.md)。
 

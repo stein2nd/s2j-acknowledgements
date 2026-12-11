@@ -164,7 +164,7 @@ jq '[.packages[] | .licenseDeclared
 * [x] `swift-syntax@602.0.0`: verbose の scan パス直下に checkout ディレクトリ **なし**
 * [x] Syft バージョン A/B (**1.18.0 / 1.20.0 / 1.57.2**、2026-12-11): partial-1 **減少なし**、`licenseDeclared` 差分 **0**
 * [x] `syft.extraArgs` / enrich (**2026-12-11**): **31/34** のまま、バケツ2不変。`swift` cataloger は **採用不可** → **案 C/D**
-* [x] **案 C** (`packageOverrides`) 仕様確定・コード (P8-01〜06)。実ホスト P8-07/08は [test-results.md](../test-results.md) 待ち
+* [x] **案 C** (`packageOverrides`) P8完了 — Cozy Brew `textual@0.5.0` ([test-results.md](../test-results.md) `Cozy Brew-packageOverrides-p807` / `p808`、npm **0.4.0**)
 
 ## 仮の決定方針 (採用前の作業メモ) `{@008-spm-sbom:s-h015}`
 

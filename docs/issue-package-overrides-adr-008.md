@@ -1,6 +1,6 @@
 # Issue (起草): `pipeline.packageOverrides` — ADR-008案 C
 
-**状態:** 仕様確定 (**P8** コード実装済み。P8-07 / P8-08実ホスト記録は [test-results.md](./test-results.md) 待ち)  
+**状態:** **P8受け入れ完了** (2026-12-11) — Cozy Brew `textual@0.5.0`、[test-results.md](./test-results.md) `Cozy Brew-packageOverrides-p807` / `p808`  
 **親 ADR:** [decisions/008-spm-sbom-license-and-copyright.md](./decisions/008-spm-sbom-license-and-copyright.md) 案 C **採用**  
 **根拠:** [test-results.md](./test-results.md) `Cozy Brew-sbom-extraargs` (2026-12-11) — Syft バージョン A/B、`extraArgs` ではバケツ2を改善できず
 
@@ -141,8 +141,8 @@ Syft (partial → merge)
 | P8-04 | `doctor` (`ack.config validation` 行) | **完了** |
 | P8-05 | `config-schema.md` / `pipeline.md`、[ADR-008](./decisions/008-spm-sbom-license-and-copyright.md) | **完了** |
 | P8-06 | `examples/cozy-brew/ack.package-overrides.example.json` | **完了** |
-| P8-07 | Cozy Brew 実ホスト: バケツ2の1行で Notice License が SPDX ID → [test-results.md](./test-results.md) | **未** |
-| P8-08 | Feluda ON で overrides が Notice まで残る (1件 trace) | **未** |
+| P8-07 | Cozy Brew 実ホスト: `textual@0.5.0` → Notice **MIT** → [test-results.md](./test-results.md) | **完了** |
+| P8-08 | Feluda ON で overrides が Notice / SBOM まで残る (同上 generate) | **完了** |
 
 **手順正本:** [sbom-license-copyright-trace.md § P8](./sbom-license-copyright-trace.md#sbom-trace-s-package-overrides-p8) (npm link、`version` pin、設定マージ、`generate` 判定、記録テンプレート)。
 

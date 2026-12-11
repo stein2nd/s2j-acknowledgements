@@ -75,6 +75,5 @@ packageOverrides?: PackageOverride[];
 
 ## 採用ゲート `{@008-package-overrides-schema:s-h004}`
 
-* P8-01〜 P8-06コード / 仕様 — **完了**
-* Cozy Brew でバケツ2の1件以上が Notice 表で改善 — **P8-07未**
-* P8-08: Feluda ON で overrides が Notice まで残ること — [test-results.md](../test-results.md) **未**
+* P8-01〜 P8-08— **完了** (2026-12-11)
+* Cozy Brew `textual@0.5.0`: [test-results.md](../test-results.md) `Cozy Brew-packageOverrides-p807` / `p808`

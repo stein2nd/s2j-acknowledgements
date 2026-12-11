@@ -135,25 +135,18 @@ rg '^\\| swift-syntax ' CozyBrewApp/Resources/ACKNOWLEDGEMENTS.md
 
 **対象例 (バケツ2):** checkout に LICENSE があるのに Syft が `NOASSERTION` のままの行 (2026-12-11実測: `textual`、`swift-concurrency-extras` 等6行 — [ADR-008](./decisions/008-spm-sbom-license-and-copyright.md))。**P8-07では1パッケージで十分** (推奨: 最初の候補 `textual`)。
 
-### A. 未リリース Ack をホストに載せる `{@sbom-license-copyright-trace:s-p8-ack-link}`
+### A. Ack **0.4.0** をホストに載せる `{@sbom-license-copyright-trace:s-p8-ack-link}`
 
-npm **v0.3.1** 公開物には `packageOverrides` がありません。ローカル開発ビルドを使います。
+`packageOverrides` は **npm `@s2j/acknowledgements` ≥0.4.0** に同梱されています。Cozy Brew では `npm install -D @s2j/acknowledgements@0.4.0` (または `^0.4.0`) で足り、**`npm link` は不要** です。
 
 ```zsh
-# Ack 開発リポジトリ
-cd /path/to/s2j-acknowledgements
-npm ci
-npm run build
-npm link
-
-# Cozy Brew (ホスト)
 cd /path/to/s2j-cozy-brew
-npm link @s2j/acknowledgements
-npx s2j-acknowledgements doctor --config ack.config.json
-# doctor の ack.config validation が OK であること (overrides 追加後に再実行)
+npm install -D @s2j/acknowledgements@0.4.0
+npm run ack:doctor --config ack.config.json
+# ack.config validation: OK、packageOverrides 件数が期待どおり
 ```
 
-代替: ホスト `package.json` の `devDependencies` を `"@s2j/acknowledgements": "file:../s2j-acknowledgements"` に一時変更して `npm install`。
+**Ack リポジトリを開発中** だけ `npm link` / `file:../s2j-acknowledgements` を使います。
 
 ### B. `match.version` を SBOM から pin する `{@sbom-license-copyright-trace:s-p8-pin-version}`
 
