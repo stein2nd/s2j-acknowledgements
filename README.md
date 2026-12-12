@@ -24,18 +24,20 @@ The generated Markdown can be bundled and displayed using, for example, the `ack
 
 <!-- 
 * **CLI**: `init` / `doctor` / `generate` and JSON Schema configuration (`ack.config.json`)
-* **Presets**: `macos-app` / `ios-app` / `wordpress` / `dir` (default: `pipeline.engine: “oss-notice”`; includes `onot.yaml` template)
-* **Pipeline**: Syft (SPDX JSON) → (optional) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → Output to the specified path on the host
+* **Presets**: `macos-app` / `ios-app` / `wordpress` / `dir` (default `pipeline.engine: “oss-notice”`, includes `onot.yaml` template)
+* **Pipeline**: Syft (SPDX JSON) → SPDX preprocessing (product name, `{SCAN:app}` renaming, denylist, host license, **`packageOverrides`**) → (Optional) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → Output to the specified host path 
 * **Notice**: The default preset is `oss-notice`. `init` **does not create a venv**. `doctor` / `generate` resolve `s2j-oss-notice`. The legacy path is `pipeline.engine: “onot”` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`)
-* **Xcode Applications (`macos-app` / `ios-app`)**: Resolution of `.app` files in the Release branch (e.g., `Release-iphonesimulator` for iOS). **OSS Notice** The heading (`OSS Notice for …`) is resolved as the SPDX `documentName` in the following order: literal `pipeline.noticeProductName` → declarative `pipeline.noticeProductNameRef` (XcodeGen / plist) → `xcode.productName` ([ADR-007](docs/decisions/007-notice-product-name-resolution.md))
-* **Quality**: Vitest, `test:doctor` (ACK fixtures), ESLint + `tsc6`. CI for npm publication with the `v*` tag
+* **Xcode applications (`macos-app` / `ios-app`)**: Resolves Release-series `.app` files (e.g., `Release-iphonesimulator` for iOS). **OSS Notice** Headings (`OSS Notice for …`) are resolved as the SPDX `documentName` in the following order: literal `pipeline.noticeProductName` → declarative `pipeline.noticeProductNameRef` (XcodeGen / plist) → `xcode.productName` ([ADR-007](docs/decisions/007-notice-product-name-resolution.md))
+* **`packageOverrides`:** For dependency lines that Syft leaves as `NOASSERTION` or empty, `pipeline.packageOverrides[]` supplements `licenseDeclared` and `copyrightText` with audit values based on `match.name` and `match.version` (default is `fill-unknown`; Feluda **previously**). `doctor` performs **ack.config validation**; `generate` issues a WARN for unmatched items; `--verbose` displays the number of patches)
+* **Quality**: Vitest, `test:doctor` (ACK fixtures), ESLint + `tsc6`. CI for npm publishing with tag `v*`
  -->
 
 * **CLI**: `init` / `doctor` / `generate` と JSON Schema 設定 (`ack.config.json`)
-* **プリセット**: `macos-app` / `ios-app` / `wordpress` / `dir` (`pipeline.engine: "oss-notice"` デフォルト、`onot.yaml` ひな型同梱)
-* **パイプライン**: Syft (SPDX JSON) → (任意) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → ホスト指定パスに出力
+* **プリセット**: `macos-app` / `ios-app` / `wordpress` / `dir` (`pipeline.engine: "oss-notice"` デフォルト、`onot.yaml` テンプレート同梱)
+* **パイプライン**: Syft (SPDX JSON) → SPDX 前処理 (製品名、`{SCAN:app}` リネーム、denylist、ホスト License、**`packageOverrides`**) → (任意) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → ホスト指定パスに出力
 * **Notice**: プリセットは `oss-notice` デフォルト。`init` は **venv を作らない**。`doctor` / `generate` は `s2j-oss-notice` を解決。レガシー経路は `pipeline.engine: "onot"` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`)
 * **Xcode アプリケーション (`macos-app` / `ios-app`)**: Release 系 `.app` の解決 (iOS は `Release-iphonesimulator` 等)。**OSS Notice** 見出し (`OSS Notice for …`) は SPDX `documentName` として、リテラル `pipeline.noticeProductName` → 宣言的 `pipeline.noticeProductNameRef` (XcodeGen / plist) → `xcode.productName` の順で解決 ([ADR-007](docs/decisions/007-notice-product-name-resolution.md))
+* **`packageOverrides`:** Syft が `NOASSERTION` / 空のまま残す依存行向けに、`pipeline.packageOverrides[]` で `licenseDeclared` / `copyrightText` を `match.name` + `match.version` で監査値に補完 (`fill-unknown` デフォルト、Feluda **前**)。`doctor` は **ack.config validation**、`generate` は未マッチ WARN、`--verbose` で patch 件数)
 * **品質**: Vitest、`test:doctor` (ACK フィクスチャ)、ESLint + `tsc6`。tag `v*` で npm 公開 CI
 
 ## License
@@ -137,10 +139,10 @@ npx s2j-acknowledgements generate --config ack.config.json
 | `dir` | 汎用ディレクトリスキャン |
 
 <!-- 
-Examples by host: [examples/cozy-brew](examples/cozy-brew/) (macOS), [examples/wordpress-plugin](examples/wordpress-plugin/).
+Examples by host: [examples/cozy-brew](examples/cozy-brew/) (macOS, `noticeProductNameRef` / `packageOverrides` examples), [examples/wordpress-plugin](examples/wordpress-plugin/).
  -->
 
-ホスト別の例: [examples/cozy-brew](examples/cozy-brew/) (macOS)、[examples/wordpress-plugin](examples/wordpress-plugin/)。
+ホスト別の例: [examples/cozy-brew](examples/cozy-brew/) (macOS、`noticeProductNameRef` / `packageOverrides` 例)、[examples/wordpress-plugin](examples/wordpress-plugin/)。
 
 ### Notice Product Name (`macos-app` / `ios-app`)
 
@@ -174,6 +176,32 @@ Directly specify the plist: `{ “from”: “plist”, ‘path’: “App/Info.
 
 plist 直指定: `{ "from": "plist", "path": "App/Info.plist" }` (省略時 `key`: `CFBundleDisplayName`)。フィールド表は [docs/config-schema.md](docs/config-schema.md)、設計は [ADR-007](docs/decisions/007-notice-product-name-resolution.md)。
 
+### Package Overrides (SPM / Syft License Discrepancies)
+
+<!-- 
+If Syft leaves the checkout line as `(unknown)` / `NOASSERTION` (which is common in SPM), **`pipeline.packageOverrides` includes the `licenseDeclared` and `copyrightText` values from SPDX `packages[]` in the audit results. `match.version` is pinned to an **exact match** with the SPDX `versionInfo`. The official version of the acceptance procedure is in [docs/sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) § P8, and an example rule is in [examples/cozy-brew/ack.package-overrides.example.json](examples/cozy-brew/ack.package-overrides.example.json) (`@s2j/acknowledgements` **^0.4.0**).
+ -->
+
+Syft が checkout 行を `(unknown)` / `NOASSERTION` のまま残す場合 (SPM で多い) は、**`pipeline.packageOverrides`** で SPDX `packages[]` の `licenseDeclared` / `copyrightText` を監査値に載せます。`match.version` は SPDX `versionInfo` と **完全一致** で pin します。受け入れ手順の正本は [docs/sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) § P8、ルール例は [examples/cozy-brew/ack.package-overrides.example.json](examples/cozy-brew/ack.package-overrides.example.json) です (`@s2j/acknowledgements` **^0.4.0**)。
+
+```json
+"pipeline": {
+  "packageOverrides": [
+    {
+      "match": { "name": "textual", "version": "0.5.0" },
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 Guille Gonzalez"
+    }
+  ]
+}
+```
+
+<!-- 
+Duplicate `name@version` rules result in an **ERROR before generate**. If a rule does not match an SPDX line, a **WARN** is issued during **generate**. You can verify the schema and the number of rules in the **ack.config validation** section of `doctor`. For details on this behavior, see [docs/issue-package-overrides-adr-008.md](docs/issue-package-overrides-adr-008.md).
+ -->
+
+重複する `name@version` ルールは **generate 前に ERROR** です。ルールが SPDX 行にあたらない場合は **generate** で WARN。`doctor` の **ack.config validation** 行で schema とルール件数を確認できます。振る舞い詳細は [docs/issue-package-overrides-adr-008.md](docs/issue-package-overrides-adr-008.md)。
+
 ### Integration with the `S2J About Window`
 
 <!-- 
@@ -202,17 +230,19 @@ For more details, see the [S2J About Window README](https://github.com/stein2nd/
 | Command | Description |
 | --- | --- |
 | `init --preset <name>` | Templates for `ack.config.json` and `onot.yaml` (By default, `oss-notice` uses **no venv**. Only `engine: onot` uses `./venv/` + pip) |
-| `doctor [--config path]` | Syft, `s2j-oss-notice` (legacy: onot), Feluda if needed, recommended versions, **OSS Notice title** (resolved display name and `source`; `WARN` if ref fails or is generic) |
-| `generate [--config path]` | SBOM collection → SPDX preprocessing (product `documentName` — [ADR-007](docs/decisions/007-notice-product-name-resolution.md)) → Notice generation |
+| `doctor [--config path]` | Syft, `s2j-oss-notice` (legacy: onot), Feluda if needed, recommended versions, **ack.config validation** (Ajv + `packageOverrides` duplicates result in an ERROR before generation), **OSS Notice title** (Resolved display name and `source`. `WARN` if ref fails or is generic) |
+| `generate [--config path]` | SBOM collection → SPDX preprocessing (`packageOverrides`) → Notice generation (unmatched overrides result in WARN) |
 | `generate --dry-run` | Execution command, path, and preview of the resolved SPDX document name (no side effects) |
+| `generate --verbose` | Child process command lines and number of `packageOverrides` patches (`info:` / `verbose:`) |
  -->
 
 | コマンド | 説明 |
 | --- | --- |
 | `init --preset <name>` | `ack.config.json`、`onot.yaml` のテンプレート (`oss-notice` デフォルトでは **venv なし**。`engine: onot` のみ `./venv/` + pip) |
-| `doctor [--config path]` | Syft、`s2j-oss-notice` (レガシーは onot)、必要時 Feluda、推奨バージョン、**OSS Notice title** (解決済み表示名と `source`。Ref 失敗、generic 時は `WARN`) |
-| `generate [--config path]` | SBOM 収集 → SPDX 前処理 (製品 `documentName` — [ADR-007](docs/decisions/007-notice-product-name-resolution.md)) → Notice 生成 |
+| `doctor [--config path]` | Syft、`s2j-oss-notice` (レガシーは onot)、必要時 Feluda、推奨バージョン、**ack.config validation** (Ajv + `packageOverrides` 重複は generate 前 ERROR)、**OSS Notice title** (解決済み表示名と `source`。Ref 失敗、generic 時は `WARN`) |
+| `generate [--config path]` | SBOM 収集 → SPDX 前処理 (`packageOverrides`) → Notice 生成 (未マッチ override は WARN) |
 | `generate --dry-run` | 実行コマンド、パス、解決後の SPDX document name のプレビュー (副作用なし) |
+| `generate --verbose` | 子プロセスコマンド行と `packageOverrides` の patch 件数 (`info:` / `verbose:`) |
 
 <!-- 
 Original: [docs/cli.md](docs/cli.md).
@@ -227,20 +257,22 @@ Original: [docs/cli.md](docs/cli.md).
 | --- | --- |
 | [docs/specs.md](docs/specs.md) | Specification Index, Master Matrix, Reference Use Cases |
 | [docs/naming.md](docs/naming.md) | GitHub / npm / CLI / Artifact Naming |
-| [docs/domain.md](docs/domain.md) | Domain Boundaries, Terminology, Responsibilities, Configuration Merge Rules |
+| [docs/domain.md](docs/domain.md) | Domain Boundaries, Terminology, Responsibilities, and Configuration Merge Rules |
 | [docs/cli.md](docs/cli.md) | `init` / `doctor` / `generate`, Exit Codes (ACK-001–007) |
 | [docs/config-schema.md](docs/config-schema.md) | `ack.config.json` and `onot.yaml` fields (e.g., `xcode.sdk`) |
 | [docs/presets.md](docs/presets.md) | 4 presets (`macos-app` / `ios-app` / `wordpress` / `dir`) |
 | [docs/ios-app-preset.md](docs/ios-app-preset.md) | iOS preset design and implementation checklist ([ADR-004](docs/decisions/004-ios-app-preset.md)) |
 | [docs/xcode-target-resolution.md](docs/xcode-target-resolution.md) | macOS / iOS Release `.app` Resolution Order |
-| [docs/pipeline.md](docs/pipeline.md) | Syft → Feluda → **S2J OSS Notice** (`oss-notice`) / Legacy onot, SPDX merging and output |
+| [docs/pipeline.md](docs/pipeline.md) | Syft → SPDX preprocessing (including `packageOverrides`) → Feluda → **S2J OSS Notice** (`oss-notice`) / Legacy onot, output |
+| [docs/sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) | Syft → Separation of License/Copyright in the Notice, P8 (`packageOverrides`) acceptance procedure |
+| [docs/issue-package-overrides-adr-008.md](docs/issue-package-overrides-adr-008.md) | ADR-008 Draft C: Definitive Behavior (P8) |
 | [docs/install.md](docs/install.md) | Prerequisites for Syft, `@s2j/oss-notice`, legacy Python onot, and Feluda |
 | [docs/usage.md](docs/usage.md) | Host scripts and operational workflow |
-| [docs/layout.md](docs/layout.md) | Repository Structure, `dist/`, `presets/`, schema |
-| [docs/implementation.md](docs/implementation.md) | v1 Phase-by-Phase Task IDs (P0–P7) |
-| [docs/status.md](docs/status.md) | Implementation Percentage, Completion Criteria Checklist, Roadmap |
-| [docs/e2e.md](docs/e2e.md) | Manual E2E (Syft + Notice Engine) Procedure |
-| [docs/publish.md](docs/publish.md) | npm Publication Checklist (tag `v*`) |
+| [docs/layout.md](docs/layout.md) | Repository structure, `dist/`, `presets/`, schema |
+| [docs/implementation.md](docs/implementation.md) | v1 Phase-by-Phase Task IDs (P0–P8, `packageOverrides`) |
+| [docs/status.md](docs/status.md) | Implementation % · Completion Criteria Checklist · Roadmap |
+| [docs/e2e.md](docs/e2e.md) | Manual E2E (Syft + Notice engine) procedure |
+| [docs/publish.md](docs/publish.md) | npm publication checklist (tag `v*`) |
  -->
 
 | 文書 | 内容 |
@@ -253,11 +285,13 @@ Original: [docs/cli.md](docs/cli.md).
 | [docs/presets.md](docs/presets.md) | プリセット4種 (`macos-app` / `ios-app` / `wordpress` / `dir`) |
 | [docs/ios-app-preset.md](docs/ios-app-preset.md) | iOS preset 設計・実装チェックリスト ([ADR-004](docs/decisions/004-ios-app-preset.md)) |
 | [docs/xcode-target-resolution.md](docs/xcode-target-resolution.md) | macOS / iOS の Release 系 `.app` 解決順序 |
-| [docs/pipeline.md](docs/pipeline.md) | Syft → Feluda → **S2J OSS Notice** (`oss-notice`) / レガシー onot、SPDX マージ・出力 |
+| [docs/pipeline.md](docs/pipeline.md) | Syft → SPDX 前処理 (`packageOverrides` 含む) → Feluda → **S2J OSS Notice** (`oss-notice`) / レガシー onot、出力 |
+| [docs/sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) | Syft → Notice の License/Copyright 切り分け、P8 (`packageOverrides`) 受け入れ手順 |
+| [docs/issue-package-overrides-adr-008.md](docs/issue-package-overrides-adr-008.md) | ADR-008案 C 振る舞い正本 (P8) |
 | [docs/install.md](docs/install.md) | Syft、`@s2j/oss-notice`、レガシー Python onot、Feluda の前提 |
 | [docs/usage.md](docs/usage.md) | ホストの scripts と運用フロー |
 | [docs/layout.md](docs/layout.md) | リポジトリ構成、`dist/`、`presets/`、schema |
-| [docs/implementation.md](docs/implementation.md) | v1フェーズ別タスク ID (P0〜 P7) |
+| [docs/implementation.md](docs/implementation.md) | v1フェーズ別タスク ID (P0〜 P8、`packageOverrides`) |
 | [docs/status.md](docs/status.md) | 実装％・完了条件チェックリスト・ロードマップ |
 | [docs/e2e.md](docs/e2e.md) | 手動 E2E (Syft + Notice エンジン) 手順 |
 | [docs/publish.md](docs/publish.md) | npm 公開チェックリスト (tag `v*`) |
