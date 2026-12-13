@@ -52,6 +52,7 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | プリセットデフォルト値 | [presets.md](./presets.md) + `presets/<name>/defaults.json` | config 例は同期 |
 | `onot.yaml.example` 正本 (oss-notice 同期) | [presets.md](./presets.md) (`{@presets:s-onot-yaml-sync}`) + [ADR-006](./decisions/006-onot-yaml-sync.md) | `presets/**/onot.yaml.example` |
 | 外部ツール、venv | [install.md](./install.md) + `config/recommended-tools.json` | `doctor` メッセージ |
+| Syft バイナリ (`tools.syftPath` / PATH) | [pipeline.md](./pipeline.md) § 実行ファイルの解決 + [`syft-path.ts`](../src/lib/syft-path.ts) | [config-schema.md](./config-schema.md) `tools` |
 | Xcode `.app` 解決 | [xcode-target-resolution.md](./xcode-target-resolution.md) | — |
 | Notice 製品名 / `documentName` | [ADR-007](./decisions/007-notice-product-name-resolution.md) + [pipeline.md](./pipeline.md) § SPDX 前処理 | [config-schema.md](./config-schema.md) |
 | SBOM License / Copyright (SPM と Notice 表) | [ADR-008](./decisions/008-spm-sbom-license-and-copyright.md) + [sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md) | [pipeline.md](./pipeline.md) |

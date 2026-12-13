@@ -67,6 +67,8 @@ export type XcodeConfig = {
 export type ToolsConfig = {
   venvPath?: string;
   onotPath?: string;
+  /** Syft binary (host-root-relative or absolute). Default: first `syft` on PATH. */
+  syftPath?: string;
   ossNoticePath?: string;
 };
 

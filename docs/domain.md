@@ -42,7 +42,7 @@
 | --- | --- |
 | 自プロジェクトのアプリケーションライセンス (例: GPL-3.0-or-later) | About の「本アプリケーションのライセンス」とは別表示 |
 | `npm install` 時の Syft / Feluda / venv 自動作成 (`postinstall`) | 権限、再現性、CI で壊れやすい。onot は **`init` 明示時のみ** `./venv/` を作成 |
-| Syft / Feluda のインストール自動化 (v1) | エコシステムが異なり、ホストは [install.md](./install.md) と `doctor` に従う |
+| Syft / Feluda のインストール自動化 (v1) | エコシステムが異なり、ホストは [install.md](./install.md) と `doctor` に従う。Syft 実行ファイルは **`tools.syftPath`** または PATH ([pipeline.md](./pipeline.md)) |
 | 既存 `.gitignore` の黙示的マージ | `init` は **案内** または `--write-gitignore` による明示作成のみ。既存ファイルの追記はホスト判断 |
 | onot の言語間フルポート | ラッパーで目的を達成。将来 TS サブセット実装は別 initiative |
 | Windows 向けターゲット解決 (v1) | スコープ外。パイプライン自体は将来、拡張可能 |

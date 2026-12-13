@@ -5,7 +5,7 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 
 ## `ack.config.json` (最小例) `{@config-schema:s-ack-config-json}`
 
-`init` が作成する **`./venv/`** を、`generate` / `doctor` が onot 解決に使います。変更する場合のみ `tools.venvPath` を指定します。
+`init` が作成する **`./venv/`** を、`generate` / `doctor` が onot 解決に使います。変更する場合のみ `tools.venvPath` を指定します。Syft は **`tools.syftPath`** (未設定時 PATH の `syft`) — [pipeline.md](./pipeline.md) § 実行ファイルの解決。
 
 ```json
 {
@@ -66,10 +66,11 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 | `pipeline.onotFormat` | string | いいえ | v1は `md` のみ |
 | `pipeline.onotConfig` | string | いいえ | onot 設定 YAML へのパス |
 | `syft` | object | いいえ | Syft 追加引数 (上級者向け) |
-| `syft.extraArgs` | string[] | いいえ | 例: 除外フラグ |
+| `syft.extraArgs` | string[] | いいえ | 各 `syft scan` の末尾に追加。公式 Syft 向け例: `--enrich all`。**stein2nd/syft** fork 向け例: `--notice-filesystem-enrichment` (詳細 [install.md](./install.md) § fork) |
 | `tools` | object | いいえ | 外部ツールのパス解決 |
 | `tools.venvPath` | string | いいえ | ホストルート相対。デフォルト `venv` (`init` が作成) |
 | `tools.onotPath` | string | いいえ | onot 実行ファイルを明示 (通常は `{venvPath}/bin/onot` を自動使用) |
+| `tools.syftPath` | string | いいえ | Syft 実行ファイル (ホストルート相対または絶対)。未設定時は PATH 上の `syft` |
 
 `macos-app` / `ios-app` で `.app` を Syft スキャンすると、SPDX 前処理で匿名化された **`{SCAN:app}`** 行を、[§Notice 製品名](#config-schema-s-pipeline-notice-product-name) で解決した表示名と同じ `packages[].name` にリネームしてからパス型行を除去します。License 補完の突き合わせキーもこの名前です ([pipeline.md](./pipeline.md) § SPDX 前処理)。
 

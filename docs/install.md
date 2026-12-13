@@ -55,6 +55,34 @@ brew install syft
 syft version
 ```
 
+### fork ビルドや PATH を変えない (`tools.syftPath`) `{@install:s-fork-path-tools-syftpath}`
+
+`doctor` / `generate` はデフォルトで PATH 上の **`syft`** を使います。Homebrew 以外のバイナリ ([stein2nd/syft](https://github.com/stein2nd/syft) のローカル `go build` 等) を使うときは `ack.config.json` に **`tools.syftPath`** を指定します (ホストルート相対または絶対パス。**ファイルが存在しない場合は PATH にフォールバックしません** — [pipeline.md](./pipeline.md) § 実行ファイルの解決)。
+
+```json
+"tools": {
+  "syftPath": "vendor/bin/syft"
+}
+```
+
+`doctor` の syft 行は `config:` / `path:` と解決パスを表示します。
+
+**fork の Notice enrichment** (オプション、`--notice-filesystem-enrichment` 系) は Ack が付けません。`syft.extraArgs` で渡します ([pipeline.md](./pipeline.md)、[sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md) § fork)。
+
+```json
+"tools": {
+  "syftPath": "../syft/bin/syft"
+},
+"syft": {
+  "extraArgs": [
+    "--notice-filesystem-enrichment",
+    "--notice-filesystem-enrichment-copyright"
+  ]
+}
+```
+
+未設定の `tools.syftPath` のままでは **PATH 上の公式 Syft** が使われます ([config-schema.md](./config-schema.md))。
+
 ## onot `{@install:s-onot}`
 
 ### レガシー: ホストの `./venv/` (`init` + `engine: onot`) `{@install:s-venv-init-engine-onot}`
@@ -99,7 +127,7 @@ pipx inject onot openpyxl
 
 アプリケーション本体制作用の **既存 `.venv`** と、Acknowledgements 用の **`./venv/`** は **別ディレクトリ** として共存させます。本ツールはアプリケーション用 venv を有効化しません。
 
-### 将来 `{@install:s-h011}`
+### 将来 `{@install:s-h012}`
 
 * 上流への Homebrew formula 要望
 * `init --repair-venv` (pip 再同期)
@@ -115,7 +143,7 @@ which feluda && feluda --version
 
 `pipeline.feluda: true` のホストのみ、`doctor` で必須扱いにします。
 
-## 本ツール本体 `{@install:s-h013}`
+## 本ツール本体 `{@install:s-h014}`
 
 ```zsh
 npm install -D @s2j/acknowledgements
@@ -132,7 +160,7 @@ WordPress プラグイン CI 向けの **任意 Docker イメージ** (`syft` + 
 | npm dependency に Syft バイナリ同梱 | プラットフォーム別バイナリ管理が別製品級 |
 | Docker 必須 (ローカル) | macOS アプリケーション開発者の摩擦が大きい |
 
-## バージョンピン `{@install:s-h015}`
+## バージョンピン `{@install:s-h016}`
 
 正本はリポジトリ直下の **[config/recommended-tools.json](../config/recommended-tools.json)** です。`init` の pip と `doctor` の WARN がこれに従います。
 

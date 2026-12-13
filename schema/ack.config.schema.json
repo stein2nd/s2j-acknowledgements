@@ -148,6 +148,7 @@
       "properties": {
         "venvPath": { "type": "string", "default": "venv" },
         "onotPath": { "type": "string" },
+        "syftPath": { "type": "string" },
         "ossNoticePath": { "type": "string" }
       }
     }

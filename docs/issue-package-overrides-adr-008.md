@@ -2,7 +2,7 @@
 
 **状態:** **P8受け入れ完了** (2026-12-11) — Cozy Brew `textual@0.5.0`、[test-results.md](./test-results.md) `Cozy Brew-packageOverrides-p807` / `p808`  
 **親 ADR:** [decisions/008-spm-sbom-license-and-copyright.md](./decisions/008-spm-sbom-license-and-copyright.md) 案 C **採用**  
-**根拠:** [test-results.md](./test-results.md) `Cozy Brew-sbom-extraargs` (2026-12-11) — Syft バージョン A/B、`extraArgs` ではバケツ2を改善できず
+**根拠:** [test-results.md](./test-results.md) `Cozy Brew-sbom-extraargs` (2026-12-11) — **上流** Syft バージョン A/B、`extraArgs` ではバケツ2を改善できず (fork Notice enrichment は [ADR-008 § fork](./decisions/008-spm-sbom-license-and-copyright.md#fork-notice-filesystem-enrichment-stein2ndsyft)、`packageOverrides` と併用可)
 
 ## 背景 `{@issue-package-overrides:s-h001}`
 
@@ -48,7 +48,7 @@ Syft (partial → merge)
            → pruneNoticeDenylistPackages
            → applyHostPackageLicense (製品行)
            → applyPackageOverrides (新規)
-        ↓ Feluda (任意、既定は overrides 済み SBOM を入力)
+        ↓ Feluda (任意、デフォルトは overrides 済み SBOM を入力)
         ↓ oss-notice
 ```
 

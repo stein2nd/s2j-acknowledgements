@@ -122,7 +122,7 @@ CI や手元で **何度でも安全に再実行** できることを v1の前�
 | 区分 | チェック |
 | --- | --- |
 | Node.js | [layout.md](./layout.md) の `engines.node` 準拠 |
-| `syft` | PATH、`syft version` ([config/recommended-tools.json](../config/recommended-tools.json) と比較し WARN) |
+| `syft` | **優先**: `tools.syftPath` (存在するファイル、出力 `config: <path>`)。未設定時は PATH 上の `syft` (`path: <path>`)。`syft version` ([config/recommended-tools.json](../config/recommended-tools.json) と比較し WARN) |
 | onot | **優先**: `{venvPath}/bin/onot`。次点: `tools.onotPath`、PATH 上の `onot` |
 | Python | **v3.11+** の `python3` (`init` 未実施時は MISSING 誘導) |
 | Ack `venv/` | 存在、`bin/onot` 実行可否、推奨 onot バージョン (WARN) |

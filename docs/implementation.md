@@ -35,7 +35,7 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 
 | ID | タスク | 状態 |
 | --- | --- | --- |
-| P1-01 | `which` + バージョン取得 (syft, onot) | **完了** (推奨版 semver の WARN は簡易) |
+| P1-01 | Syft / onot 解決 + バージョン (`tools.syftPath`、PATH `syft`、`venv/bin/onot` 等) | **完了** (推奨版 semver の WARN は簡易) |
 | P1-02 | Python v3.11+ 検出 | **完了** |
 | P1-03 | Feluda 任意チェック | **完了** (`--config` / `ACK_CONFIG` ありの場合) |
 | P1-04 | exit code 契約 ([cli.md](./cli.md)) | **完了** (`scripts/test-doctor.sh` ACK-001〜006) |
@@ -67,7 +67,7 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 
 | ID | タスク | 状態 |
 | --- | --- | --- |
-| P4-01 | Syft 呼び出し (SPDX JSON) | **完了** |
+| P4-01 | Syft 呼び出し (SPDX JSON、`tools.syftPath` / PATH、`syft.extraArgs`) | **完了** ([`syft-path.ts`](../src/lib/syft-path.ts)) |
 | P4-02 | SPDX マージ (Syft 対象2+ 汎用、[pipeline.md](./pipeline.md)) | **完了** |
 | P4-03 | Feluda オプション呼び出し | **完了** (`--sbom-input` / `--sbom-enriched`、`pipeline.feludaArgs`) |
 | P4-04 | onot 呼び出し (md 出力) | **完了** (`-o {workDir}/onot-notice/`、`OSS_Notice_*.md` → `output`) |

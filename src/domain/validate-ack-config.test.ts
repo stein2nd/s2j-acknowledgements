@@ -17,6 +17,14 @@ describe("validateAckConfig", () => {
     expect(validateAckConfig(packageRoot, valid).ok).toBe(true);
   });
 
+  it("accepts tools.syftPath", () => {
+    const withSyft: AckConfig = {
+      ...valid,
+      tools: { syftPath: "vendor/bin/syft" },
+    };
+    expect(validateAckConfig(packageRoot, withSyft).ok).toBe(true);
+  });
+
   it("rejects missing output", () => {
     const bad = { preset: "dir" } as AckConfig;
     const result = validateAckConfig(packageRoot, bad);

@@ -10,8 +10,9 @@ S2J-Acknowledgements/
 ├── src/
 │   ├── bin/
 │   │   └── cli.ts          # shebang 付きエントリ
-│   ├── application/        # generate, doctor、pipeline、xcode (project.yml / plist)
+│   ├── application/        # generate, doctor、pipeline、xcode (project.yml / plist)、syft 起動
 │   ├── domain/             # 設定マージ、notice-document-name、SPDX 前処理
+│   ├── lib/                # syft-path (tools.syftPath 解決)、recommended-tools
 │   └── adapters/           # spawn, fs コピー
 ├── presets/
 │   ├── macos-app/
@@ -24,7 +25,8 @@ S2J-Acknowledgements/
 │       └── cli.js
 ├── docs/                   # 公開正本仕様
 ├── docs_mod/               # 草案スナップショット (保持、編集は docs/ に)
-├── scripts/                # test-doctor.sh 等
+├── scripts/                # test-doctor.sh、bootstrap-syft-docs-mod.mjs 等
+├── s2j-acknowledgements.code-workspace   # 任意: 隣接 syft fork マルチルート
 ├── package.json
 ├── tsconfig.json
 ├── tsconfig.build.json

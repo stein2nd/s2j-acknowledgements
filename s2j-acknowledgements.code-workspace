@@ -1,0 +1,18 @@
+{
+    "folders": [
+        {
+            "name": "S2J Acknowledgements",
+            "path": "."
+        },
+        {
+            "name": "syft",
+            "path": "../syft"
+        }
+    ],
+    "settings": {
+        "npm.exclude": [
+            "**/node_modules/**",
+            "**/testdata/**"
+        ]
+    }
+}

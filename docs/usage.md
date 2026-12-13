@@ -46,6 +46,22 @@ s2j-acknowledgements init --preset macos-app --write-gitignore
 
 [install.md](./install.md) に従い Syft を入れます (`brew install syft` 等)。`init` ではインストールしません。
 
+fork ビルドだけ使う場合は `tools.syftPath` を設定します (未設定時は PATH の `syft`)。指定パスがないときは `doctor` / `generate` は失敗します。
+
+```json
+"tools": {
+  "syftPath": "../syft/bin/syft"
+},
+"syft": {
+  "extraArgs": [
+    "--notice-filesystem-enrichment",
+    "--notice-filesystem-enrichment-copyright"
+  ]
+}
+```
+
+フラグ名・受け入れは [stein2nd/syft docs_mod](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment/docs_mod) 正本。Ack 開発は [s2j-acknowledgements.code-workspace](../s2j-acknowledgements.code-workspace) で隣接 clone を開けます。
+
 ### 4. 診断 `{@usage:s4}`
 
 ```zsh

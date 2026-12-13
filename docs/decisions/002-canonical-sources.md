@@ -14,7 +14,8 @@
 * プリセットデフォルト値: `presets/<name>/defaults.json`
 * Notice ひな型: `presets/**/onot.yaml.example` ([ADR-006](./006-onot-yaml-sync.md))
 * Notice 製品名解決: [ADR-007](./007-notice-product-name-resolution.md) (実装 [`notice-document-name.ts`](../../src/domain/notice-document-name.ts))
-* 外部ツール推奨版: `config/recommended-tools.json`
+* 外部ツール推奨バージョン: `config/recommended-tools.json`
+* Syft 実行ファイル解決: [pipeline.md](../pipeline.md) § 実行ファイルの解決、実装 [`syft-path.ts`](../../src/lib/syft-path.ts)
 
 ## 影響 `{@002-canonical-sources:s-h003}`
 

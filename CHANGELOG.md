@@ -2,15 +2,22 @@
 
 ## unreleased
 
+## 0.5.0 - 2026-12-13
+
 ### Added
 
-* **P8受け入れ (Cozy Brew):** `textual@0.5.0` — Notice **MIT** / Copyright 監査値、Feluda ON で SPDX、Notice 維持 ([test-results.md](./docs/test-results.md) `Cozy Brew-packageOverrides-p807` / `p808`)
+* **`tools.syftPath`:** `ack.config.json` の `tools.syftPath` で Syft 実行ファイルを指定。未設定時は PATH の `syft`。指定パスがないときはフォールバックせず失敗。解決は [`syft-path.ts`](./src/lib/syft-path.ts) (`doctor` は `config:` / `path:`、`generate` / `runSyftScan` で利用)
+* **schema:** `ack.config.schema.json` — `tools.syftPath`
+* **テスト:** Vitest [`syft-path.test.ts`](./src/lib/syft-path.test.ts)、`validate-ack-config` の `tools` 例
+* **開発補助:** [`s2j-acknowledgements.code-workspace`](./s2j-acknowledgements.code-workspace)、[`scripts/bootstrap-syft-docs-mod.mjs`](./scripts/bootstrap-syft-docs-mod.mjs) (隣接 syft fork の `docs_mod` テンプレート)
 
 ### Changed
 
-* **CI:** `npm-publish.yml` — `npm run build` の後に publish、`npm publish --ignore-scripts`、registry に同一 version がある場合はスキップ (staged 再 publish の `E409` 回避)
-* **docs:** P8完了に追随 — `status.md` (8/8、npm `latest` v0.4.0)、`issue-package-overrides-adr-008.md` / `implementation.md` / ADR-008補足、`sbom-license-copyright-trace.md` § A (`^0.4.0`、`npm link` 不要)
-* **examples/cozy-brew:** `ack.package-overrides.example.json` の `textual` を **0.5.0** に pin (実ホスト監査値)
+* **`syft.extraArgs`:** fork の Notice enrichment (`--notice-filesystem-enrichment` 等) はホスト設定のみ。Ack は自動付与しない ([pipeline.md](./docs/pipeline.md))
+* **`generate --dry-run`:** Syft 行はプレースホルダ `syft` のまま (実パスは `--verbose` 本実行または `doctor`)
+* **docs:** `tools.syftPath` と [stein2nd/syft](https://github.com/stein2nd/syft) ブランチ連携 — **ADR-008** (案 F / 3バケツ / 決定方針)、[sbom-license-copyright-trace.md](./docs/sbom-license-copyright-trace.md) § fork、[test-results.md](./docs/test-results.md) 横断行、仕様正本、README、[examples/cozy-brew](./examples/cozy-brew/)
+* **CI:** `npm-publish.yml` — publish 前に `npm run build`、`--ignore-scripts`、同一 version が registry にあるときはスキップ
+* **examples/cozy-brew:** `textual` の pin **0.5.0**、fork と `packageOverrides` の併用メモ
 
 ## 0.4.0 - 2026-12-11
 

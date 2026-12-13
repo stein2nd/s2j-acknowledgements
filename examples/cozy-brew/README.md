@@ -20,14 +20,14 @@ Feluda は [install.md](../../docs/install.md) のとおり PATH に用意し、
 
 `ack.config.feluda.example.json` は本例と同型の参考です。
 
-### SPM 依存の License 補完 (`packageOverrides`)
+### SPM 依存の License 補完 (Syft fork / `packageOverrides`)
 
-Syft が `NOASSERTION` のまま残す checkout 行向けに、[ADR-008](../../docs/decisions/008-spm-sbom-license-and-copyright.md) 案 C の `pipeline.packageOverrides` を使います。
+公式 Syft だけでは checkout の `licenseDeclared` が `NOASSERTION` のまま残る行があります。**先に** [stein2nd/syft](https://github.com/stein2nd/syft) fork `s2j/notice-filesystem-enrichment` を **`tools.syftPath` + `syft.extraArgs`** で試すか ([sbom-license-copyright-trace.md § fork](../../docs/sbom-license-copyright-trace.md#fork-notice-enrichment-stein2ndsyft))、**監査層** として [ADR-008](../../docs/decisions/008-spm-sbom-license-and-copyright.md) 案 C の `pipeline.packageOverrides` を使います (両方併用可)。
 
 | ファイル | 用途 |
 | --- | --- |
 | `ack.package-overrides.example.json` | ルールの形サンプル (そのままコピーしない) |
-| [sbom-license-copyright-trace.md § P8](../../docs/sbom-license-copyright-trace.md#sbom-trace-s-package-overrides-p8) | **P8-07 / P8-08手順正本** (`^0.4.0`、`version` pin、マージ、検証) |
+| [sbom-license-copyright-trace.md § P8](../../docs/sbom-license-copyright-trace.md#p8受け入れ-packageoverrides-cozy-brew) | **P8-07 / P8-08手順正本** (`^0.4.0`、`version` pin、マージ、検証) |
 
 **最短チェックリスト:**
 

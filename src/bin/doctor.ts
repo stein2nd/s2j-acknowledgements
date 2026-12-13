@@ -13,6 +13,7 @@ import { flagString, parseArgs } from "../lib/args.js";
 import { resolveNoticeEngine } from "../domain/notice-engine.js";
 import { resolveOssNoticeExecutable } from "../lib/oss-notice-path.js";
 import { resolveOnotExecutable, resolveHostRoot } from "../lib/onot-path.js";
+import { resolveSyftExecutable } from "../lib/syft-path.js";
 import { loadRecommendedTools } from "../lib/recommended-tools.js";
 import type { AckConfig } from "../domain/ack-config.js";
 import {
@@ -39,15 +40,6 @@ export function runDoctor(argv: string[]): number {
   });
   if (!nodeOk.ok) hasMissing = true;
 
-  const syftPath = which("syft");
-  if (syftPath) {
-    const ver = runCommand("syft", ["version"]);
-    rows.push({ name: "syft", status: ver.ok ? "OK" : "WARN", detail: ver.stdout.slice(0, 80) });
-  } else {
-    rows.push({ name: "syft", status: "MISSING", detail: "brew install syft" });
-    hasMissing = true;
-  }
-
   let venvPath = "venv";
   let feludaRequired = false;
   let ackConfig: AckConfig | undefined;
@@ -68,6 +60,30 @@ export function runDoctor(argv: string[]): number {
     }
   } else if (configPath) {
     rows.push({ name: "ack.config.json", status: "WARN", detail: `not found: ${configPath}` });
+  }
+
+  const resolvedSyft = resolveSyftExecutable(hostRoot, ackConfig?.tools?.syftPath);
+  if (resolvedSyft) {
+    const ver = runCommand(resolvedSyft.path, ["version"]);
+    rows.push({
+      name: "syft",
+      status: ver.ok ? "OK" : "WARN",
+      detail: `${resolvedSyft.source}: ${resolvedSyft.path} — ${ver.stdout.slice(0, 60)}`,
+    });
+  } else if (ackConfig?.tools?.syftPath?.trim()) {
+    rows.push({
+      name: "syft",
+      status: "MISSING",
+      detail: `tools.syftPath not found: ${ackConfig.tools.syftPath}`,
+    });
+    hasMissing = true;
+  } else {
+    rows.push({
+      name: "syft",
+      status: "MISSING",
+      detail: "brew install syft or set tools.syftPath",
+    });
+    hasMissing = true;
   }
 
   const noticeEngine = resolveNoticeEngine(ackConfig?.pipeline);

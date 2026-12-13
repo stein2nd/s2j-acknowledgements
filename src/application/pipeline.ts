@@ -116,8 +116,13 @@ export function runPipeline(options: PipelineOptions): number {
     return 0;
   }
 
-  if (!ensureSyftOnPath()) {
-    console.error("error: syft not found on PATH (brew install syft)");
+  const configuredSyftPath = options.config.tools?.syftPath;
+  if (!ensureSyftOnPath(options.hostRoot, configuredSyftPath)) {
+    if (configuredSyftPath?.trim()) {
+      console.error(`error: syft not found at tools.syftPath (${configuredSyftPath})`);
+    } else {
+      console.error("error: syft not found on PATH (brew install syft or set tools.syftPath)");
+    }
     return 127;
   }
 
@@ -131,6 +136,8 @@ export function runPipeline(options: PipelineOptions): number {
     const target = plan.targets[i];
     const partial = join(plan.workDir, `sbom.partial-${i}.spdx.json`);
     const result = runSyftScan({
+      hostRoot: options.hostRoot,
+      syftPath: configuredSyftPath,
       target,
       outputFile: partial,
       excludes,

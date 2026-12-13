@@ -129,6 +129,30 @@ SPDX 行の `licenseDeclared` / `copyrightText` が、そのまま (または os
 rg '^\\| swift-syntax ' CozyBrewApp/Resources/ACKNOWLEDGEMENTS.md
 ```
 
+## fork Notice enrichment (stein2nd/syft) `{@sbom-trace:s-fork-notice-enrichment}`
+
+**前提:** [ADR-008](./decisions/008-spm-sbom-license-and-copyright.md#fork-notice-filesystem-enrichment-stein2ndsyft)。`tools.syftPath` **未設定** のホストは PATH の **公式 Syft** (enrichment フラグなし)。fork を試すときだけ次を **ホスト `ack.config.json`** に載せます (プリセットのデフォルトには含めません)。
+
+```json
+"tools": {
+  "syftPath": "../syft/bin/syft"
+},
+"syft": {
+  "extraArgs": [
+    "--notice-filesystem-enrichment",
+    "--notice-filesystem-enrichment-copyright"
+  ]
+}
+```
+
+1. fork を `bin/syft` にビルド ([stein2nd/syft](https://github.com/stein2nd/syft) fork `s2j/notice-filesystem-enrichment`)
+2. `npx s2j-acknowledgements doctor --config ack.config.json` — syft 行が **`config:`** と fork パス
+3. `generate --verbose --keep-intermediate` — コマンド行先頭が fork バイナリであること (`--dry-run` の syft 行はプレースホルダ `syft` のまま — [pipeline.md](./pipeline.md))
+4. `build/oss-notice/sbom.partial-1.spdx.json` でバケツ2行の `licenseDeclared` / `copyrightText` を `jq` 確認
+5. **`packageOverrides` と併用可** — Syft で充足済みの行は override が `patched 0` でもよい (fork [test-results §横断](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/test-results.md))
+
+公式 Syft に戻すときは `tools.syftPath` と enrichment 用 `extraArgs` を削除します。
+
 ## P8受け入れ: `packageOverrides` (Cozy Brew) `{@sbom-trace:s-p8-packageoverrides-cozy-brew}`
 
 **目的:** [issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md) の **P8-07** (バケツ2の1行で Notice License が SPDX ID)、**P8-08** (Feluda ON のまま Notice まで残る) を満たし、[test-results.md](./test-results.md) に1〜2行追記する。

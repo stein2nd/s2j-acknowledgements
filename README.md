@@ -12,7 +12,7 @@
 S2J Acknowledgements is a lightweight **npm CLI orchestrator** that generates **acknowledgments** (e.g., `ACKNOWLEDGEMENTS.md`) for third-party software, libraries, and tools used in host projects. Similar to [S2J Docs Linter](https://github.com/stein2nd/docs-linter) (`@s2j/docs-linter`), it provides a reproducible workflow using `init`, `doctor`, and `generate`. [Syft](https://github.com/anchore/syft) (SBOM in SPDX format), [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (Markdown Notice; the default preset is `pipeline.engine: “oss-notice”`), and the optional [Feluda](https://github.com/anistark/feluda) is not included in the package but is called as a child process. The legacy `engine: onot` uses [ONOT](https://github.com/stein2nd/onot) via the host’s `./venv/` directory.
  -->
 
-S2J Acknowledgements は、ホストプロジェクトで利用するサードパーティー製ソフトウェア、ライブラリ、ツール向けの **謝辞** (`ACKNOWLEDGEMENTS.md` 等) を生成する、薄い **npm CLI オーケストレーター** です。[S2J Docs Linter](https://github.com/stein2nd/docs-linter) (`@s2j/docs-linter`) と同型に、`init` / `doctor` / `generate` で再現可能なワークフローを提供します。[Syft](https://github.com/anchore/syft) (SPDX フォーマットの SBOM)、[**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (Markdown Notice。プリセットは `pipeline.engine: "oss-notice"` デフォルト)、オプショナルな [Feluda](https://github.com/anistark/feluda) はパッケージに同梱せず、子プロセスとして呼び出します。レガシー `engine: onot` では [ONOT](https://github.com/stein2nd/onot) をホストの `./venv/` 経由で利用します。
+S2J Acknowledgements は、ホストプロジェクトで利用するサードパーティー製ソフトウェア、ライブラリ、ツール向けの **謝辞** (`ACKNOWLEDGEMENTS.md` 等) を生成する、薄い **npm CLI オーケストレーター** です。[S2J Docs Linter](https://github.com/stein2nd/docs-linter) (`@s2j/docs-linter`) と同型に、`init` / `doctor` / `generate` で再現可能なワークフローを提供します。[Syft](https://github.com/anchore/syft) (SPDX フォーマットの SBOM。未設定時は PATH の `syft`、任意で **`tools.syftPath`** と [stein2nd/syft](https://github.com/stein2nd/syft) fork の Notice enrichment)、[**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (Markdown Notice。プリセットは `pipeline.engine: "oss-notice"` デフォルト)、オプショナルな [Feluda](https://github.com/anistark/feluda) はパッケージに同梱せず、子プロセスとして呼び出します。レガシー `engine: onot` では [ONOT](https://github.com/stein2nd/onot) をホストの `./venv/` 経由で利用します。
 
 <!-- 
 The generated Markdown can be bundled and displayed using, for example, the `acknowledgementsResourceName` from the [S2J About Window](https://github.com/stein2nd/s2j-about-window).
@@ -25,20 +25,24 @@ The generated Markdown can be bundled and displayed using, for example, the `ack
 <!-- 
 * **CLI**: `init` / `doctor` / `generate` and JSON Schema configuration (`ack.config.json`)
 * **Presets**: `macos-app` / `ios-app` / `wordpress` / `dir` (default `pipeline.engine: “oss-notice”`, includes `onot.yaml` template)
-* **Pipeline**: Syft (SPDX JSON) → SPDX preprocessing (product name, `{SCAN:app}` renaming, denylist, host license, **`packageOverrides`**) → (Optional) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → Output to the specified host path 
-* **Notice**: The default preset is `oss-notice`. `init` **does not create a venv**. `doctor` / `generate` resolve `s2j-oss-notice`. The legacy path is `pipeline.engine: “onot”` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`)
+* **Pipeline**: Syft (SPDX JSON; optionally, the Notice filesystem enrichment from the fork is specified via **`syft.extraArgs`**) → (when there are 2 or more targets) SPDX merge → SPDX preprocessing (product name, `{SCAN:app}` renaming, deny list, host license, **`packageOverrides`**) → (Optional) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → Output to the specified host path 
+* **Notice**: The preset is `oss-notice` by default. `init` **does not create a venv**. `doctor` / `generate` resolve `s2j-oss-notice`. The legacy path is `pipeline.engine: “onot”` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`)
 * **Xcode applications (`macos-app` / `ios-app`)**: Resolves Release-series `.app` files (e.g., `Release-iphonesimulator` for iOS). **OSS Notice** Headings (`OSS Notice for …`) are resolved as the SPDX `documentName` in the following order: literal `pipeline.noticeProductName` → declarative `pipeline.noticeProductNameRef` (XcodeGen / plist) → `xcode.productName` ([ADR-007](docs/decisions/007-notice-product-name-resolution.md))
-* **`packageOverrides`:** For dependency lines that Syft leaves as `NOASSERTION` or empty, `pipeline.packageOverrides[]` supplements `licenseDeclared` and `copyrightText` with audit values based on `match.name` and `match.version` (default is `fill-unknown`; Feluda **previously**). `doctor` performs **ack.config validation**; `generate` issues a WARN for unmatched items; `--verbose` displays the number of patches)
-* **Quality**: Vitest, `test:doctor` (ACK fixtures), ESLint + `tsc6`. CI for npm publishing with tag `v*`
+* **`tools.syftPath`:** Specifies the Syft executable using a path relative to the host root or an absolute path. If not set, uses `syft` from the PATH (typically [anchore/syft](https://github.com/anchore/syft)). If the file does not exist when a path is specified, **do not fall back to PATH** ([`syft-path.ts`](src/lib/syft-path.ts), [pipeline.md](docs/pipeline.md))
+* **Syft fork (optional):** Forks on the [`s2j/notice-filesystem-enrichment`](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment) branch should pass the `--notice-filesystem-enrichment` arguments via **`syft.extraArgs`** (Ack is not automatically assigned). See [ADR-008](docs/decisions/008-spm-sbom-license-and-copyright.md) for the design, and [sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) § fork for the procedure
+* **`packageOverrides`:** For lines that Syft leaves as `NOASSERTION` or empty in SPM, etc., or for **audit and display purposes** in composite SPDX. `pipeline.packageOverrides[]` fills in `licenseDeclared` / `copyrightText` for `match.name` + `match.version` (default is `fill-unknown`; Feluda **before**). Lines where SPDX was already included in a fork may also be marked as `patched0`. `doctor` performs **ack.config validation**; `generate` issues WARNs for unmatched entries; `--verbose` displays the number of patches ([ADR-008](docs/decisions/008-spm-sbom-license-and-copyright.md))
+* **Quality**: Run `test:doctor` for Vitest and ACK fixtures; perform static analysis with ESLint and `tsc6` (`npm run lint`); GitHub Actions publishes to npm when a release tag `v*` is pushed ([docs/publish.md](docs/publish.md))
  -->
 
 * **CLI**: `init` / `doctor` / `generate` と JSON Schema 設定 (`ack.config.json`)
 * **プリセット**: `macos-app` / `ios-app` / `wordpress` / `dir` (`pipeline.engine: "oss-notice"` デフォルト、`onot.yaml` テンプレート同梱)
-* **パイプライン**: Syft (SPDX JSON) → SPDX 前処理 (製品名、`{SCAN:app}` リネーム、denylist、ホスト License、**`packageOverrides`**) → (任意) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → ホスト指定パスに出力
+* **パイプライン**: Syft (SPDX JSON。任意で fork の Notice filesystem enrichment は **`syft.extraArgs`**) → (2+ ターゲット時) SPDX マージ → SPDX 前処理 (製品名、`{SCAN:app}` リネーム、denylist、ホスト License、**`packageOverrides`**) → (任意) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → ホスト指定パスに出力
 * **Notice**: プリセットは `oss-notice` デフォルト。`init` は **venv を作らない**。`doctor` / `generate` は `s2j-oss-notice` を解決。レガシー経路は `pipeline.engine: "onot"` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`)
 * **Xcode アプリケーション (`macos-app` / `ios-app`)**: Release 系 `.app` の解決 (iOS は `Release-iphonesimulator` 等)。**OSS Notice** 見出し (`OSS Notice for …`) は SPDX `documentName` として、リテラル `pipeline.noticeProductName` → 宣言的 `pipeline.noticeProductNameRef` (XcodeGen / plist) → `xcode.productName` の順で解決 ([ADR-007](docs/decisions/007-notice-product-name-resolution.md))
-* **`packageOverrides`:** Syft が `NOASSERTION` / 空のまま残す依存行向けに、`pipeline.packageOverrides[]` で `licenseDeclared` / `copyrightText` を `match.name` + `match.version` で監査値に補完 (`fill-unknown` デフォルト、Feluda **前**)。`doctor` は **ack.config validation**、`generate` は未マッチ WARN、`--verbose` で patch 件数)
-* **品質**: Vitest、`test:doctor` (ACK フィクスチャ)、ESLint + `tsc6`。tag `v*` で npm 公開 CI
+* **`tools.syftPath`:** Syft 実行ファイルをホストルート相対または絶対パスで指定。未設定時は PATH の `syft` (多くの場合 [anchore/syft](https://github.com/anchore/syft))。パス指定時にファイルがない場合は **PATH にフォールバックしない** ([`syft-path.ts`](src/lib/syft-path.ts)、[pipeline.md](docs/pipeline.md))
+* **Syft fork (任意):** ブランチ [`s2j/notice-filesystem-enrichment`](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment) 上の fork は `--notice-filesystem-enrichment` 系を **`syft.extraArgs`** で渡す (Ack は自動付与しない)。設計は [ADR-008](docs/decisions/008-spm-sbom-license-and-copyright.md)、手順は [sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) § fork
+* **`packageOverrides`:** SPM 等で Syft が `NOASSERTION` / 空のまま残す行、または複合 SPDX の **監査・表示寄せ** 用。`pipeline.packageOverrides[]` で `match.name` + `match.version` に `licenseDeclared` / `copyrightText` を補完 (`fill-unknown` デフォルト、Feluda **前**)。fork で先に SPDX が載った行は `patched0` でも可。`doctor` は **ack.config validation**、`generate` は未マッチ WARN、`--verbose` で patch 件数 ([ADR-008](docs/decisions/008-spm-sbom-license-and-copyright.md))
+* **品質**: Vitest と ACK フィクスチャ向け `test:doctor`、ESLint と `tsc6` (`npm run lint`) で静的検証し、リリース tag `v*` の push で GitHub Actions が npm に公開する ([docs/publish.md](docs/publish.md))
 
 ## License
 
@@ -65,14 +69,14 @@ For support, feature requests, or bug reports, please visit the [GitHub Issues](
 <!-- 
 * Node.js v22+
 * Host OS: **macOS** or **Linux** (v1 is not supported on Windows)
-* [Syft](https://github.com/anchore/syft) (Must be installed separately on the host; not included with `init`)
-* During `generate` (preset default): [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) — Run `npm i -D @s2j/oss-notice` on the host (`init` **does not create a venv**)
-* Legacy `pipeline.engine: “onot”`: Python v3+ and [ONOT](https://github.com/stein2nd/onot) (`init` uses `./venv/` + pip). For details, see [docs/install.md](docs/install.md)
+* [Syft](https://github.com/anchore/syft) (Must be installed separately on the host; it is not included in `init`. `doctor` and `generate` require `syft` to be in the PATH or **`tools.syftPath`**). To supplement the License/Copyright information during the S2J checkout, build a fork of [stein2nd/syft](https://github.com/stein2nd/syft) and configure `syft.extraArgs` ([install.md](docs/install.md), [usage.md](docs/usage.md) § Syft)
+* When running `generate` (preset default): [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) — Run `npm i -D @s2j/oss-notice` on the host (note that `init` **does not create a venv**)
+* Legacy `pipeline.engine: “onot”`: Python v3+ and [ONOT](https://github.com/stein2nd/onot) (`init` creates `./venv/` + pip). For details, see [docs/install.md](docs/install.md)
  -->
 
 * Node.js v22+
 * ホスト OS: **macOS** または **Linux** (v1は Windows スコープ外)
-* [Syft](https://github.com/anchore/syft) (ホストに別途インストール、`init` では入れない)
+* [Syft](https://github.com/anchore/syft) (ホストに別途インストール、`init` では入れない。`doctor` / `generate` は PATH 上の `syft` または **`tools.syftPath`**)。S2J で checkout の License/Copyright を補う場合は [stein2nd/syft](https://github.com/stein2nd/syft) fork のビルド + `syft.extraArgs` ([install.md](docs/install.md)、[usage.md](docs/usage.md) § Syft)
 * `generate` 時 (プリセットデフォルト): [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) — ホストで `npm i -D @s2j/oss-notice` (`init` は **venv を作らない**)
 * レガシー `pipeline.engine: "onot"`: Python v3+ と [ONOT](https://github.com/stein2nd/onot) (`init` が `./venv/` + pip)。詳細は [docs/install.md](docs/install.md)
 
@@ -139,10 +143,10 @@ npx s2j-acknowledgements generate --config ack.config.json
 | `dir` | 汎用ディレクトリスキャン |
 
 <!-- 
-Examples by host: [examples/cozy-brew](examples/cozy-brew/) (macOS, `noticeProductNameRef` / `packageOverrides` examples), [examples/wordpress-plugin](examples/wordpress-plugin/).
+Examples by host: [examples/cozy-brew](examples/cozy-brew/) (macOS, `tools.syftPath` + fork `extraArgs`, `noticeProductNameRef`, `packageOverrides`), [examples/wordpress-plugin](examples/wordpress-plugin/). The actual host [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) has its fork already configured in the production `ack.config.json` file.
  -->
 
-ホスト別の例: [examples/cozy-brew](examples/cozy-brew/) (macOS、`noticeProductNameRef` / `packageOverrides` 例)、[examples/wordpress-plugin](examples/wordpress-plugin/)。
+ホスト別の例: [examples/cozy-brew](examples/cozy-brew/) (macOS、`tools.syftPath` + fork `extraArgs`、`noticeProductNameRef`、`packageOverrides`)、[examples/wordpress-plugin](examples/wordpress-plugin/)。実ホスト [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) は本番 `ack.config.json` に fork 配線済み。
 
 ### Notice Product Name (`macos-app` / `ios-app`)
 
@@ -176,13 +180,39 @@ Directly specify the plist: `{ “from”: “plist”, ‘path’: “App/Info.
 
 plist 直指定: `{ "from": "plist", "path": "App/Info.plist" }` (省略時 `key`: `CFBundleDisplayName`)。フィールド表は [docs/config-schema.md](docs/config-schema.md)、設計は [ADR-007](docs/decisions/007-notice-product-name-resolution.md)。
 
-### Package Overrides (SPM / Syft License Discrepancies)
+### Syft executable file and fork Notice enrichment (optional)
 
 <!-- 
-If Syft leaves the checkout line as `(unknown)` / `NOASSERTION` (which is common in SPM), **`pipeline.packageOverrides` includes the `licenseDeclared` and `copyrightText` values from SPDX `packages[]` in the audit results. `match.version` is pinned to an **exact match** with the SPDX `versionInfo`. The official version of the acceptance procedure is in [docs/sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) § P8, and an example rule is in [examples/cozy-brew/ack.package-overrides.example.json](examples/cozy-brew/ack.package-overrides.example.json) (`@s2j/acknowledgements` **^0.4.0**).
+The preset assumes the use of **official Syft**. If `tools.syftPath` remains unset, `which(“syft”)` (at the beginning of the PATH) will be used.
  -->
 
-Syft が checkout 行を `(unknown)` / `NOASSERTION` のまま残す場合 (SPM で多い) は、**`pipeline.packageOverrides`** で SPDX `packages[]` の `licenseDeclared` / `copyrightText` を監査値に載せます。`match.version` は SPDX `versionInfo` と **完全一致** で pin します。受け入れ手順の正本は [docs/sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) § P8、ルール例は [examples/cozy-brew/ack.package-overrides.example.json](examples/cozy-brew/ack.package-overrides.example.json) です (`@s2j/acknowledgements` **^0.4.0**)。
+プリセットは **公式 Syft** 想定です。未設定の `tools.syftPath` のままでは `which("syft")` (PATH 先頭) が使われます。
+
+```json
+"tools": {
+  "syftPath": "../syft/bin/syft"
+},
+"syft": {
+  "extraArgs": [
+    "--notice-filesystem-enrichment",
+    "--notice-filesystem-enrichment-copyright"
+  ]
+}
+```
+
+<!-- 
+Check the `config:` and resolution path in the `doctor` syft line, and use `generate --verbose` to verify that the actual command starts with that binary. The `--dry-run` syft line remains as the placeholder `syft` ([pipeline.md](docs/pipeline.md)). The official version on the fork is [docs_mod/integration/s2j-acknowledgements.md](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/integration/s2j-acknowledgements.md).
+ -->
+
+`doctor` の syft 行で `config:` / 解決パスを確認し、`generate --verbose` で実コマンド先頭がそのバイナリであることを確認します。`--dry-run` の syft 行はプレースホルダ `syft` のままです ([pipeline.md](docs/pipeline.md))。fork 側の正本は [docs_mod/integration/s2j-acknowledgements.md](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/integration/s2j-acknowledgements.md)。
+
+### Package Overrides (監査層 / SPM 残差)
+
+<!-- 
+**Official Syft only** often leaves the `checkout` line as `(unknown)` / `NOASSERTION` (first consider [fork Notice enrichment](#syft-executable-and-fork-notice-enrichment-optional)). For lines that still remain, or for composite SPDX files where you want the Notice to be limited to **the single word “MIT”**, use **`pipeline.packageOverrides`** to include the `licenseDeclared` and `copyrightText` from the SPDX `packages[]` in the audit values. Pin `match.version` so that it **exactly matches** the SPDX `versionInfo`. The official version of the acceptance procedure is [docs/sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md#p8-acceptance-package-overrides-cozy-brew), and an example rule is available at [examples/cozy-brew/ack.package-overrides.example.json](examples/cozy-brew/ack.package-overrides.example.json) (`@s2j/acknowledgements` **^0.4.0**).
+ -->
+
+**公式 Syft のみ** では checkout 行が `(unknown)` / `NOASSERTION` のまま残ることが多いです (まず [fork Notice enrichment](#syft-実行ファイルと-fork-notice-enrichment-任意) を検討)。それでも残る行や、Notice で **MIT 一語** に寄せたい複合 SPDX 向けに **`pipeline.packageOverrides`** で SPDX `packages[]` の `licenseDeclared` / `copyrightText` を監査値に載せます。`match.version` は SPDX `versionInfo` と **完全一致** で pin します。受け入れ手順の正本は [docs/sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md#p8受け入れ-packageoverrides-cozy-brew)、ルール例は [examples/cozy-brew/ack.package-overrides.example.json](examples/cozy-brew/ack.package-overrides.example.json) (`@s2j/acknowledgements` **^0.4.0**)。
 
 ```json
 "pipeline": {
@@ -230,19 +260,19 @@ For more details, see the [S2J About Window README](https://github.com/stein2nd/
 | Command | Description |
 | --- | --- |
 | `init --preset <name>` | Templates for `ack.config.json` and `onot.yaml` (By default, `oss-notice` uses **no venv**. Only `engine: onot` uses `./venv/` + pip) |
-| `doctor [--config path]` | Syft, `s2j-oss-notice` (legacy: onot), Feluda if needed, recommended versions, **ack.config validation** (Ajv + `packageOverrides` duplicates result in an ERROR before generation), **OSS Notice title** (Resolved display name and `source`. `WARN` if ref fails or is generic) |
-| `generate [--config path]` | SBOM collection → SPDX preprocessing (`packageOverrides`) → Notice generation (unmatched overrides result in WARN) |
-| `generate --dry-run` | Execution command, path, and preview of the resolved SPDX document name (no side effects) |
-| `generate --verbose` | Child process command lines and number of `packageOverrides` patches (`info:` / `verbose:`) |
+| `doctor [--config path]` | Syft (`tools.syftPath` or PATH), `s2j-oss-notice` (legacy: onot), Feluda if needed, recommended versions, **ack.config validation** (Ajv + `packageOverrides` duplicates result in an ERROR before generation), **OSS Notice title** (resolved display name and `source`. `WARN` if Ref fails or is generic) |
+| `generate [--config path]` | SBOM generation → merge → SPDX preprocessing (`packageOverrides`) → Notice (unmatched overrides result in `WARN`) using Syft from `tools.syftPath` or PATH |
+| `generate --dry-run` | Target resolution, command sequence with **Syft placeholders**, preview of the resolved SPDX `documentName` (no writing) |
+| `generate --verbose` | Command line including the **actual Syft path** of child processes, number of `packageOverrides` patches (`info:` / `verbose:`) |
  -->
 
 | コマンド | 説明 |
 | --- | --- |
 | `init --preset <name>` | `ack.config.json`、`onot.yaml` のテンプレート (`oss-notice` デフォルトでは **venv なし**。`engine: onot` のみ `./venv/` + pip) |
-| `doctor [--config path]` | Syft、`s2j-oss-notice` (レガシーは onot)、必要時 Feluda、推奨バージョン、**ack.config validation** (Ajv + `packageOverrides` 重複は generate 前 ERROR)、**OSS Notice title** (解決済み表示名と `source`。Ref 失敗、generic 時は `WARN`) |
-| `generate [--config path]` | SBOM 収集 → SPDX 前処理 (`packageOverrides`) → Notice 生成 (未マッチ override は WARN) |
-| `generate --dry-run` | 実行コマンド、パス、解決後の SPDX document name のプレビュー (副作用なし) |
-| `generate --verbose` | 子プロセスコマンド行と `packageOverrides` の patch 件数 (`info:` / `verbose:`) |
+| `doctor [--config path]` | Syft (`tools.syftPath` または PATH)、`s2j-oss-notice` (レガシーは onot)、必要時 Feluda、推奨バージョン、**ack.config validation** (Ajv + `packageOverrides` 重複は generate 前 ERROR)、**OSS Notice title** (解決済み表示名と `source`。Ref 失敗、generic 時は `WARN`) |
+| `generate [--config path]` | `tools.syftPath` または PATH の Syft で SBOM → マージ → SPDX 前処理 (`packageOverrides`) → Notice (未マッチ override は WARN) |
+| `generate --dry-run` | ターゲット解決、**syft プレースホルダ** 付きコマンド列、解決後の SPDX `documentName` のプレビュー (書き込みなし) |
+| `generate --verbose` | 子プロセスの **実 Syft パス** を含むコマンド行、`packageOverrides` の patch 件数 (`info:` / `verbose:`) |
 
 <!-- 
 Original: [docs/cli.md](docs/cli.md).
@@ -260,19 +290,20 @@ Original: [docs/cli.md](docs/cli.md).
 | [docs/domain.md](docs/domain.md) | Domain Boundaries, Terminology, Responsibilities, and Configuration Merge Rules |
 | [docs/cli.md](docs/cli.md) | `init` / `doctor` / `generate`, Exit Codes (ACK-001–007) |
 | [docs/config-schema.md](docs/config-schema.md) | `ack.config.json` and `onot.yaml` fields (e.g., `xcode.sdk`) |
-| [docs/presets.md](docs/presets.md) | 4 presets (`macos-app` / `ios-app` / `wordpress` / `dir`) |
+| [docs/presets.md](docs/presets.md) | Four presets (`macos-app` / `ios-app` / `wordpress` / `dir`) |
 | [docs/ios-app-preset.md](docs/ios-app-preset.md) | iOS preset design and implementation checklist ([ADR-004](docs/decisions/004-ios-app-preset.md)) |
 | [docs/xcode-target-resolution.md](docs/xcode-target-resolution.md) | macOS / iOS Release `.app` Resolution Order |
-| [docs/pipeline.md](docs/pipeline.md) | Syft → SPDX preprocessing (including `packageOverrides`) → Feluda → **S2J OSS Notice** (`oss-notice`) / Legacy onot, output |
-| [docs/sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) | Syft → Separation of License/Copyright in the Notice, P8 (`packageOverrides`) acceptance procedure |
-| [docs/issue-package-overrides-adr-008.md](docs/issue-package-overrides-adr-008.md) | ADR-008 Draft C: Definitive Behavior (P8) |
-| [docs/install.md](docs/install.md) | Prerequisites for Syft, `@s2j/oss-notice`, legacy Python onot, and Feluda |
+| [docs/pipeline.md](docs/pipeline.md) | `tools.syftPath`, fork `extraArgs`, Syft → Merge → SPDX Preprocessing → Feluda → **S2J OSS Notice** / Legacy onot |
+| [docs/sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) | License/Copyright separation, § fork, P8 (`packageOverrides`) acceptance |
+| [docs/decisions/008-spm-sbom-license-and-copyright.md](docs/decisions/008-spm-sbom-license-and-copyright.md) | SPM-dependent SPDX / Notice (Draft C and Fork Draft F, 3 buckets, Cozy Brew real-world testing) |
+| [docs/issue-package-overrides-adr-008.md](docs/issue-package-overrides-adr-008.md) | ADR-008 Proposal C: Definitive Behavior (P8) |
+| [docs/install.md](docs/install.md) | Syft (PATH / `tools.syftPath`, fork flag), `@s2j/oss-notice`, legacy onot, Feluda |
 | [docs/usage.md](docs/usage.md) | Host scripts and operational workflow |
 | [docs/layout.md](docs/layout.md) | Repository structure, `dist/`, `presets/`, schema |
-| [docs/implementation.md](docs/implementation.md) | v1 Phase-by-Phase Task IDs (P0–P8, `packageOverrides`) |
+| [docs/implementation.md](docs/implementation.md) | v1 Phase-Specific Task IDs (P0–P8, `packageOverrides`) |
 | [docs/status.md](docs/status.md) | Implementation % · Completion Criteria Checklist · Roadmap |
-| [docs/e2e.md](docs/e2e.md) | Manual E2E (Syft + Notice engine) procedure |
-| [docs/publish.md](docs/publish.md) | npm publication checklist (tag `v*`) |
+| [docs/e2e.md](docs/e2e.md) | Manual E2E (Syft + Notice Engine) Procedure |
+| [docs/publish.md](docs/publish.md) | npm Publication Checklist (tag `v*`) |
  -->
 
 | 文書 | 内容 |
@@ -285,10 +316,11 @@ Original: [docs/cli.md](docs/cli.md).
 | [docs/presets.md](docs/presets.md) | プリセット4種 (`macos-app` / `ios-app` / `wordpress` / `dir`) |
 | [docs/ios-app-preset.md](docs/ios-app-preset.md) | iOS preset 設計・実装チェックリスト ([ADR-004](docs/decisions/004-ios-app-preset.md)) |
 | [docs/xcode-target-resolution.md](docs/xcode-target-resolution.md) | macOS / iOS の Release 系 `.app` 解決順序 |
-| [docs/pipeline.md](docs/pipeline.md) | Syft → SPDX 前処理 (`packageOverrides` 含む) → Feluda → **S2J OSS Notice** (`oss-notice`) / レガシー onot、出力 |
-| [docs/sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) | Syft → Notice の License/Copyright 切り分け、P8 (`packageOverrides`) 受け入れ手順 |
+| [docs/pipeline.md](docs/pipeline.md) | `tools.syftPath`、fork `extraArgs`、Syft → マージ → SPDX 前処理 → Feluda → **S2J OSS Notice** / レガシー onot |
+| [docs/sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) | License/Copyright 切り分け、§ fork、P8 (`packageOverrides`) 受け入れ |
+| [docs/decisions/008-spm-sbom-license-and-copyright.md](docs/decisions/008-spm-sbom-license-and-copyright.md) | SPM 依存の SPDX / Notice (案 C と fork 案 F、3バケツ、Cozy Brew 実測) |
 | [docs/issue-package-overrides-adr-008.md](docs/issue-package-overrides-adr-008.md) | ADR-008案 C 振る舞い正本 (P8) |
-| [docs/install.md](docs/install.md) | Syft、`@s2j/oss-notice`、レガシー Python onot、Feluda の前提 |
+| [docs/install.md](docs/install.md) | Syft (PATH / `tools.syftPath`、fork フラグ)、`@s2j/oss-notice`、レガシー onot、Feluda |
 | [docs/usage.md](docs/usage.md) | ホストの scripts と運用フロー |
 | [docs/layout.md](docs/layout.md) | リポジトリ構成、`dist/`、`presets/`、schema |
 | [docs/implementation.md](docs/implementation.md) | v1フェーズ別タスク ID (P0〜 P8、`packageOverrides`) |
@@ -325,18 +357,39 @@ Records of manual E2E and production host smoke tests can be found in [docs/test
 ### Project Structure
 
 <!-- 
-* `src/` — TypeScript CLI and pipeline implementation
+* `src/` — TypeScript CLI and pipeline implementation (resolves `tools.syftPath` in `lib/syft-path.ts`)
 * `presets/` — Presets included with npm
 * `schema/` — `ack.config.json` JSON Schema
 * `scripts/` — `test-doctor.sh`, distribution ZIP, etc.
 * `docs/` — Markdown documentation
+* `docs_mod/` (**[stein2nd/syft](https://github.com/stein2nd/syft)** side) — Documentation specific to this fork (to avoid mixing with the upstream README)
  -->
 
-* `src/` — TypeScript CLI とパイプライン実装
+* `src/` — TypeScript CLI とパイプライン実装 (`lib/syft-path.ts` で `tools.syftPath` 解決)
 * `presets/` — npm 同梱プリセット
 * `schema/` — `ack.config.json` JSON Schema
 * `scripts/` — `test-doctor.sh`、配布 zip 等
 * `docs/` — 仕様 Markdown
+* `docs_mod/` (**[stein2nd/syft](https://github.com/stein2nd/syft)** 側) — fork 下流専用ドキュメント (上流 README と混在させない)
+
+### Multi-root Workspaces with Syft Fork
+
+<!-- 
+In [s2j-acknowledgements.code-workspace](./s2j-acknowledgements.code-workspace), you can open **this repo + the adjacent `../syft` fork** (branch `s2j/notice-filesystem-enrichment`) at the same time (Assuming that `~/GitHub/s2j-acknowledgements` and `~/GitHub/syft` are located side by side). Please reopen this file via **File → Open Workspace from File…**. For host verification, build the fork into `bin/syft` and then set `tools.syftPath` to point to it.
+ -->
+
+[s2j-acknowledgements.code-workspace](./s2j-acknowledgements.code-workspace) で **本リポ + 隣の `../syft` fork** (ブランチ `s2j/notice-filesystem-enrichment`) を同時に開けます (`~/GitHub/s2j-acknowledgements` と `~/GitHub/syft` が並ぶ前提)。**File → Open Workspace from File…** でこのファイルを開き直してください。ホスト検証は fork を `bin/syft` にビルドしてから `tools.syftPath` で指します。
+
+<!-- 
+You can generate the Syft `docs_mod/` template as follows (run `npm install` and `lint:docs` in the `docs_mod` directory on your fork):
+ -->
+
+Syft の `docs_mod/` テンプレートは次で生成できます (fork 側で `npm install` / `lint:docs` は `docs_mod` 内):
+
+```zsh
+node scripts/bootstrap-syft-docs-mod.mjs
+# または SYFT_ROOT=~/GitHub/syft node scripts/bootstrap-syft-docs-mod.mjs
+```
 
 ### Setting Up Development Environment
 
@@ -434,11 +487,11 @@ We look forward to your contributions. Please follow the steps below.
 ## Acknowledgments
 
 <!-- 
-* Pipeline: [Syft](https://github.com/anchore/syft), [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice), and optionally [Feluda](https://github.com/LF-Engineering/feluda) (Legacy Notice is [ONOT](https://github.com/stein2nd/onot))
+* Pipeline: [Syft](https://github.com/anchore/syft), a fork of [stein2nd/syft](https://github.com/stein2nd/syft) for S2J hosts (Notice enrichment), [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice), optionally [Feluda](https://github.com/LF-Engineering/feluda) (legacy Notice is [ONOT](https://github.com/stein2nd/onot))
 * Reference for CLI and documentation structure: [S2J Docs Linter](https://github.com/stein2nd/docs-linter)
-* UI integration: [S2J About Window](https://github.com/stein2nd/s2j-about-window)
+* Display integration: [S2J About Window](https://github.com/stein2nd/s2j-about-window)
  -->
 
-* パイプライン: [Syft](https://github.com/anchore/syft)、[**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice)、任意で [Feluda](https://github.com/LF-Engineering/feluda) (レガシー Notice は [ONOT](https://github.com/stein2nd/onot))
+* パイプライン: [Syft](https://github.com/anchore/syft)、S2J ホスト向け [stein2nd/syft](https://github.com/stein2nd/syft) fork (Notice enrichment)、[**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice)、任意で [Feluda](https://github.com/LF-Engineering/feluda) (レガシー Notice は [ONOT](https://github.com/stein2nd/onot))
 * CLI、ドキュメント構成の参考: [S2J Docs Linter](https://github.com/stein2nd/docs-linter)
 * 表示連携: [S2J About Window](https://github.com/stein2nd/s2j-about-window)

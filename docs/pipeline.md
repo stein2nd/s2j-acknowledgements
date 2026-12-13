@@ -21,7 +21,16 @@ Syft / Feluda / onot を直列に実行するオーケストレーション仕�
 
 ## Syft `{@pipeline:s-syft}`
 
-### 入力 `{@pipeline:s-h003}`
+### 実行ファイルの解決 `{@pipeline:s-h003}`
+
+`tools.syftPath` を設定したのにファイルがない場合は PATH にフォールバックせず失敗します。実装: [`syft-path.ts`](../src/lib/syft-path.ts)。
+
+1. `tools.syftPath` — ホストルート相対または絶対パスで存在するファイル
+2. 未設定時は PATH 上の `syft` (`which("syft")`)
+
+`generate --dry-run` の `dry-run: syft commands` は **`syft` 固定のプレースホルダ** です (解決後パスは表示しません)。実バイナリは `doctor` の syft 行、または本実行の `--verbose` で確認します。
+
+### 入力 `{@pipeline:s-h004}`
 
 プリセットと設定に応じ、下記のいずれか (またはマージ) を渡します。
 
@@ -40,6 +49,20 @@ syft scan dir:{path} -o spdx-json={out} --exclude {pattern} ...
 ```
 
 `syft.extraArgs` は **追加** で後置します。マッピング実装は [decisions/003-spdx-merge-and-syft.md](./decisions/003-spdx-merge-and-syft.md) に固定します。
+
+プリセットデフォルトは **enrichment フラグなし** です (公式 [anchore/syft](https://github.com/anchore/syft) のみのホスト向け)。[stein2nd/syft](https://github.com/stein2nd/syft) fork `s2j/notice-filesystem-enrichment` を使うときは、ホストが **`tools.syftPath`** と **`syft.extraArgs`** を明示します (Ack は自動付与しない)。例:
+
+```json
+"tools": { "syftPath": "../syft/bin/syft" },
+"syft": {
+  "extraArgs": [
+    "--notice-filesystem-enrichment",
+    "--notice-filesystem-enrichment-copyright"
+  ]
+}
+```
+
+fork 側仕様・受け入れ: [docs_mod/decisions/001-notice-filesystem-enrichment.md](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md)。Ack の SPDX 前処理 (`packageOverrides` 等) は **Syft 出力の後** に変わらず適用します ([ADR-008](./decisions/008-spm-sbom-license-and-copyright.md) § fork enrichment)。
 
 ### SPDX マージ (v1) `{@pipeline:s-spdx-v1}`
 
@@ -68,7 +91,7 @@ syft scan dir:{path} -o spdx-json={out} --exclude {pattern} ...
 
 `composer.lock` のみを Syft 入力にする運用は **v1非対象** (将来 v1.1)。v1では `vendor/` ディレクトリスキャンを使います。
 
-### 出力 `{@pipeline:s-h006}`
+### 出力 `{@pipeline:s-h007}`
 
 * ファイル: `{workDir}/sbom.spdx.json` (ファイル名は設定で変更可)
 * 形式: **SPDX JSON** (`-o spdx-json=...`)
@@ -86,7 +109,7 @@ SPDX ドキュメント ID 等の細部は実装時に SPDX JSON 構造に合わ
 
 ## Feluda (任意) `{@pipeline:s-feluda}`
 
-### 目的 `{@pipeline:s-h009}`
+### 目的 `{@pipeline:s-h010}`
 
 * SPDX に欠けているライセンス ID の補完 (**前処理後の** `sbom.spdx.json` に対して in-place オーバーライト)
 * 監査モードでの警告 (CI ゲート用途)
@@ -98,7 +121,7 @@ SPDX ドキュメント ID 等の細部は実装時に SPDX JSON 構造に合わ
 * **macOS 実ホスト** ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 等): `init --preset macos-app` で Feluda 有効がデフォルト。[install.md](./install.md) で `feluda` を PATH に用意 → `doctor` で確認
 * 有効時のみ子プロセスを起動。失敗時は非ゼロ exit で終了 (設定で `feluda.strict` を将来追加可)
 
-### インストール `{@pipeline:s-h011}`
+### インストール `{@pipeline:s-h012}`
 
 brew 一択ではないため、[install.md](./install.md) のとおり `doctor` で検出のみ行います。
 
@@ -140,13 +163,13 @@ argv は onot と同型です (下記コマンド形)。
 
 ## onot `{@pipeline:s-onot}`
 
-### 入力 `{@pipeline:s-h015}`
+### 入力 `{@pipeline:s-h016}`
 
 * Syft (および Feluda 後) の SPDX JSON
 * `--config` で指定する **onot YAML** (`pipeline.onotConfig`、通常 `onot.yaml`)
 * ファイルが **ない** 場合: v1は **WARN を出し、`--config` なしで onot を試行** (失敗時は exit コードを子プロセスに従う)
 
-### 出力 `{@pipeline:s-h016}`
+### 出力 `{@pipeline:s-h017}`
 
 onot v1.2.x の `generate -o` は **ディレクトリ** です。配下に `OSS_Notice_*.md` が1件できます。CLI は最新の `.md` を `{output}` にコピーします。
 
@@ -164,7 +187,7 @@ onot generate -i {workDir}/sbom.spdx.json -f md --config {onotConfigPath} -o {wo
 
 onot は PyPI 製です。実行ファイルは **`{host}/venv/bin/onot` を優先** (なければ PATH)。構築は [install.md](./install.md) の `init` 手順が正本です。
 
-## 作業ディレクトリ `{@pipeline:s-h019}`
+## 作業ディレクトリ `{@pipeline:s-h020}`
 
 CLI は生成前に `workDir` を作成し、終了時に `--keep-intermediate` がない限り、中間ファイル削除を試みます (削除失敗は警告のみ)。
 
@@ -173,11 +196,11 @@ CLI は生成前に `workDir` を作成し、終了時に `--keep-intermediate` 
 | `build/oss-notice/` (設定 `workDir`) | 中間 SBOM、onot 出力 | **ignore 推奨** |
 | ホスト指定 `output` | 最終 `ACKNOWLEDGEMENTS.md` (onot `.md` のコピー先) | ホスト方針 (多くは commit) |
 
-## エラー処理 `{@pipeline:s-h020}`
+## エラー処理 `{@pipeline:s-h021}`
 
 | 状況 | 挙動 |
 | --- | --- |
-| 外部コマンドが見つからない | `doctor` と同様のメッセージを出し、exit `127` |
+| 外部コマンドが見つからない | `doctor` と同様のメッセージを出し、exit `127`。Syft は `tools.syftPath` 設定時は PATH にフォールバックしない |
 | Syft / onot が非ゼロ終了 | stderr を要約して伝播、exit コードは子プロセスに従う |
 | 出力先が既存ファイル | デフォルトは **オーバーライト** (生成物の性質上)。`--dry-run` 時は書かない |
 | ターゲット未解決 (`.app` 等) | 人間可読な解決手順を stderr に出し、exit `2` |

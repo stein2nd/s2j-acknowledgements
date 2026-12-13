@@ -1,10 +1,10 @@
 # S2J Acknowledgements - 実装状況
 
-最終更新: 2026-12-11
+最終更新: 2026-12-13
 
 索引は [specs.md](./specs.md) です。タスク ID の正本は [implementation.md](./implementation.md) です。
 
-**npm:** `@s2j/acknowledgements` **0.4.0** (`latest`、tag `v0.4.0`)
+**npm:** `@s2j/acknowledgements` **0.5.0** (tag `v0.5.0` 予定 / publish 後 `latest`)
 
 **v1到達 (2026-11-13):** `dir` 手動 E2E、npm 公開、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `init` / `doctor` / `generate` / Resources 同梱 / [S2J About Window](https://github.com/stein2nd/s2j-about-window) の License、Acknowledgements 表示まで確認 ([test-results.md](./test-results.md))。
 
@@ -123,7 +123,7 @@
 
 正本: [pipeline.md](./pipeline.md)、[decisions/003-spdx-merge-and-syft.md](./decisions/003-spdx-merge-and-syft.md)
 
-* [x] P4-01: Syft → SPDX JSON (複数 `dir:`、`scan.exclude`、`syft.extraArgs`)
+* [x] P4-01: Syft → SPDX JSON (`tools.syftPath` または PATH、`scan.exclude`、`syft.extraArgs`)
 * [x] P4-02: SPDX マージ (`name@version`)
 * [x] P4-03: Feluda `--sbom-input` / `--sbom-enriched` (`pipeline.feludaArgs` オーバーライト)
 * [x] P4-04: onot `generate` (md)、`-o` は `{workDir}/onot-notice/` ディレクトリ
@@ -137,7 +137,7 @@
 
 #### Test `{@status:s-test-4}`
 
-* [x] Vitest: `spdx-merge`、`spdx-anonymize`、`package-overrides`、`notice-document-name`、`project-yml-target`、`pipeline` dry-run、`workdir-cleanup`、`onot-output`
+* [x] Vitest: `spdx-merge`、`spdx-anonymize`、`package-overrides`、`notice-document-name`、`project-yml-target`、`syft-path`、`pipeline` dry-run、`workdir-cleanup`、`onot-output`
 * [x] onot あり E2E (`dir`): [e2e.md](./e2e.md)、記録 [test-results.md](./test-results.md) 2026-11-12
 
 ### Notice 製品名 Ref (P7 / ADR-007) `{@status:s-notice-ref-p7-adr-007}`
