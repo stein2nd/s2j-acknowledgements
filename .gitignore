@@ -26,7 +26,9 @@ logs/
 
 .idea/
 *.swp
-docs-linter.code-workspace
+
+# Cursor / VS Code workspace (local)
+*.code-workspace
 
 # Obsidian (vault-local editor state)
 .obsidian/
