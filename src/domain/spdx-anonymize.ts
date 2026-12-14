@@ -227,11 +227,38 @@ export type PrepareSpdxResult = {
   droppedNoticePackages: number;
   collapsedHostProductPackages: number;
   hostLicensePackagesPatched: number;
+  copyrightTextCollapsedRows: number;
   packageOverridesPatched: number;
   packageOverridesMatchedRules: number;
   packageOverrideWarnings: PackageOverrideWarning[];
   packageOverridesForceRuleIndices: number[];
 };
+
+/** Collapse multiline SPDX copyrightText for Markdown pipe tables (oss-notice). */
+export function collapseSpdxCopyrightTextForNoticeTables(doc: Record<string, unknown>): number {
+  const packages = doc.packages;
+  if (!Array.isArray(packages)) {
+    return 0;
+  }
+
+  let patched = 0;
+  for (const pkg of packages) {
+    if (!pkg || typeof pkg !== "object") continue;
+    const rec = pkg as Record<string, unknown>;
+    const raw = rec.copyrightText;
+    if (typeof raw !== "string" || !raw.includes("\n")) continue;
+    const collapsed = raw
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0)
+      .join("; ");
+    if (collapsed !== raw) {
+      rec.copyrightText = collapsed;
+      patched++;
+    }
+  }
+  return patched;
+}
 
 /** Internal SPDX document name when no product name is configured (onot: OSS Notice for host-sbom). */
 export const SPDX_GENERIC_DOCUMENT_NAME = "host-sbom";
@@ -283,12 +310,15 @@ export function prepareSpdxFile(
     skipProductDocumentName: options.documentName?.trim(),
   });
 
+  const copyrightTextCollapsedRows = collapseSpdxCopyrightTextForNoticeTables(anon);
+
   writeFileSync(filePath, `${JSON.stringify(anon, null, 2)}\n`, "utf8");
   return {
     droppedPathPackages,
     droppedNoticePackages,
     collapsedHostProductPackages,
     hostLicensePackagesPatched,
+    copyrightTextCollapsedRows,
     packageOverridesPatched: overrideResult.patchedRows,
     packageOverridesMatchedRules: overrideResult.matchedRules,
     packageOverrideWarnings: overrideResult.warnings,

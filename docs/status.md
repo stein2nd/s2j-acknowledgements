@@ -4,13 +4,15 @@
 
 索引は [specs.md](./specs.md) です。タスク ID の正本は [implementation.md](./implementation.md) です。
 
-**npm:** `@s2j/acknowledgements` **0.5.0** (tag `v0.5.0` 予定 / publish 後 `latest`)
+**npm:** `@s2j/acknowledgements` **0.5.1** (`latest`、tag `v0.5.1`)
 
 **v1到達 (2026-11-13):** `dir` 手動 E2E、npm 公開、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `init` / `doctor` / `generate` / Resources 同梱 / [S2J About Window](https://github.com/stein2nd/s2j-about-window) の License、Acknowledgements 表示まで確認 ([test-results.md](./test-results.md))。
 
 **ADR-007実ホスト (2026-12-10):** Cozy Brew で `noticeProductNameRef` (`xcodegen-display-name`) のみ — 見出し **OSS Notice for S2J Cozy Brew** ([test-results.md](./test-results.md) `Cozy Brew-notice-ref` 行、`@s2j/acknowledgements` **v0.3.1**)。
 
-**ADR-008 / P8 (2026-12-11):** 案 C `pipeline.packageOverrides` — **npm0.4.0**、Cozy Brew で **`textual@0.5.0`** P8-07/08受け入れ済み ([test-results.md](./test-results.md) `Cozy Brew-packageOverrides-p807` / `p808`、ホスト [記録](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md#p8-受け入れ-packageoverrides-cozy-ack-traces-package-overrides-p8))。
+**ADR-008 / P8 (2026-12-11):** 案 C `pipeline.packageOverrides` — **npm0.4.0**、Cozy Brew で **`textual@0.5.0`** P8-07/08受け入れ済み ([test-results.md](./test-results.md) `Cozy Brew-packageOverrides-p807` / `p808`、ホスト [記録](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md#p8-受け入れ-packageoverrides-cozy-ack-trace-s-p8-packageoverrides))。
+
+**ADR-008ホスト検証 (2026-12-13):** [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で上流 vs fork **Ack 成果物 A/B**、cataloger / `extraArgs` まで完了 ([ack-sbom-license-trace.md](./ack-sbom-license-trace.md))。**focus #8** — Ack **0.5.1** で Notice 表向け `copyrightText` 折りたたみ。**残:** fork 受け入れ、`textual` 案 C ([§ focus](#status-focus))。
 
 ## 仕様書 (参照元) `{@status:s-h001}`
 
@@ -19,6 +21,7 @@
 * [xcode-target-resolution.md](./xcode-target-resolution.md) — macOS `.app` 解決
 * [install.md](./install.md) — Syft / `@s2j/oss-notice` / レガシー onot / Feluda
 * [e2e.md](./e2e.md) / [test-results.md](./test-results.md) — 手動 E2E と記録
+* [ack-sbom-license-trace.md](./ack-sbom-license-trace.md) — macos-app ホスト検証索引 (Cozy Brew A/B、Notice Copyright 表)
 * [publish.md](./publish.md) — npm 公開手順
 * [decisions/](./decisions/) — ADR-001–004、**ADR-006**、**ADR-007**、**ADR-008** ([SPM SBOM License](./decisions/008-spm-sbom-license-and-copyright.md)、[packageOverrides schema](./decisions/008-package-overrides-schema.md))
 * [issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md) — P8振る舞い正本
@@ -238,6 +241,9 @@
 28. **0.3.1** — 済 (仕様、README 追随、Cozy Brew Ref 例、SPDX ホスト製品行の重複折りたたみ、tag `v0.3.1`)
 29. **ADR-007実ホスト** — 済 ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) `noticeProductNameRef`、見出し Display Name。[test-results.md](./test-results.md) 2026-12-10)
 30. **ADR-008P8** — **完了** (2026-12-11): npm **0.4.0**、Cozy Brew `textual@0.5.0` P8-07/08 ([test-results.md](./test-results.md))
+31. **0.5.0** — 済 (`tools.syftPath`、tag `v0.5.0`)
+32. **ADR-008ホスト検証** — **完了** (2026-12-13): Cozy Brew 上流 vs fork A/B、cataloger / extraArgs ([ack-sbom-license-trace.md](./ack-sbom-license-trace.md))
+33. **0.5.1** — 済 (Notice 表 `copyrightText` 折りたたみ、focus #8Ack 側、tag `v0.5.1`、npm `latest`)
 
 ## 連携待ち: oss-notice ADR-006フェーズ C (姉妹 CLI) `{@status:s-oss-notice-adr-006-c-cli}`
 
@@ -264,12 +270,19 @@ iOS の課題は **同じ Syft パイプライン上の Products パス差** で
 * CI: `assembleRelease` 後のパスを `ACK_*` 相当で明示するか
 * 別 ADR の要否と、第一ホスト候補
 
-## 次のアクション (推奨) `{@status:s-h026}`
+## フォーカス (優先実装・課題) `{@status:s-h026}`
+
+| # | 課題 | 状態 | メモ |
+| ---: | --- | --- | --- |
+| **8** | GPL 著作権ノイズ / `textual` 複合 SPDX / **Notice Copyright 列の表崩れ** | **P1 (一部完了)** | **ADR-008ホスト検証は完了**。fork: GPL 抽出厳格化 + `; ` 連結 (Syft 側)、Ack **0.5.1**: `collapseSpdxCopyrightTextForNoticeTables`。**残:** 案 C (`textual` → **MIT** 一語)、Cozy Brew で fork + **0.5.1** の `ack:generate` 受け入れ ([§ Copyright 列](./ack-sbom-license-trace.md#notice-components-表--copyright-列と-markdown-ack-sbom-license-trace-s-notice-copyright-markdown)) |
+
+## 次のアクション (推奨) `{@status:s-h027}`
 
 | 優先 | 内容 |
 | --- | --- |
-| **中** | **案 D** (`Package.resolved` ノイズ) — overrides と独立 ([ADR-008](./decisions/008-spm-sbom-license-and-copyright.md)) |
-| **中** | バケツ2残り (`swift-concurrency-extras` 等) の `packageOverrides` ルール追加 — SPM 更新時は `partial-1` で再 pin ([sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md) § P8) |
+| **高** | **focus #8残:** Cozy Brew で fork 再ビルド + Ack **0.5.1** の `ack:generate` 受け入れ、`textual` → **MIT** 一語 (案 C) |
+| **中** | **案 D** (`Package.resolved` ノイズ、バケツ3) — overrides と独立 ([ADR-008](./decisions/008-spm-sbom-license-and-copyright.md)) |
+| **低** | 上流 Syft のみホスト向け `packageOverrides` (fork 未使用時のバケツ2) — fork 本番では多くが Syft 先充足 ([Cozy Brew A/B](./ack-sbom-license-trace.md#上流-syft-vs-fork-cozy-brew-ab2026-12-13-ack-sbom-license-trace-s-upstream-vs-fork-ab)) |
 | **高** | **Issue #1 (Android 節):** `android-app` / Gradle preset の ADR とスパイク ([Backlog](#status-backlog-preset-android-app)) |
 | **高** | [oss-notice Issue #1](https://github.com/stein2nd/s2j-oss-notice/issues/1): `init --preset` + `sync:presets` (正本 **v0.2.1**)。[#2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) クローズ |
 | 中 | ホスト移行: 既存 onot ホストは `ack.config.json` に `"pipeline": { "engine": "onot" }` 明示 ( [CHANGELOG](../CHANGELOG.md) **v0.2.0** Breaking) |

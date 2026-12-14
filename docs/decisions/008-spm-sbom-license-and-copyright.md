@@ -181,7 +181,7 @@ jq '[.packages[] | .licenseDeclared
 * [x] **fork** Notice enrichment — Cozy Brew 横断 (2026-12-12): **P1** License ([fork test-results §P1-5](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/test-results.md#docs_mod_test-results-s-cozy-brew-p1-5))、**P2** Copyright (§ P2)、Ack × fork (§横断)
 * [x] Ack **`tools.syftPath`** — [`syft-path.ts`](../../src/lib/syft-path.ts) (fork [ADR-001 決定 #11](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md#001-notice-filesystem-enrichment-s-h001))
 
-### fork Notice filesystem enrichment (stein2nd/syft) `{@008-spm-sbom-license-and-copyright:s-fork-notice-enrichment}`
+### fork Notice filesystem enrichment (stein2nd/syft) `{@008-spm-sbom-license-and-copyright:s-h015}`
 
 **2026-12-13時点:** 上流 anchore/syft と `syft.extraArgs` (`--enrich all` 等) ではバケツ2を埋められない前提は維持。**下流** [stein2nd/syft](https://github.com/stein2nd/syft) ブランチ [`s2j/notice-filesystem-enrichment`](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment) で **catalog 後** の filesystem 補完 (License **フェーズ1**、Copyright **フェーズ2**、**デフォルト OFF**) が実装済みです ([fork ADR-001](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md)、[status](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/status.md))。
 
@@ -203,7 +203,7 @@ jq '[.packages[] | .licenseDeclared
 
 手順・実測: [sbom-license-copyright-trace.md](../sbom-license-copyright-trace.md) § fork、[integration/s2j-acknowledgements.md](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/integration/s2j-acknowledgements.md)。
 
-## 仮の決定方針 (S2J スタック、2026-12-13更新) `{@008-spm-sbom:s-h015}`
+## 仮の決定方針 (S2J スタック、2026-12-13更新) `{@008-spm-sbom:s-s2j}`
 
 本 ADR 全体は **提案 (ドラフト)** のままですが、**バケツ2** については fork 実装と [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 横断検証まで進んだため、S2J エコシステム内の **運用方針** をここに固定します。上流 anchore/syft への取り込み (fork P3) は未完了です。
 
@@ -220,7 +220,7 @@ jq '[.packages[] | .licenseDeclared
 
 **ホストが公式 Syft のみ使う場合:** `tools.syftPath` / fork 用 `extraArgs` を載せず、バケツ2は **2026-12-11以前と同様** (案 C/D、トレース)。fork を試す最小手順は [トレース § fork](../sbom-license-copyright-trace.md#fork-notice-enrichment-stein2ndsyft)。
 
-## 影響 `{@008-spm-sbom:s-h016}`
+## 影響 `{@008-spm-sbom:s-h017}`
 
 | 成果物 | 内容 |
 | --- | --- |
@@ -232,7 +232,7 @@ jq '[.packages[] | .licenseDeclared
 | oss-notice | 入力 SPDX 契約が変わらない限り変更不要 |
 | **fork (docs_mod)** | 挙動、CLI、受け入れは [ADR-001](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md)、[roadmap](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/implementation-roadmap.md)、[status](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/status.md) が正本 |
 
-## 関連 `{@008-spm-sbom:s-h017}`
+## 関連 `{@008-spm-sbom:s-h018}`
 
 * [FOSSA: license scanners](https://fossa.com/blog/how-open-source-license-scanners-work/) (一般論)
 * [anchore/syft](https://github.com/anchore/syft) (上流) / [stein2nd/syft `s2j/notice-filesystem-enrichment`](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment) (S2J fork)

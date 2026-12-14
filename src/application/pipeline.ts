@@ -201,7 +201,7 @@ export function runPipeline(options: PipelineOptions): number {
   }
   if (options.verbose) {
     console.error(
-      `verbose: SPDX prepared (${plan.sbomPath}, collapsed ${spdxPrep.collapsedHostProductPackages} host dup(s), dropped ${spdxPrep.droppedPathPackages} path-like, ${spdxPrep.droppedNoticePackages} notice-denylist, host license patched ${spdxPrep.hostLicensePackagesPatched} package(s))`,
+      `verbose: SPDX prepared (${plan.sbomPath}, collapsed ${spdxPrep.collapsedHostProductPackages} host dup(s), dropped ${spdxPrep.droppedPathPackages} path-like, ${spdxPrep.droppedNoticePackages} notice-denylist, host license patched ${spdxPrep.hostLicensePackagesPatched} package(s), copyright collapsed ${spdxPrep.copyrightTextCollapsedRows} row(s))`,
     );
   } else {
     if (spdxPrep.droppedPathPackages > 0) {

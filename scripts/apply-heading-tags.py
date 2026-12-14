@@ -29,6 +29,7 @@ TARGETS = [
     "docs/decisions/008-package-overrides-schema.md",
     "docs/decisions/008-spm-sbom-license-and-copyright.md",
     "docs/decisions/README.md",
+    "docs/ack-sbom-license-trace.md",
     "docs/cli.md",
     "docs/config-schema.md",
     "docs/domain.md",

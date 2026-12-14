@@ -2,6 +2,17 @@
 
 ## unreleased
 
+## 0.5.1 - 2026-12-14
+
+### Added
+
+* **Notice 表 (focus #8):** `collapseSpdxCopyrightTextForNoticeTables` — SPDX 前処理8、`packageOverrides` の後、Feluda/oss-notice の直前で `packages[].copyrightText` の改行を **`; `** に折りたたみ (Components パイプ表のセル分裂対策)。`PrepareSpdxResult.copyrightTextCollapsedRows`、`generate --verbose` に `copyright collapsed N row(s)`
+* **テスト:** Vitest — multiline `copyrightText` の折りたたみ ([`spdx-anonymize.test.ts`](./src/domain/spdx-anonymize.test.ts))
+
+### Changed
+
+* **docs:** [pipeline.md](./docs/pipeline.md) § SPDX 前処理8、[ack-sbom-license-trace.md](./docs/ack-sbom-license-trace.md) §二層、focus #8対応表、[status.md](./docs/status.md) focus **#8** (GPL/表崩れは [stein2nd/syft](https://github.com/stein2nd/syft) fork と Ack の二層。案 C `textual`→ MIT は未)
+
 ## 0.5.0 - 2026-12-13
 
 ### Added

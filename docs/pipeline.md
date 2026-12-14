@@ -88,6 +88,7 @@ fork 側仕様・受け入れ: [docs_mod/decisions/001-notice-filesystem-enrichm
    5. **Notice denylist**: `pipeline.noticeDenylist[]` の glob に一致する `name` を削除 (CI Action 等、配布物に含めないコンポーネント)。`macos-app` デフォルト: `actions/*` / `codecov/*` / `maxim-lobanov/*`
    6. **ホスト License** (デフォルト ON): Syft の `.app` 行は `licenseDeclared` が空になりやすい。手順3で製品名にそろえた `packages[].name` に、`pipeline.applyHostPackageLicense` が `true` のとき `pipeline.hostPackageJson` (デフォルト `package.json`) の `license`、または `pipeline.hostPackageLicense` 明示値を Feluda / onot の前に反映
    7. **packageOverrides** (任意): `pipeline.packageOverrides[]` で `name` + `versionInfo` 一致行の `licenseDeclared` / `copyrightText` を監査値で補完。適用は手順5 **denylist 除去後**、手順6 **後** (製品 `documentName` 行はスキップ)。`doctor` は schema / 重複キー、`generate` 本実行は未マッチを WARN ([issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md))
+   8. **Notice 表向け Copyright 整形**: `collapseSpdxCopyrightTextForNoticeTables` — `packages[].copyrightText` 内の改行を **`; `** に折りたたみ (GitHub 風パイプ表はセル内 `\n` で行が分裂するため)。**Feluda / oss-notice の直前** (手順7の後)。`generate --verbose` に `copyright collapsed N row(s)`。Syft 上流/fork の差し替えに依存しない ([ack-sbom-license-trace.md](./ack-sbom-license-trace.md) §二層)
 
 `composer.lock` のみを Syft 入力にする運用は **v1非対象** (将来 v1.1)。v1では `vendor/` ディレクトリスキャンを使います。
 

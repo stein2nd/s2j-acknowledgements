@@ -168,6 +168,30 @@ describe("spdx-anonymize", () => {
     expect(doc.packages[0].licenseDeclared).toBe("MIT");
   });
 
+  it("prepareSpdxFile collapses multiline copyrightText for Notice tables", () => {
+    const hostRoot = mkdtempSync(join(tmpdir(), "spdx-copyright-"));
+    const path = join(hostRoot, "sbom.spdx.json");
+    writeFileSync(
+      path,
+      `${JSON.stringify({
+        name: "merged-sbom",
+        packages: [
+          {
+            name: "swiftui-math",
+            versionInfo: "0.1.0",
+            copyrightText: "Copyright (c) 2026 A\nCopyright (c) 2023 B",
+          },
+        ],
+      })}\n`,
+    );
+    const result = prepareSpdxFile(path, { hostRoot, targets: [] }, { documentName: "MyApp" });
+    expect(result.copyrightTextCollapsedRows).toBe(1);
+    const doc = JSON.parse(readFileSync(path, "utf8")) as {
+      packages: { copyrightText: string }[];
+    };
+    expect(doc.packages[0].copyrightText).toBe("Copyright (c) 2026 A; Copyright (c) 2023 B");
+  });
+
   it("prepareSpdxFile keeps host-sbom without documentName", () => {
     const hostRoot = mkdtempSync(join(tmpdir(), "spdx-doc-"));
     const path = join(hostRoot, "sbom.spdx.json");
