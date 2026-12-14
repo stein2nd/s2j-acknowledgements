@@ -13,6 +13,10 @@
 
 * **docs:** [pipeline.md](./docs/pipeline.md) § SPDX 前処理8、[ack-sbom-license-trace.md](./docs/ack-sbom-license-trace.md) §二層、focus #8対応表、[status.md](./docs/status.md) focus **#8** (GPL/表崩れは [stein2nd/syft](https://github.com/stein2nd/syft) fork と Ack の二層。案 C `textual`→ MIT は未)
 
+### Verified
+
+* **Cozy Brew (macos-app):** fork Syft + **v0.5.1** 再 `generate` — Notice Components の **Copyright 列パイプ表分裂を解消** (`swiftui-math` は `; ` 1セル、`textual` は期待どおり)。`s2j-*` は **1行/パッケージ** だが Copyright 文言は FSF + GPL プレースホルダ ([ack-sbom-license-trace.md](./docs/ack-sbom-license-trace.md#ack-051--fork--notice-表-focus-8-再生成-2026-12-14-ack-sbom-license-trace-s-ack-051-focus8)、[test-results.md](./docs/test-results.md) `Cozy Brew-focus8-notice-copyright-051`)
+
 ## 0.5.0 - 2026-12-13
 
 ### Added

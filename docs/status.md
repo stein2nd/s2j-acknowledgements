@@ -12,7 +12,7 @@
 
 **ADR-008 / P8 (2026-12-11):** 案 C `pipeline.packageOverrides` — **npm0.4.0**、Cozy Brew で **`textual@0.5.0`** P8-07/08受け入れ済み ([test-results.md](./test-results.md) `Cozy Brew-packageOverrides-p807` / `p808`、ホスト [記録](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md#p8-受け入れ-packageoverrides-cozy-ack-trace-s-p8-packageoverrides))。
 
-**ADR-008ホスト検証 (2026-12-13):** [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で上流 vs fork **Ack 成果物 A/B**、cataloger / `extraArgs` まで完了 ([ack-sbom-license-trace.md](./ack-sbom-license-trace.md))。**focus #8** — Ack **0.5.1** で Notice 表向け `copyrightText` 折りたたみ。**残:** fork 受け入れ、`textual` 案 C ([§ focus](#status-focus))。
+**ADR-008ホスト検証 (2026-12-13):** [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で上流 vs fork **Ack 成果物 A/B**、cataloger / `extraArgs` まで完了 ([ack-sbom-license-trace.md](./ack-sbom-license-trace.md))。**focus #8 (2026-12-14):** fork + Ack **0.5.1** で Notice **Copyright 列の表分裂は解消** ([§ 再生成](./ack-sbom-license-trace.md#ack-051--fork--notice-表-focus-8-再生成-2026-12-14-acksbom-license-trace-s-ack-051-focus8))。**残:** `s2j-*` Copyright 文言、`textual` → **MIT** 一語 (案 C)。
 
 ## 仕様書 (参照元) `{@status:s-h001}`
 
@@ -274,13 +274,13 @@ iOS の課題は **同じ Syft パイプライン上の Products パス差** で
 
 | # | 課題 | 状態 | メモ |
 | ---: | --- | --- | --- |
-| **8** | GPL 著作権ノイズ / `textual` 複合 SPDX / **Notice Copyright 列の表崩れ** | **P1 (一部完了)** | **ADR-008ホスト検証は完了**。fork: GPL 抽出厳格化 + `; ` 連結 (Syft 側)、Ack **0.5.1**: `collapseSpdxCopyrightTextForNoticeTables`。**残:** 案 C (`textual` → **MIT** 一語)、Cozy Brew で fork + **0.5.1** の `ack:generate` 受け入れ ([§ Copyright 列](./ack-sbom-license-trace.md#notice-components-表--copyright-列と-markdown-ack-sbom-license-trace-s-notice-copyright-markdown)) |
+| **8** | GPL 著作権 **文言** / `textual` 複合 SPDX / ~~Notice Copyright 列の表分裂~~ | **P1 (表分裂は完了)** | **表分裂:** Cozy Brew **2026-12-14** fork + **0.5.1** 受け入れ済 ([§ 再生成](./ack-sbom-license-trace.md#ack-051--fork--notice-表-focus-8-再生成-2026-12-14-acksbom-license-trace-s-ack-051-focus8))。**残:** `s2j-*` を FSF/プレースホルダ以外に (fork / overrides)、案 C (`textual` → **MIT** 一語) |
 
 ## 次のアクション (推奨) `{@status:s-h027}`
 
 | 優先 | 内容 |
 | --- | --- |
-| **高** | **focus #8残:** Cozy Brew で fork 再ビルド + Ack **0.5.1** の `ack:generate` 受け入れ、`textual` → **MIT** 一語 (案 C) |
+| **高** | **focus #8残:** `s2j-*` Copyright 文言 (fork / 案 C)、`textual` → **MIT** 一語 (案 C) |
 | **中** | **案 D** (`Package.resolved` ノイズ、バケツ3) — overrides と独立 ([ADR-008](./decisions/008-spm-sbom-license-and-copyright.md)) |
 | **低** | 上流 Syft のみホスト向け `packageOverrides` (fork 未使用時のバケツ2) — fork 本番では多くが Syft 先充足 ([Cozy Brew A/B](./ack-sbom-license-trace.md#上流-syft-vs-fork-cozy-brew-ab2026-12-13-ack-sbom-license-trace-s-upstream-vs-fork-ab)) |
 | **高** | **Issue #1 (Android 節):** `android-app` / Gradle preset の ADR とスパイク ([Backlog](#status-backlog-preset-android-app)) |

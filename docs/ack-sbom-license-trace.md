@@ -25,11 +25,25 @@ Ack リポジトリ側の **検証記録の入口** です。CLI 手順・用語
 
 **ADR-008:** 上流 cataloger / `extraArgs` A/B と fork 横断の **ホスト検証は完了** ([ホスト checklist](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md#検証チェックリスト-adr-008--cozy-brew-ホスト完了-ack-sbom-license-trace-s-adr008-checklist))。anchore への fork 取り込みのみ未完了 (fork P3)。
 
+## Ack **0.5.1** + fork — Notice 表 focus #8再生成 (2026-12-14) `{@ack-sbom-license-trace:s-ack-051-focus8}`
+
+[Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で **fork Syft** (`build:go` 後) + `@s2j/acknowledgements` **v0.5.1** の `generate --verbose` を再実行した記録です ([ホスト正本 § focus #8 再生成](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md#ack-v051--notice-表-focus-8-再生成-2026-12-14-ack-sbom-license-trace-s-ack-051-focus8))。
+
+| 項目 | 結果 |
+| --- | --- |
+| verbose | `copyright collapsed 0 row(s)` (fork が `swiftui-math` 等をすでに `; ` 1行化。Ack 折りたたみは他経路の multiline 用の保険) |
+| **Copyright 列 (パイプ表)** | **分裂解消**。24行 Components が **1パッケージ = 1物理行** |
+| `swiftui-math@0.1.0` | **1セル** (`Guille Gonzalez; SwiftMath; iosMath`) |
+| `textual@0.5.0` | License **据え置き** `MIT AND LicenseRef-…`、Copyright Guille Gonzalez |
+| `s2j-*` (GPL) | **1行/パッケージ**。セル内は FSF + GPL テンプレ `Copyright (C) <year> <name of author>` (**文言の監査** は未) |
+
+**残 (focus #8続き):** `s2j-*` Copyright を製品著者にそろえる (fork 抽出 or **案 C**)。`textual` を **MIT** 一語にするかは **案 C** / override 監査。
+
 ## 二層 (SPDX 品質 vs Notice 表) `{@ack-sbom-license-trace:s-two-layer}`
 
 | 層 | 担当 | 目的 |
 | --- | --- | --- |
-| **1. Syft (fork)** | [stein2nd/syft](https://github.com/stein2nd/syft) `noticeenrichment` | SPDX `copyrightText` の **内容** — GPL 本文断片を載せない、正当な複数通知は **`; `** で1フィールド化 (unreleased) |
+| **1. Syft (fork)** | [stein2nd/syft](https://github.com/stein2nd/syft) `noticeenrichment` | SPDX `copyrightText` の **内容** — `looksLikeCopyrightLine` 厳格化、複数通知は **`; `** で1フィールド化 (Cozy Brew **2026-12-14** 再生成で利用) |
 | **2. Ack** | `prepareSpdxFile` → oss-notice | Notice 用 Markdown への **最終整形** — 残った `\n` を **`; `** に折りたたみ (`collapseSpdxCopyrightTextForNoticeTables`、**npm0.5.1**)。上流 vs fork の Syft 差し替えに依存しない |
 
 * **Syft だけ** だと GPL ノイズは減るが、fork が `\n` で連結する経路や他ツール由来の multiline では表が壊れ得る。
@@ -40,12 +54,9 @@ Ack リポジトリ側の **検証記録の入口** です。CLI 手順・用語
 
 oss-notice が入力 SPDX をそのまま Components 表に写す。**GitHub 風パイプ表** では **セル内の改行 (`\n`) が新しい表行** になるため、プレビューで Copyright の続きが **Name 列** に見える。
 
-### 再現例 (fork 生成、2026-12-13) `{@ack-sbom-license-trace:s-fork}`
+### 過去の再現例 (2026-12-13A/B、**表分裂は2026-12-14に解消**) `{@ack-sbom-license-trace:s-fork}`
 
-1. **GPL `s2j-*` 行:** fork の `--notice-filesystem-enrichment-copyright` が LICENSE から **GPL 本文断片** を `copyrightText` に載せ、複数行になる。
-2. **`swiftui-math`:** 複数の `Copyright (c) …` 行が **改行連結** される。
-
-ソースの SPDX 上は1セル相当でも、**素の Markdown では表が壊れます** (About ウィンドウ等のレンダラでも同様になりえる)。
+当時は fork の enrichment が GPL 本文断片や `swiftui-math` の **改行連結** により、**パイプ表の Copyright 列が物理行に分裂**していました。**npm v0.5.1** + fork 側 **`; ` 連結 / 抽出厳格化** 後の受け入れは [§ 再生成](#ack-051--fork--notice-表-focus-8-再生成-2026-12-14-ack-sbom-license-trace-s-ack-051-focus8) を参照。
 
 ### 対策と focus #8 `{@ack-sbom-license-trace:s-h005}`
 
@@ -53,9 +64,9 @@ oss-notice が入力 SPDX をそのまま Components 表に写す。**GitHub 風
 
 | focus #8要素 | 実装先 | 状態 (2026-12-14) |
 | --- | --- | --- |
-| GPL 著作権ノイズ | **fork** (`looksLikeCopyrightLine` 厳格化) | 実装済 (fork unreleased、`build:go` 後に再生成) |
-| 複数 Copyright / `swiftui-math` 型 | **fork** (`; ` 連結) **+** **Ack** (改行折りたたみ) | fork unreleased + Ack **0.5.1** |
-| Notice 表の multiline | **Ack** (`collapseSpdxCopyrightTextForNoticeTables`) | 実装済 (手順は [pipeline.md](./pipeline.md) § SPDX 前処理8) |
+| GPL 著作権ノイズ (本文断片) | **fork** (`looksLikeCopyrightLine` 厳格化) | **改善** (FSF + GPL テンプレートは残る → 文言は次ステップ) |
+| 複数 Copyright / `swiftui-math` 型 | **fork** (`; ` 連結) **+** **Ack** (改行折りたたみ) | **Cozy Brew 受け入れ済** |
+| Notice 表の multiline / **分裂** | **Ack** + fork | **解消** ([§ 再生成](#ack-051--fork--notice-表-focus-8-再生成-2026-12-14-acksbom-license-trace-s-ack-051-focus8)) |
 | `textual` → **MIT** 一語 | **案 C** (`packageOverrides`) | **未** (fork は複合 SPDX を保持) |
 | バケツ3ノイズ | **案 D** | 検討中 |
 
