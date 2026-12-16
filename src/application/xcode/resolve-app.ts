@@ -5,7 +5,11 @@ import { runCommand, which } from "../../adapters/exec.js";
 import type { XcodeConfig } from "../../domain/ack-config.js";
 import type { XcodeAppPreset } from "../../domain/presets.js";
 import { derivedDataProjectToken, findXcodeProject } from "./project-discovery.js";
-import { findAppsInDerivedData, pickSingleApp } from "./derived-data.js";
+import {
+  derivedDataRootFromAppPath,
+  findAppsInDerivedData,
+  pickSingleApp,
+} from "./derived-data.js";
 import { appPathFromBuildSettings, parseBuildSettings } from "./parse-build-settings.js";
 
 export type AppResolveResult =
@@ -66,7 +70,7 @@ export function resolveMacAppPath(
       ok: true,
       appPath: absolutePath,
       method: "explicit",
-      derivedDataFolder: derivedDataFolderFromPath(absolutePath),
+      derivedDataFolder: derivedDataRootFromAppPath(absolutePath) ?? undefined,
     };
   }
 
@@ -95,7 +99,7 @@ export function resolveMacAppPath(
           ok: true,
           appPath: built,
           method: "xcodebuild",
-          derivedDataFolder: derivedDataFolderFromPath(built),
+          derivedDataFolder: derivedDataRootFromAppPath(built) ?? undefined,
         };
       }
       attempts.push("xcodebuild: BUILT_PRODUCTS_DIR path missing or not on disk");
@@ -124,7 +128,7 @@ export function resolveMacAppPath(
         ok: true,
         appPath: picked.path,
         method: "derived-data",
-        derivedDataFolder: derivedDataFolderFromPath(picked.path),
+        derivedDataFolder: derivedDataRootFromAppPath(picked.path) ?? undefined,
       };
     }
     attempts.push(picked.message);
@@ -137,13 +141,6 @@ export function resolveMacAppPath(
     message: formatResolveFailure(attempts, preset, configuration),
     attempts,
   };
-}
-
-function derivedDataFolderFromPath(appPath: string): string | undefined {
-  const parts = appPath.split("/");
-  const idx = parts.indexOf("DerivedData");
-  if (idx < 0 || idx + 2 >= parts.length) return undefined;
-  return parts.slice(0, idx + 2).join("/");
 }
 
 export function formatResolveFailure(

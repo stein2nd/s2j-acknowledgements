@@ -100,7 +100,7 @@ fork 側仕様・受け入れ: [docs_mod/decisions/001-notice-filesystem-enrichm
 ### macOS アプリケーション向け注意 (Cozy Brew) `{@pipeline:s-macos-cozy-brew}`
 
 `.app` 単体の Syft スキャンだけではパッケージ数が不足し得ます。
-`macos-app` / `ios-app` では `xcode.merge` により `.app` と SPM checkouts を **2対象スキャン → マージ** します ([presets.md](./presets.md))。
+`macos-app` / `ios-app` では `xcode.merge` により `.app` と SPM checkouts を **2対象スキャン → マージ** します ([presets.md](./presets.md))。checkouts パスは解決済み `.app` から DerivedData ルートを推定します (デフォルト `~/Library/…/DerivedData/<hash>` とリポ内 `build/DerivedData` の両方 — [xcode-target-resolution.md](./xcode-target-resolution.md) § DerivedData ルート / SPM checkouts)。
 
 `.app` 単体行を Notice の Components に残す手順は、上記 **SPDX 前処理** の「`.app` 製品行の保持」を正本とします (製品名が generic のまま、または `{SCAN:app}` にリネームできない場合は、製品行が除去されやすいです — [config-schema.md](./config-schema.md) § Notice 製品名)。
 

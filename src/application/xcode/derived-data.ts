@@ -11,11 +11,24 @@ export function derivedDataRoot(): string {
   return join(homedir(), "Library/Developer/Xcode/DerivedData");
 }
 
+/**
+ * DerivedData ルート（`SourcePackages/checkouts` の親）を `.app` 絶対パスから求める。
+ *
+ * - 既定 Xcode: `…/DerivedData/<hash>/Build/Products/…/App.app` → `…/DerivedData/<hash>`
+ * - リポ内 build: `…/build/DerivedData/Build/Products/…/App.app` → `…/build/DerivedData`
+ */
 export function derivedDataRootFromAppPath(appPath: string): string | null {
   const parts = appPath.split("/");
   const idx = parts.indexOf("DerivedData");
-  if (idx < 0 || idx + 2 >= parts.length) return null;
-  return parts.slice(0, idx + 2).join("/");
+  if (idx < 0 || idx + 1 >= parts.length) return null;
+  const after = parts[idx + 1];
+  if (after === "Build") {
+    return parts.slice(0, idx + 1).join("/");
+  }
+  if (idx + 2 < parts.length) {
+    return parts.slice(0, idx + 2).join("/");
+  }
+  return parts.slice(0, idx + 1).join("/");
 }
 
 export function findAppsInDerivedData(options: {

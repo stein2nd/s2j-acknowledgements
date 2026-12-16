@@ -1,10 +1,10 @@
 # S2J Acknowledgements - 実装状況
 
-最終更新: 2026-12-13
+最終更新: 2026-12-16
 
 索引は [specs.md](./specs.md) です。タスク ID の正本は [implementation.md](./implementation.md) です。
 
-**npm:** `@s2j/acknowledgements` **0.5.1** (`latest`、tag `v0.5.1`)
+**npm:** `@s2j/acknowledgements` **0.5.2** (`latest`、tag `v0.5.2`)
 
 **v1到達 (2026-11-13):** `dir` 手動 E2E、npm 公開、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `init` / `doctor` / `generate` / Resources 同梱 / [S2J About Window](https://github.com/stein2nd/s2j-about-window) の License、Acknowledgements 表示まで確認 ([test-results.md](./test-results.md))。
 
@@ -243,7 +243,8 @@
 30. **ADR-008P8** — **完了** (2026-12-11): npm **0.4.0**、Cozy Brew `textual@0.5.0` P8-07/08 ([test-results.md](./test-results.md))
 31. **0.5.0** — 済 (`tools.syftPath`、tag `v0.5.0`)
 32. **ADR-008ホスト検証** — **完了** (2026-12-13): Cozy Brew 上流 vs fork A/B、cataloger / extraArgs ([ack-sbom-license-trace.md](./ack-sbom-license-trace.md))
-33. **0.5.1** — 済 (Notice 表 `copyrightText` 折りたたみ、focus #8Ack 側、tag `v0.5.1`、npm `latest`)
+33. **0.5.1** — 済 (Notice 表 `copyrightText` 折りたたみ、focus #8Ack 側、tag `v0.5.1`)
+34. **0.5.2** — 済 (リポ内 `build/DerivedData` から `spm-checkouts` 推定、tag `v0.5.2`、npm `latest`)
 
 ## 連携待ち: oss-notice ADR-006フェーズ C (姉妹 CLI) `{@status:s-oss-notice-adr-006-c-cli}`
 

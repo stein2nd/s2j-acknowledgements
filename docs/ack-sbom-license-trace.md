@@ -35,7 +35,7 @@ Ack リポジトリ側の **検証記録の入口** です。CLI 手順・用語
 | **Copyright 列 (パイプ表)** | **分裂解消**。24行 Components が **1パッケージ = 1物理行** |
 | `swiftui-math@0.1.0` | **1セル** (`Guille Gonzalez; SwiftMath; iosMath`) |
 | `textual@0.5.0` | License **据え置き** `MIT AND LicenseRef-…`、Copyright Guille Gonzalez |
-| `s2j-*` (GPL) | **1行/パッケージ**。セル内は FSF + GPL テンプレ `Copyright (C) <year> <name of author>` (**文言の監査** は未) |
+| `s2j-*` (GPL) | **1行/パッケージ**。セル内は FSF + GPL テンプレート `Copyright (C) <year> <name of author>` (**文言の監査** は未) |
 
 **残 (focus #8続き):** `s2j-*` Copyright を製品著者にそろえる (fork 抽出 or **案 C**)。`textual` を **MIT** 一語にするかは **案 C** / override 監査。
 

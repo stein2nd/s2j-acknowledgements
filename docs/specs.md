@@ -76,7 +76,7 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | [config-schema.md](./config-schema.md) | `ack.config.json` と共有 `onot.yaml` |
 | [presets.md](./presets.md) | `macos-app` / `ios-app` / `wordpress` / `dir` |
 | [ios-app-preset.md](./ios-app-preset.md) | `ios-app` 実装手順 (Issue #1) |
-| [xcode-target-resolution.md](./xcode-target-resolution.md) | Release `.app` の解決順序 |
+| [xcode-target-resolution.md](./xcode-target-resolution.md) | Release `.app` の解決順序、DerivedData ルート、`spm-checkouts` |
 | [install.md](./install.md) | 外部ツールの前提インストール |
 | [usage.md](./usage.md) | ホストプロジェクトからの呼び出し |
 | [layout.md](./layout.md) | リポジトリ構成、`bin`、プリセット配置 |

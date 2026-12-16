@@ -91,17 +91,30 @@ mdfind 'kMDItemFSName == "CozyBrewApp.app"'
 単独では **古いビルド** を拾うため、パスに `Build/Products/Release` を含むものに限定します。
 v1では DerivedData glob が十分なら **未実装でもよい** とします。
 
+## DerivedData ルートの推定 (`.app` から) `{@xcode-target-resolution:s-derived-data-root}`
+
+`.app` の絶対パスに `DerivedData` が含まれる場合、**`SourcePackages/checkouts` の親** を [`derivedDataRootFromAppPath`](../src/application/xcode/derived-data.ts) で求めます。`resolveMacAppPath` 成功時の `derivedDataFolder` と、`spm-checkouts` 解決の入力に **共通** です ([`resolve-spm.ts`](../src/application/xcode/resolve-spm.ts))。
+
+| レイアウト | `.app` 例 (概念) | 返すルート |
+| --- | --- | --- |
+| デフォルト Xcode | `…/DerivedData/<hash>/Build/Products/Release/App.app` | `…/DerivedData/<hash>` |
+| リポ内 `build/DerivedData` | `…/build/DerivedData/Build/Products/Release/App.app` | `…/build/DerivedData` |
+
+`DerivedData` の直後が `Build` のときは **`<hash>` ではなく `DerivedData` ディレクトリ自身** をルートとみなします (v0.5.1以前は `…/DerivedData/Build` となり、checkouts 未検出 → `.build/checkouts` フォールバックしうる。**npm v0.5.2** で修正)。
+
+`DerivedData` を含まない明示 `.app` では `null` となり、下記 SPM 解決は環境変数 / `.build` のみが手がかりになります。
+
 ## SPM checkouts パス (マージ用) `{@xcode-target-resolution:s-spm-checkouts}`
 
-`.app` 解決と独立に、`spm-checkouts` マージ用ディレクトリを探します。
+`xcode.merge` に `spm-checkouts` がある場合、[`resolveScanTargets`](../src/application/scan-targets.ts) は **解決済み `.app` パス** から [DerivedData ルート](#deriveddata-ルートの推定-app-から-xcode-target-resolutions-derived-data-root) を推定し、次の順でディレクトリを探します。
 
-### 優先 `{@xcode-target-resolution:s-h013}`
+| 順位 | パス |
+| ---: | --- |
+| 1 | `{derivedDataRoot}/SourcePackages/checkouts` |
+| 2 | 環境変数 `ACK_SPM_CHECKOUTS` (絶対パス、存在時) |
+| 3 | `{hostRoot}/.build/checkouts` (SwiftPM ローカルビルド) |
 
-DerivedData フォルダー内: `.../SourcePackages/checkouts`
-
-### フォールバック `{@xcode-target-resolution:s-h014}`
-
-リポジトリ内 `.build/checkouts` (SwiftPM ローカルビルド): 存在すれば追加スキャン。
+いずれもない場合は stderr に **WARN** し、`spm-checkouts` スキャンをスキップします (`.app` のみのマージ)。`generate --verbose` の `syft scan dir:…` 行が実際の scan 先の正本です。
 
 ## `project.yml` 手がかり `{@xcode-target-resolution:s-project-yml}`
 

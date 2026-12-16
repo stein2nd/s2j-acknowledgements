@@ -61,6 +61,7 @@ resolveScanTargets
 * `ios-app` defaults で `configuration: "Release-iphonesimulator"` を正とする。
 * glob ロジック自体は **変更不要**。
 * **`configuration === "Release"` の救済フォールバックは v0.1.19では入れない**。
+* **`derivedDataRootFromAppPath`:** `macos-app` と共有。リポ内 `build/DerivedData/Build/Products/…/*.app` でも checkouts 親を正しく推定 (**npm v0.5.2** — [xcode-target-resolution.md](./xcode-target-resolution.md) § DerivedData ルート)。
 
 ### 2. `xcode.sdk` と `xcodebuild -showBuildSettings` `{@ios-app-preset:s2}`
 

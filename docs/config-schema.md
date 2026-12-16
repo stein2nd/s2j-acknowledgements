@@ -47,7 +47,7 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 | `xcode.sdk` | string | いいえ | `ios-app` のみ `-showBuildSettings` に使用 (`macos-app` では無視、`doctor` WARN)。例 `iphonesimulator` / `iphoneos`。[ADR004](./decisions/004-ios-app-preset.md) |
 | `xcode.appPath` | string | いいえ | `.app` 明示 (CI)。設定時は自動探索より優先 |
 | `xcode.productName` | string | いいえ | DerivedData / `xcodebuild` 解決の `.app` 名 (`CozyBrewApp.app`)。**見出し** の優先順は [ADR-007](./decisions/007-notice-product-name-resolution.md) (Ref 未設定時は `.app` を除いた stem) |
-| `xcode.merge` | string[] | いいえ | デフォルト `["app", "spm-checkouts"]` (`macos-app`) |
+| `xcode.merge` | string[] | いいえ | デフォルト `["app", "spm-checkouts"]` (`macos-app`)。`spm-checkouts` のパス規則は [xcode-target-resolution.md](./xcode-target-resolution.md) § SPM checkouts |
 | `pipeline` | object | いいえ | パイプライン制御 |
 | `pipeline.feluda` | boolean | いいえ | プリセットデフォルト: `macos-app` / `wordpress` `true`、`dir` `false` |
 | `pipeline.feludaArgs` | string[] | いいえ | Feluda 引数。`{sbom}` はマージ後 SBOM パス。未指定時は `--sbom-input` / `--sbom-enriched` |

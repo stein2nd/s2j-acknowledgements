@@ -2,6 +2,23 @@
 
 ## unreleased
 
+## 0.5.2 - 2026-12-16
+
+### Fixed
+
+* **Xcode `spm-checkouts`:** `derivedDataRootFromAppPath` ([`derived-data.ts`](./src/application/xcode/derived-data.ts)) — リポ内 `build/DerivedData/Build/Products/…/*.app` から `…/build/DerivedData` を返す (従来は `…/DerivedData/Build` となり `SourcePackages/checkouts` を見つけられず `.build/checkouts` にフォールバックしうる)。`~/Library/…/DerivedData/<hash>/Build/…` は従来どおり `<hash>` フォルダー
+* **`resolveMacAppPath`:** 明示パス / `xcodebuild` / DerivedData 探索の `derivedDataFolder` を上記関数に一本化 (重複ロジック削除、[`resolve-app.ts`](./src/application/xcode/resolve-app.ts))
+
+### Added
+
+* **テスト:** Vitest — リポローカル `build/DerivedData` 経路 ([`derived-data.test.ts`](./src/application/xcode/derived-data.test.ts))
+
+### Changed
+
+* **docs:** [xcode-target-resolution.md](./docs/xcode-target-resolution.md) § DerivedData ルート / SPM checkouts、[pipeline.md](./docs/pipeline.md)、[presets.md](./docs/presets.md)、[implementation.md](./docs/implementation.md) P3-04、[config-schema.md](./docs/config-schema.md)、[ios-app-preset.md](./docs/ios-app-preset.md)
+* **dependencies:** `plist` **5.2.2**
+* **devDependencies:** ESLint / Prettier / Vite / `typescript-eslint` / `@s2j/docs-linter` 等の更新 (CLI 配布物の挙動変更なし)
+
 ## 0.5.1 - 2026-12-14
 
 ### Added

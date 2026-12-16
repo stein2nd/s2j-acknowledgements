@@ -3,11 +3,19 @@ import { describe, expect, it } from "vitest";
 import { derivedDataRootFromAppPath, pickSingleApp } from "./derived-data.js";
 
 describe("derived-data", () => {
-  it("extracts DerivedData folder from app path", () => {
+  it("extracts DerivedData folder from default Xcode app path", () => {
     const app =
       "/Users/me/Library/Developer/Xcode/DerivedData/CozyBrew-abc/Build/Products/Release/CozyBrew.app";
     expect(derivedDataRootFromAppPath(app)).toBe(
       "/Users/me/Library/Developer/Xcode/DerivedData/CozyBrew-abc",
+    );
+  });
+
+  it("extracts repo-local build/DerivedData from app path", () => {
+    const app =
+      "/Users/me/GitHub/s2j-cozy-brew/build/DerivedData/Build/Products/Release/CozyBrewApp.app";
+    expect(derivedDataRootFromAppPath(app)).toBe(
+      "/Users/me/GitHub/s2j-cozy-brew/build/DerivedData",
     );
   });
 

@@ -33,7 +33,7 @@ Release ビルド済み `.app` と、Swift Package Manager の checkouts など�
 | `xcode.merge` 要素 | スキャン対象 |
 | --- | --- |
 | `app` | 解決された `*.app` バンドル |
-| `spm-checkouts` | DerivedData 配下の `SourcePackages/checkouts` (プロジェクトに紐づくパス) |
+| `spm-checkouts` | 解決済み `.app` から推定した DerivedData 配下の `SourcePackages/checkouts` (未検出時は `ACK_SPM_CHECKOUTS` → `.build/checkouts` — [xcode-target-resolution.md](./xcode-target-resolution.md) § SPM checkouts) |
 
 ### 出力デフォルト (Cozy Brew 例) `{@presets:s-cozy-brew}`
 

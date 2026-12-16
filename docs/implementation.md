@@ -60,7 +60,7 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 | P3-01 | 明示 `appPath` / `ACK_APP` | **完了** (`generate --app` / 設定 / env → `resolveMacAppPath`) |
 | P3-02 | `xcodebuild -showBuildSettings` アダプタ | **完了** (`xcode.project` + `scheme` 時。`BUILT_PRODUCTS_DIR` 結合) |
 | P3-03 | DerivedData glob + productName / mtime | **完了** (`<token>-*` 配下 `Build/Products/<configuration>`) |
-| P3-04 | SPM `SourcePackages/checkouts` パス解決 | **完了** (`.app` 解決後の DerivedData 優先、`.build/checkouts` フォールバック) |
+| P3-04 | SPM `SourcePackages/checkouts` パス解決 | **完了** ([`resolve-spm.ts`](../src/application/xcode/resolve-spm.ts) — `.app` から `derivedDataRootFromAppPath` → `SourcePackages/checkouts`、`ACK_SPM_CHECKOUTS`、`.build/checkouts`。リポ内 `build/DerivedData` ルート推定は **0.5.2**) |
 | P3-05 | `project.yml` 読み取り (任意) | **完了** (`name:` ベストエフォート、yaml 依存なし) |
 
 ## フェーズ4: パイプライン `{@implementation:s-h007}`
