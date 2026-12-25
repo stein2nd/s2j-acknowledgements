@@ -7,6 +7,7 @@ import {
   applyHostPackageLicenseToSpdx,
   normalizePackageJsonLicense,
   readHostPackageLicense,
+  readHostPackageName,
 } from "./host-package-license.js";
 
 describe("host-package-license", () => {
@@ -16,12 +17,13 @@ describe("host-package-license", () => {
     expect(normalizePackageJsonLicense("")).toBeUndefined();
   });
 
-  it("reads license from host package.json", () => {
+  it("reads name and license from host package.json", () => {
     const root = mkdtempSync(join(tmpdir(), "host-pkg-"));
     writeFileSync(
       join(root, "package.json"),
       `${JSON.stringify({ name: "demo", license: "Apache-2.0" })}\n`,
     );
+    expect(readHostPackageName(root)).toBe("demo");
     expect(readHostPackageLicense(root)).toBe("Apache-2.0");
     expect(readHostPackageLicense(root, "missing.json")).toBeUndefined();
   });
@@ -37,7 +39,7 @@ describe("host-package-license", () => {
       applyHostPackageLicenseToSpdx(doc, {
         packageName: "CozyBrewApp",
         licenseId: "GPL-3.0-or-later",
-      }),
+      }).patched,
     ).toBe(1);
     expect((doc.packages[0] as { licenseDeclared: string }).licenseDeclared).toBe(
       "GPL-3.0-or-later",
@@ -52,7 +54,23 @@ describe("host-package-license", () => {
       packages: [{ name: "App", licenseDeclared: "MIT" }],
     };
     expect(
-      applyHostPackageLicenseToSpdx(doc, { packageName: "App", licenseId: "GPL-3.0-or-later" }),
+      applyHostPackageLicenseToSpdx(doc, { packageName: "App", licenseId: "GPL-3.0-or-later" })
+        .patched,
     ).toBe(0);
+  });
+
+  it("replaces LicenseRef-GPL on host row from package.json", () => {
+    const doc = {
+      packages: [{ name: "My Plugin", licenseDeclared: "LicenseRef-GPL" }],
+    };
+    expect(
+      applyHostPackageLicenseToSpdx(doc, {
+        packageName: "My Plugin",
+        licenseId: "GPL-3.0-or-later",
+      }).patched,
+    ).toBe(1);
+    expect((doc.packages[0] as { licenseDeclared: string }).licenseDeclared).toBe(
+      "GPL-3.0-or-later",
+    );
   });
 });

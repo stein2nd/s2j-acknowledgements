@@ -1,5 +1,7 @@
 import { runCommand } from "../adapters/exec.js";
+import { formatCommandLine } from "../lib/shell-quote.js";
 import { resolveSyftExecutable } from "../lib/syft-path.js";
+import { buildSyftScanArgv } from "./syft-scan-args.js";
 import type { ScanTarget } from "./scan-targets.js";
 
 export function resolveSyftForHost(
@@ -27,28 +29,27 @@ export function runSyftScan(options: {
     return { ok: false, exitCode: 127, command: "syft" };
   }
 
-  const args = [
-    "scan",
-    `dir:${options.target.absolutePath}`,
-    "-o",
-    `spdx-json=${options.outputFile}`,
-    "-q",
-  ];
+  const args = buildSyftScanArgv({
+    scanDir: options.target.absolutePath,
+    outputFile: options.outputFile,
+    excludes: options.excludes,
+    extraArgs: options.extraArgs,
+  });
 
-  for (const pattern of options.excludes) {
-    args.push("--exclude", pattern);
-  }
-
-  args.push(...options.extraArgs);
-
-  const command = `${resolved.path} ${args.join(" ")}`;
+  const command = formatCommandLine(resolved.path, args);
   if (options.verbose) {
     console.error(command);
   }
 
   const result = runCommand(resolved.path, args);
   if (!result.ok) {
-    console.error(result.stderr || `syft failed for ${options.target.label}`);
+    if (result.stderr) {
+      console.error(result.stderr);
+    } else {
+      console.error(
+        `syft failed for ${options.target.label} (exit ${result.status ?? "?"}; re-run with --verbose or drop -q to see Syft logs)`,
+      );
+    }
   }
 
   return {

@@ -2,6 +2,31 @@
 
 ## unreleased
 
+## 0.5.3 - 2026-12-25
+
+### Fixed
+
+* **WordPress ホスト二重行:** 上記統合で `s2j-inquiry-destination` 等の npm 行と `LicenseRef-GPL` 製品行の二重表示を解消。`applyHostPackageLicenseToSpdx` は `LicenseRef-*` を `package.json` の SPDX で置換可能に (`isReplaceableHostPackageLicense`)
+* **`generate`:** 製品行はあるが License がすでに充足しているとき、`host license … was not applied` を誤って出さない (`hostLicenseMatchingRows`)
+* **Syft / 空白パス:** Local Sites 等、パスに空白を含むホストで `dir:` 接頭辞より argv の素のディレクトリを優先
+* **Syft / `scan.exclude`:** `vendor/**` 等を `./vendor/**` に補正。`-q` で stderr が空でも失敗時にコマンド行を案内
+
+### Changed
+
+* **`wordpress` preset `scan.exclude`:** `**/vendor/**` を削除 (**partial-0** で vendor を索引し fork **P2-5** Copyright 補完を有効化)。`**/.github/**` / `**/tests/**` / `**/build/oss-notice/**` を追加 ([ADR-009](./docs/decisions/009-wordpress-vendor-scan-exclude.md))
+* **Syft 起動:** [`syft-scan-args.ts`](./src/application/syft-scan-args.ts) に argv 組み立てを集約。スキャン先は `dir:` ではなく絶対パス、`scan.exclude` は Syft 向けに正規化 (`./` / `**/` 始まり)
+* **`dry-run` / `--verbose`:** Syft、onot / `s2j-oss-notice` の表示を実 argv 相当に ([`shell-quote.ts`](./src/lib/shell-quote.ts) の `formatCommandLine`)。`planPipeline` の Syft 行は partial SBOM パスまで出力
+* **SPDX 前処理 (WordPress):** `reconcileWordPressHostProductPackages` — プラグインヘッダー行と `package.json` manifest 行を `pipeline.noticeProductName` に1行化 ([pipeline.md](./docs/pipeline.md) SPDX マージ (v1) > マージ手順3*)
+* **docs:** **ADR-009** と [008](./docs/decisions/008-spm-sbom-license-and-copyright.md) / [003](./docs/decisions/003-spdx-merge-and-syft.md) / [config-schema](./docs/config-schema.md) / [sbom-license-copyright-trace](./docs/sbom-license-copyright-trace.md) / [status](./docs/status.md) / [test-results](./docs/test-results.md) の整合。WordPress 例、[presets.md](./docs/presets.md)、[examples/wordpress-plugin](./examples/wordpress-plugin/README.md)
+* **リポ設定:** `.gitignore` を `build/` 全体に拡張。`.prettierignore` で `build/` を format 対象外 (手動 SPDX デバッグで `lint` が落ちないように)
+
+### Added
+
+* **ADR-009:** WordPress `scan.exclude` と fork Composer Copyright の前提
+* **テスト:** [`syft-scan-args.test.ts`](./src/application/syft-scan-args.test.ts)、[`shell-quote.test.ts`](./src/lib/shell-quote.test.ts)、[`pipeline.test.ts`](./src/application/pipeline.test.ts)、[`spdx-anonymize.test.ts`](./src/domain/spdx-anonymize.test.ts) (WordPress ホスト統合)、[`host-package-license.test.ts`](./src/domain/host-package-license.test.ts) (`readHostPackageName` / `LicenseRef-GPL`)
+* **手動 E2E (記録):** Local Sites [S2J Inquiry Destination](https://github.com/stein2nd/s2j-inquiry-destination) + fork Syft — `s2j/wp-help-tab` Copyright、ホスト **GPL-3.0-or-later** 1行 ([test-results](./docs/test-results.md) `Inquiry-Destination-wordpress`)
+* **npm:** `version:check:lock` / `version:sync:lock` — [`scripts/sync-package-lock-version.mjs`](./scripts/sync-package-lock-version.mjs) で `package.json` と `package-lock.json` ルート版を同期 ([publish.md](./docs/publish.md))
+
 ## 0.5.2 - 2026-12-16
 
 ### Fixed

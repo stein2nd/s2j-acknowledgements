@@ -1,0 +1,6 @@
+# Local generate / manual Syft debug (not committed)
+build/
+
+# Vite / release artifacts (see .gitignore)
+dist/
+release/

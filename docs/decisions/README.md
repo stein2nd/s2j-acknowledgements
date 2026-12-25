@@ -12,5 +12,6 @@
 | [007](./007-notice-product-name-resolution.md) | Notice 製品名の宣言的解決 (`noticeProductNameRef`) | 採用 (**v0.3.0** 実装済み) |
 | [008](./008-spm-sbom-license-and-copyright.md) | SPM / SBOM の `licenseDeclared`、`copyrightText` と Notice 表 (案 C `packageOverrides` 採用) | **採用** (P8コード済み、[トレース](../sbom-license-copyright-trace.md)) |
 | [008 補足](./008-package-overrides-schema.md) | `pipeline.packageOverrides` の schema | **採用** |
+| [009](./009-wordpress-vendor-scan-exclude.md) | WordPress `scan.exclude` と Composer Copyright (fork P2-5) | **採用** (プリセット defaults) |
 
 新規決定は連番で追加し、[specs.md](../specs.md) の正本表からリンクします。

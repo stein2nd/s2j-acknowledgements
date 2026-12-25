@@ -3,11 +3,12 @@
 **状態:** 採用 (**P8**、`schema/ack.config.schema.json` に反映済み)  
 **振る舞い:** [issue-package-overrides-adr-008.md](../issue-package-overrides-adr-008.md)  
 **JSON Schema 正本:** 本ファイル + 同梱 `schema/ack.config.schema.json`  
-**親:** [008-spm-sbom-license-and-copyright.md](./008-spm-sbom-license-and-copyright.md)
+**親:** [008-spm-sbom-license-and-copyright.md](./008-spm-sbom-license-and-copyright.md)  
+**WordPress:** fork P2-5 + [ADR-009](./009-wordpress-vendor-scan-exclude.md) で Composer `copyrightText` を自動化しうる。**override は監査・例外層** (fork / 設定の未更新時の暫定を含む)。
 
 ## 決定 `{@008-package-overrides-schema:s-h001}`
 
-`pipeline.packageOverrides[]` で SPDX `packages[]` の **`licenseDeclared` / `copyrightText`** を、監査済みの値で補完します。適用は **`prepareSpdxFile`** 内、**Feluda 前** とします。
+`pipeline.packageOverrides[]` で SPDX `packages[]` の **`licenseDeclared` / `copyrightText`** を、監査済みの値で補完します。適用は **`prepareSpdxFile`** 内、**Feluda 前** とします。`preset` による制限はありません (`wordpress` の `s2j/wp-help-tab@…` 等も対象)。
 
 ## JSON Schema 断片 (`schema/ack.config.schema.json` への追記案) `{@008-package-overrides-schema:s-h002}`
 

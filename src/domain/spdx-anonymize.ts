@@ -3,7 +3,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import type { PackageOverride } from "./ack-config.js";
-import { applyHostPackageLicenseToSpdx } from "./host-package-license.js";
+import {
+  applyHostPackageLicenseToSpdx,
+  isBlankOrUnknownSpdxLicense,
+} from "./host-package-license.js";
 import { applyPackageOverridesToSpdx, type PackageOverrideWarning } from "./package-overrides.js";
 
 export type SpdxAnonymizeContext = {
@@ -120,6 +123,87 @@ function hostPackageVersionRank(version: unknown): number {
  * Syft `.app` scans may emit both `{SCAN:app}` (renamed to the product) and a metadata row with the
  * same `packages[].name` but a weak `versionInfo` (e.g. UNKNOWN). onot then lists duplicate Components rows.
  */
+function isWordPressPluginPackageSource(sourceInfo: unknown): boolean {
+  return typeof sourceInfo === "string" && sourceInfo.includes("wordpress plugin");
+}
+
+function isHostNodeManifestPackageSource(sourceInfo: unknown): boolean {
+  return (
+    typeof sourceInfo === "string" &&
+    (sourceInfo.includes("node module manifest") || sourceInfo.includes("package-lock.json"))
+  );
+}
+
+function hostPackageVersionsCompatible(a: unknown, b: unknown): boolean {
+  if (isWeakSpdxVersion(a) || isWeakSpdxVersion(b)) return true;
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  return a.trim() === b.trim();
+}
+
+function preferSpdxLicenseDeclared(current: unknown, candidate: unknown): string | undefined {
+  if (typeof candidate !== "string" || !candidate.trim()) return undefined;
+  const cand = candidate.trim();
+  const cur = typeof current === "string" ? current.trim() : "";
+  if (!cur || isBlankOrUnknownSpdxLicense(current)) return cand;
+  if (cur.startsWith("LicenseRef-") && !cand.startsWith("LicenseRef-")) return cand;
+  return undefined;
+}
+
+/**
+ * WordPress: Syft emits a plugin-header row (`noticeProductName`, often `LicenseRef-GPL`) and a
+ * root `package.json` manifest row (npm `name`, SPDX license). Merge to one Components row.
+ */
+export function reconcileWordPressHostProductPackages(
+  doc: Record<string, unknown>,
+  options: { productName: string; hostManifestName?: string },
+): number {
+  const productName = options.productName.trim();
+  const manifestName = options.hostManifestName?.trim();
+  if (!productName || !manifestName || productName === manifestName) return 0;
+
+  const packages = doc.packages;
+  if (!Array.isArray(packages)) return 0;
+
+  let pluginRow: Record<string, unknown> | undefined;
+  let manifestRow: Record<string, unknown> | undefined;
+
+  for (const pkg of packages) {
+    if (!pkg || typeof pkg !== "object") continue;
+    const rec = pkg as Record<string, unknown>;
+    const name = typeof rec.name === "string" ? rec.name.trim() : "";
+
+    if (name === productName) {
+      pluginRow = rec;
+    } else if (isWordPressPluginPackageSource(rec.sourceInfo) && !pluginRow) {
+      pluginRow = rec;
+    } else if (name === manifestName && isHostNodeManifestPackageSource(rec.sourceInfo)) {
+      manifestRow = rec;
+    }
+  }
+
+  if (!pluginRow || !manifestRow) return 0;
+  if (!hostPackageVersionsCompatible(pluginRow.versionInfo, manifestRow.versionInfo)) return 0;
+
+  const winner: Record<string, unknown> = { ...pluginRow };
+  winner.name = productName;
+
+  if (isWeakSpdxVersion(winner.versionInfo) && !isWeakSpdxVersion(manifestRow.versionInfo)) {
+    winner.versionInfo = manifestRow.versionInfo;
+  }
+
+  const licensePick = preferSpdxLicenseDeclared(
+    winner.licenseDeclared,
+    manifestRow.licenseDeclared,
+  );
+  if (licensePick) {
+    winner.licenseDeclared = licensePick;
+  }
+
+  const rest = packages.filter((pkg) => pkg !== pluginRow && pkg !== manifestRow);
+  doc.packages = [...rest, winner];
+  return 1;
+}
+
 export function collapseHostProductPackages(
   doc: Record<string, unknown>,
   productPackageName: string | undefined,
@@ -225,8 +309,10 @@ export type HostPackageLicenseSpdx = {
 export type PrepareSpdxResult = {
   droppedPathPackages: number;
   droppedNoticePackages: number;
+  reconciledWordPressHostPackages: number;
   collapsedHostProductPackages: number;
   hostLicensePackagesPatched: number;
+  hostLicenseMatchingRows: number;
   copyrightTextCollapsedRows: number;
   packageOverridesPatched: number;
   packageOverridesMatchedRules: number;
@@ -267,6 +353,8 @@ export type PrepareSpdxOptions = {
   noticeDenylist?: string[];
   /** SPDX `name` after merge; onot uses this for the Notice title (e.g. OSS Notice for …). */
   documentName?: string;
+  /** Host `package.json` `name` — WordPress npm 行との統合用。 */
+  hostManifestName?: string;
   /** Host app row in Components (SPDX `packages[].name` === `documentName`). */
   hostPackageLicense?: HostPackageLicenseSpdx;
   packageOverrides?: PackageOverride[];
@@ -295,6 +383,10 @@ export function prepareSpdxFile(
   }
 
   renameAnonymizedAppRootPackages(anon, options.documentName);
+  const reconciledWordPressHostPackages = reconcileWordPressHostProductPackages(anon, {
+    productName: options.documentName ?? "",
+    hostManifestName: options.hostManifestName,
+  });
   const collapsedHostProductPackages = collapseHostProductPackages(anon, options.documentName);
 
   const droppedPathPackages = prunePathLikePackages(anon);
@@ -302,8 +394,11 @@ export function prepareSpdxFile(
   const droppedNoticePackages = pruneNoticeDenylistPackages(anon, noticeDenylist);
 
   let hostLicensePackagesPatched = 0;
+  let hostLicenseMatchingRows = 0;
   if (options.hostPackageLicense) {
-    hostLicensePackagesPatched = applyHostPackageLicenseToSpdx(anon, options.hostPackageLicense);
+    const hostLicense = applyHostPackageLicenseToSpdx(anon, options.hostPackageLicense);
+    hostLicensePackagesPatched = hostLicense.patched;
+    hostLicenseMatchingRows = hostLicense.matchingRows;
   }
 
   const overrideResult = applyPackageOverridesToSpdx(anon, options.packageOverrides, {
@@ -316,8 +411,10 @@ export function prepareSpdxFile(
   return {
     droppedPathPackages,
     droppedNoticePackages,
+    reconciledWordPressHostPackages,
     collapsedHostProductPackages,
     hostLicensePackagesPatched,
+    hostLicenseMatchingRows,
     copyrightTextCollapsedRows,
     packageOverridesPatched: overrideResult.patchedRows,
     packageOverridesMatchedRules: overrideResult.matchedRules,

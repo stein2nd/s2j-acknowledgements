@@ -2,10 +2,10 @@
 
 **状態:** 提案 (ドラフト)。S2J スタック内の **バケツ2** 方針は [決定方針 (2026-12-13)](#008-spm-sboms-h015) で固定  
 **日付:** 2026-12-10 (fork 反映: **2026-12-13**)  
-**スコープ:** macOS / iOS ホストで Syft が SPM `checkouts` をスキャンしたときの SPDX `packages[]` と、oss-notice Notice 表の **License / Copyright** 列。製品名・見出しは [ADR-007](./007-notice-product-name-resolution.md) (本 ADR の対象外)。
+**スコープ:** macOS / iOS ホストで Syft が SPM `checkouts` をスキャンした際、および **WordPress / Composer** ホストで Syft が `vendor/` を含むツリーをスキャンした際の SPDX `packages[]` と、oss-notice Notice 表の **License / Copyright** 列。製品名・見出しは [ADR-007](./007-notice-product-name-resolution.md) (本 ADR の対象外)。
 
-**手順:** [sbom-license-copyright-trace.md](../sbom-license-copyright-trace.md)  
-**fork (実装正本):** [stein2nd/syft `s2j/notice-filesystem-enrichment`](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment) — [ADR-001 (docs_mod)](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md)
+**手順:** [sbom-license-copyright-trace.md](../sbom-license-copyright-trace.md) (macOS 主、WordPress は [§ WordPress / Composer](#008-spm-sbom-license-and-copyright-s-wp-composer))  
+**fork (実装正本):** [stein2nd/syft `s2j/notice-filesystem-enrichment`](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment) — [ADR-001 (docs_mod)](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md) (Composer **P2-5** は [fork ADR-003](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/003-composer-vendor-license-copyright.md))
 
 ## 状況 `{@008-spm-sbom:s-h001}`
 
@@ -84,9 +84,9 @@ Cozy Brew 実測では **上流 Syft** のマージ SPDX **24件中20件が `lic
 
 | 項目 | 内容 |
 | --- | --- |
-| 入力 | `macos-app` では多くの場合 **2対象**: `dir:{Release/*.app}` と `dir:{SourcePackages/checkouts}` ([pipeline.md](../pipeline.md)、[ADR-003](./003-spdx-merge-and-syft.md)) |
+| 入力 | `macos-app` では多くの場合 **2対象**: `dir:{Release/*.app}` と `dir:{SourcePackages/checkouts}` ([pipeline.md](../pipeline.md)、[ADR-003](./003-spdx-merge-and-syft.md))。**`wordpress`:** `scanPaths: [".", "vendor"]` (partial-0 = プラグインルート、partial-1 = `vendor/`)。**`scan.exclude` に `vendor/**` を載せない** — [ADR-009](./009-wordpress-vendor-scan-exclude.md) |
 | 実行ファイル | **`tools.syftPath`** (存在するファイル) → 未設定時 PATH の `syft` ([`syft-path.ts`](../../src/lib/syft-path.ts)、[pipeline.md](../pipeline.md)) |
-| CLI 形 | `{syft} scan dir:{path} -o spdx-json={out} -q` + `scan.exclude` 各 `--exclude` + `syft.extraArgs` ([`syft.ts`](../../src/application/syft.ts)) |
+| CLI 形 | `{syft} scan {path} -o spdx-json={out} -q` + `scan.exclude` 各 `--exclude` + `syft.extraArgs` ([`syft-scan-args.ts`](../../src/application/syft-scan-args.ts)、空白パスは [pipeline.md](../pipeline.md) § パスに空白) |
 | cataloger | **Ack は指定しない**。Syft の directory デフォルトセット (`--override-default-catalogers` / `--select-catalogers` 未使用。`swift` 限定は **採用不可** — [extraArgs 実験](#008-spm-sbom-license-and-copyrights-extraargs)) |
 | fork フラグ | **`syft.extraArgs`** のみ。`--notice-filesystem-enrichment`、Copyright は `--notice-filesystem-enrichment-copyright` ([fork integration](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/integration/s2j-acknowledgements.md)) |
 | ライセンス / 著作権 | **Syft 出力** (catalog + 任意 enrichment) の `licenseDeclared` / `copyrightText` が、Ack 前処理の **入力上限** (以降 **案 C** で監査補完) |
@@ -97,7 +97,7 @@ partial 帰属、1パッケージ trace のあと、**どの行にどのレバ�
 
 | バケツ | 観察 | 例 (Cozy Brew) | 優先レバー |
 | --- | --- | --- | --- |
-| **1. 帰属済み** | `NOASSERTION` は **partial-1 (checkouts)** に集中。`.app` 側は件数が少ない | partial-0: 2/2、partial-1: 31/34 ([`Cozy Brew-sbom-cataloger`](../test-results.md)) | **以降の実験は partial-1 / マージ前 JSON を正本** にする (手順の1は完了) |
+| **1. 帰属済み** | `NOASSERTION` は **partial-1 (checkouts)** に集中。`.app` 側は件数が少ない | partial-0: 2/2、partial-1: 31/34 ([`Cozy Brew-sbom-cataloger`](../test-results.md))。**`wordpress` では partial ラベルの意味が異なる** (ルート / `vendor/`) — [ADR-009](./009-wordpress-vendor-scan-exclude.md) | **macOS:** partial-1 / マージ前 JSON を正本 (手順1完了)。**WordPress:** lock 専用行は partial-0 + vendor 索引が論点 |
 | **2. ツリーあり・改善対象** | `SourcePackages/checkouts/{name}` に **ソースがあり**、upstream に LICENSE があるのに **上流 Syft** が `NOASSERTION` | partial-1 **9行** (実ディレクトリ6)。SPDX 化 **3** (`s2j-*`、GitHub checkout)。**6行** は MIT 等 LICENSE ありで `NOASSERTION` (`textual`、`swift-concurrency-extras` 等) | **上流:** バージョン A/B と `extraArgs` **効果なし** (2026-12-11)。**S2J:** [fork enrichment](#fork-notice-filesystem-enrichment-stein2ndsyft) (2026-12-12横断でバケツ2の MIT 化と Copyright 付与)。残差と表示正規化は **案 C** |
 | **3. ツリーなし** | checkouts 直下に **リポディレクトリがない** (purl / lock、埋め込みメタ由来) | partial-1 **25行** (`swift-syntax` 等) | バージョン A/B **変化なし** (2026-12-11)。[案 D](#008-spm-sbom-s-h005)、[案 C](#008-spm-sbom-s-h005) |
 
@@ -203,6 +203,19 @@ jq '[.packages[] | .licenseDeclared
 
 手順・実測: [sbom-license-copyright-trace.md](../sbom-license-copyright-trace.md) § fork、[integration/s2j-acknowledgements.md](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/integration/s2j-acknowledgements.md)。
 
+### WordPress / Composer (fork P2-5) `{@008-spm-sbom-license-and-copyright:s-wordpress-composer-fork-p2-5}`
+
+**主戦場:** ルート `composer.lock` 由来の `s2j/wp-help-tab` 等: LICENSE 実体は `vendor/<name>/` にあるのに、SPDX evidence が lock のみになりやすい問題 ([fork ADR-003](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/003-composer-vendor-license-copyright.md))。
+
+| 層 | 方針 |
+| --- | --- |
+| **fork P2-5** | `enrichmentCheckoutDirs` に `vendor/<composer-name>`。両 Notice フラグ必須 |
+| **Ack `scan.exclude`** | **`vendor/**` を exclude しない** (exclude 下では filesystem enrichment が LICENSE を読めない): [ADR-009](./009-wordpress-vendor-scan-exclude.md) |
+| **案 C** | fork 未使用・公式 Syft のみ、または **ADR-009** 適用前の古い `ack.config` では **Copyright 残差** に `packageOverrides` |
+| **案 F と併用** | Syft が `copyrightText` を載せた行は override `fill-unknown` で patched **0** でもよい (macOS と同型) |
+
+検証手順: [fork integration § WordPress](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/integration/s2j-acknowledgements.md#s2j-acknowledgements-s-h002-wp)、[sbom-license-copyright-trace § WordPress](../sbom-license-copyright-trace.md#008-spm-sbom-license-and-copyright-trace-s-wp-composer)。
+
 ## 仮の決定方針 (S2J スタック、2026-12-13更新) `{@008-spm-sbom:s-s2j}`
 
 本 ADR 全体は **提案 (ドラフト)** のままですが、**バケツ2** については fork 実装と [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 横断検証まで進んだため、S2J エコシステム内の **運用方針** をここに固定します。上流 anchore/syft への取り込み (fork P3) は未完了です。
@@ -210,7 +223,7 @@ jq '[.packages[] | .licenseDeclared
 | 層 | 方針 |
 | --- | --- |
 | **ドキュメント** | Ack: 本 ADR + [トレース](../sbom-license-copyright-trace.md)。fork: [ADR-001](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md)、[test-results](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/test-results.md)。**上流 Syft 検証** は [上節](#008-spm-sbom-s-syft-cataloger) |
-| **バケツ2 (ツリー + LICENSE)** | **自動補完:** fork + `tools.syftPath` + `syft.extraArgs` (両 Notice フラグ)。**監査・残差:** **案 C** (`packageOverrides`)。複合 SPDX を Notice で **MIT 一語** に寄せる必要があるときのみ override を検討 |
+| **バケツ2 (ツリー + LICENSE)** | **自動補完:** fork + `tools.syftPath` + `syft.extraArgs` (両 Notice フラグ)。**WordPress** は [ADR-009](./009-wordpress-vendor-scan-exclude.md) で vendor 索引を確保。**監査・残差:** **案 C** (`packageOverrides`) |
 | **バケツ3 (ツリーなし)** | **案 D** (スキャン絞り込み) + **案 C**。fork だけでは不足 |
 | **Ack v1.x** | 製品行は `applyHostPackageLicense` のみ。プリセットは **公式 Syft 想定** (fork フラグなし)。`doctor` / `generate` は **`tools.syftPath` 実装済み** |
 | **Syft (上流)** | Cozy Brew: バージョン A/B、`extraArgs` **効果なし** (2026-12-11)。Ack preset に `--enrich all` 等は **入れない** |
@@ -220,7 +233,7 @@ jq '[.packages[] | .licenseDeclared
 
 **ホストが公式 Syft のみ使う場合:** `tools.syftPath` / fork 用 `extraArgs` を載せず、バケツ2は **2026-12-11以前と同様** (案 C/D、トレース)。fork を試す最小手順は [トレース § fork](../sbom-license-copyright-trace.md#fork-notice-enrichment-stein2ndsyft)。
 
-## 影響 `{@008-spm-sbom:s-h017}`
+## 影響 `{@008-spm-sbom:s-h018}`
 
 | 成果物 | 内容 |
 | --- | --- |
@@ -228,11 +241,12 @@ jq '[.packages[] | .licenseDeclared
 | [config-schema.md](../config-schema.md) | `tools.syftPath`、`pipeline.packageOverrides`、`syft.extraArgs` |
 | [`syft-path.ts`](../../src/lib/syft-path.ts) | Syft 実行ファイル解決 (fork [ADR-001 #11](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md#001-notice-filesystem-enrichment-s-h001)) |
 | [implementation.md](../implementation.md) | P4-01 (Syft 呼び出し)、P8 (`packageOverrides`) |
-| [sbom-license-copyright-trace.md](../sbom-license-copyright-trace.md) | § fork、§ P8 |
+| [sbom-license-copyright-trace.md](../sbom-license-copyright-trace.md) | § fork、§ P8、§ WordPress Composer |
+| [009-wordpress-vendor-scan-exclude.md](./009-wordpress-vendor-scan-exclude.md) | `wordpress` `scan.exclude` と fork **P2-5** の接続 |
 | oss-notice | 入力 SPDX 契約が変わらない限り変更不要 |
 | **fork (docs_mod)** | 挙動、CLI、受け入れは [ADR-001](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md)、[roadmap](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/implementation-roadmap.md)、[status](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/status.md) が正本 |
 
-## 関連 `{@008-spm-sbom:s-h018}`
+## 関連 `{@008-spm-sbom:s-h019}`
 
 * [FOSSA: license scanners](https://fossa.com/blog/how-open-source-license-scanners-work/) (一般論)
 * [anchore/syft](https://github.com/anchore/syft) (上流) / [stein2nd/syft `s2j/notice-filesystem-enrichment`](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment) (S2J fork)

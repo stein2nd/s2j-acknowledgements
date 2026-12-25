@@ -19,6 +19,7 @@ describe("pipeline", () => {
     if ("error" in plan) return;
     expect(plan.targets.length).toBeGreaterThanOrEqual(1);
     expect(plan.targets[0].absolutePath).toBe(hostRoot);
+    expect(plan.noticeCommand).toContain("--config onot.yaml");
   });
 
   it("dry-run exits 0", () => {

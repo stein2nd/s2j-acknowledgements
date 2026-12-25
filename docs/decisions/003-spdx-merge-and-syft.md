@@ -13,6 +13,7 @@
 5. **`composer.lock` 単体スキャン**: v1 **非対象**。必要なら `vendor/` スキャンか v1.1で検証後に追加。
 6. **最終成果物**: onot が `{workDir}/onot-notice/` に出力した `.md` を `output` に **そのままコピー** (v1ではリネーム・加工なし。onot v1.2.x の `-o` はディレクトリ)。
 7. **`.app` 製品行**: マージ後 SPDX の `{SCAN:app}` を製品名にリネームしてからパス型 `packages[]` を除去する (詳細は [pipeline.md](../pipeline.md) § SPDX 前処理)。ホスト License 補完と onot Components の製品行を維持する。
+8. **`wordpress` と fork P2-5:** マージの **後勝ち** 規則は不変。Composer Copyright 補完には **ルート partial スキャンで `vendor/` を Syft に索引させる** 必要があるため、`scan.exclude` から `vendor/**` を外す: [ADR-009](./009-wordpress-vendor-scan-exclude.md) ([ADR-008 § WordPress / Composer](./008-spm-sbom-license-and-copyright.md#008-spm-sbom-license-and-copyright-s-wp-composer))。
 
 ## 影響 `{@003-spdx-merge-and-syft:s-h003}`
 

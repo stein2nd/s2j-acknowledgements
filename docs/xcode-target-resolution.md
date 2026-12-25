@@ -91,7 +91,7 @@ mdfind 'kMDItemFSName == "CozyBrewApp.app"'
 単独では **古いビルド** を拾うため、パスに `Build/Products/Release` を含むものに限定します。
 v1では DerivedData glob が十分なら **未実装でもよい** とします。
 
-## DerivedData ルートの推定 (`.app` から) `{@xcode-target-resolution:s-derived-data-root}`
+## DerivedData ルートの推定 (`.app` から) `{@xcode-target-resolution:s-deriveddata-app}`
 
 `.app` の絶対パスに `DerivedData` が含まれる場合、**`SourcePackages/checkouts` の親** を [`derivedDataRootFromAppPath`](../src/application/xcode/derived-data.ts) で求めます。`resolveMacAppPath` 成功時の `derivedDataFolder` と、`spm-checkouts` 解決の入力に **共通** です ([`resolve-spm.ts`](../src/application/xcode/resolve-spm.ts))。
 
@@ -129,7 +129,7 @@ XcodeGen プロジェクトでは、下記を読み取ります (ベストエフ
 
 **Notice 製品名 (Display Name):** `.app` 解決とは別責務です。[ADR-007](./decisions/007-notice-product-name-resolution.md) が `noticeProductNameRef` で `project.yml` / plist から `CFBundleDisplayName` を読みます。実装は [`project-yml-target.ts`](../src/application/xcode/project-yml-target.ts) (`readXcodegenDisplayName` / `readPlistDisplayName`)。`project.yml` のトップ `name:` だけを読む DerivedData 補助は [上表](#xcode-target-resolution-s-project-yml) のままです。
 
-## 失敗時メッセージ `{@xcode-target-resolution:s-h016}`
+## 失敗時メッセージ `{@xcode-target-resolution:s-h015}`
 
 stderr に下記を含めます。
 

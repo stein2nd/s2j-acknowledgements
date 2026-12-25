@@ -56,7 +56,8 @@ SBOM に載るコンポーネントは、必ずしも実行時依存だけでは
 | macos-app ホスト検証 (Cozy Brew 等) | [ack-sbom-license-trace.md](./ack-sbom-license-trace.md) + [ホスト正本](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md) | [test-results.md](./test-results.md) |
 | Xcode `.app` 解決 | [xcode-target-resolution.md](./xcode-target-resolution.md) | — |
 | Notice 製品名 / `documentName` | [ADR-007](./decisions/007-notice-product-name-resolution.md) + [pipeline.md](./pipeline.md) § SPDX 前処理 | [config-schema.md](./config-schema.md) |
-| SBOM License / Copyright (SPM と Notice 表) | [ADR-008](./decisions/008-spm-sbom-license-and-copyright.md) + [sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md) | [pipeline.md](./pipeline.md) |
+| SBOM License / Copyright (SPM / Composer と Notice 表) | [ADR-008](./decisions/008-spm-sbom-license-and-copyright.md) + [sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md) | [pipeline.md](./pipeline.md) |
+| WordPress `scan.exclude` と fork P2-5 | [ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md) + `presets/wordpress/defaults.json` | [presets.md](./presets.md) § スキャン |
 | 設計決定ログ | [decisions/](./decisions/) | ADR 参照 |
 
 ## ドキュメント命名規則 `{@specs:s-h005}`

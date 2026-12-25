@@ -25,7 +25,7 @@ Ack リポジトリ側の **検証記録の入口** です。CLI 手順・用語
 
 **ADR-008:** 上流 cataloger / `extraArgs` A/B と fork 横断の **ホスト検証は完了** ([ホスト checklist](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md#検証チェックリスト-adr-008--cozy-brew-ホスト完了-ack-sbom-license-trace-s-adr008-checklist))。anchore への fork 取り込みのみ未完了 (fork P3)。
 
-## Ack **0.5.1** + fork — Notice 表 focus #8再生成 (2026-12-14) `{@ack-sbom-license-trace:s-ack-051-focus8}`
+## Ack **0.5.1** + fork — Notice 表 focus #8再生成 (2026-12-14) `{@ack-sbom-license-trace:s-ack-fork-notice-focus}`
 
 [Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で **fork Syft** (`build:go` 後) + `@s2j/acknowledgements` **v0.5.1** の `generate --verbose` を再実行した記録です ([ホスト正本 § focus #8 再生成](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md#ack-v051--notice-表-focus-8-再生成-2026-12-14-ack-sbom-license-trace-s-ack-051-focus8))。
 
@@ -39,7 +39,7 @@ Ack リポジトリ側の **検証記録の入口** です。CLI 手順・用語
 
 **残 (focus #8続き):** `s2j-*` Copyright を製品著者にそろえる (fork 抽出 or **案 C**)。`textual` を **MIT** 一語にするかは **案 C** / override 監査。
 
-## 二層 (SPDX 品質 vs Notice 表) `{@ack-sbom-license-trace:s-two-layer}`
+## 二層 (SPDX 品質 vs Notice 表) `{@ack-sbom-license-trace:s-spdx-vs-notice}`
 
 | 層 | 担当 | 目的 |
 | --- | --- | --- |
@@ -54,11 +54,11 @@ Ack リポジトリ側の **検証記録の入口** です。CLI 手順・用語
 
 oss-notice が入力 SPDX をそのまま Components 表に写す。**GitHub 風パイプ表** では **セル内の改行 (`\n`) が新しい表行** になるため、プレビューで Copyright の続きが **Name 列** に見える。
 
-### 過去の再現例 (2026-12-13A/B、**表分裂は2026-12-14に解消**) `{@ack-sbom-license-trace:s-fork}`
+### 過去の再現例 (2026-12-13A/B、**表分裂は2026-12-14に解消**) `{@ack-sbom-license-trace:s-a-b}`
 
 当時は fork の enrichment が GPL 本文断片や `swiftui-math` の **改行連結** により、**パイプ表の Copyright 列が物理行に分裂**していました。**npm v0.5.1** + fork 側 **`; ` 連結 / 抽出厳格化** 後の受け入れは [§ 再生成](#ack-051--fork--notice-表-focus-8-再生成-2026-12-14-ack-sbom-license-trace-s-ack-051-focus8) を参照。
 
-### 対策と focus #8 `{@ack-sbom-license-trace:s-h005}`
+### 対策と focus #8 `{@ack-sbom-license-trace:s-focus}`
 
 **`textual@0.5.0`:** fork では **`MIT AND LicenseRef-…`** (複合 SPDX)。Notice で **MIT** のみにそろえるのは **案 C** または表示層の整理課題 ([ADR-008](./decisions/008-spm-sbom-license-and-copyright.md) 案 F と案 C の併用)。
 
@@ -70,7 +70,7 @@ oss-notice が入力 SPDX をそのまま Components 表に写す。**GitHub 風
 | `textual` → **MIT** 一語 | **案 C** (`packageOverrides`) | **未** (fork は複合 SPDX を保持) |
 | バケツ3ノイズ | **案 D** | 検討中 |
 
-## 関連 `{@ack-sbom-license-trace:s-h006}`
+## 関連 `{@ack-sbom-license-trace:s-h008}`
 
 * [sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md) — Ack 共通トレース、§ fork、§ P8
 * [decisions/008-spm-sbom-license-and-copyright.md](./decisions/008-spm-sbom-license-and-copyright.md) —3バケツ、決定方針

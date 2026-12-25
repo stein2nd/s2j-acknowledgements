@@ -7,7 +7,7 @@ import {
   emitNoticeDocumentNameWarnings,
   resolveNoticeDocumentName,
 } from "../domain/notice-document-name.js";
-import { readHostPackageLicense } from "../domain/host-package-license.js";
+import { readHostPackageLicense, readHostPackageName } from "../domain/host-package-license.js";
 import { formatPackageOverrideWarnings } from "../domain/package-overrides.js";
 import { prepareSpdxFile } from "../domain/spdx-anonymize.js";
 import { intermediatePathsToRemove, isOutputInsideWorkDir } from "../domain/workdir-cleanup.js";
@@ -19,6 +19,8 @@ import { findOnotMarkdown } from "./onot-output.js";
 import { runNoticeGenerate } from "./notice-generate.js";
 import { resolveScanTargets } from "./scan-targets.js";
 import { mergeSpdxDocuments } from "./spdx-merge.js";
+import { formatCommandLine } from "../lib/shell-quote.js";
+import { buildSyftScanArgv } from "./syft-scan-args.js";
 import { ensureSyftOnPath, runSyftScan } from "./syft.js";
 
 export type PipelineOptions = {
@@ -72,16 +74,38 @@ export function planPipeline(
     noticeExe = resolvedOnot?.path ?? (existsSync(onotExe) ? onotExe : "onot");
   }
 
+  const excludes = config.scan?.exclude ?? [];
+  const syftExtraArgs = config.syft?.extraArgs ?? [];
+
   return {
     targets: resolved.targets,
     workDir,
     sbomPath,
     onotOutputDir,
     outputPath,
-    syftCommands: resolved.targets.map((t) => `syft scan dir:${t.absolutePath} -o spdx-json=…`),
+    syftCommands: resolved.targets.map((t, i) => {
+      const partial = join(workDir, `sbom.partial-${i}.spdx.json`);
+      const argv = buildSyftScanArgv({
+        scanDir: t.absolutePath,
+        outputFile: partial,
+        excludes,
+        extraArgs: syftExtraArgs,
+      });
+      return formatCommandLine("syft", argv);
+    }),
     feluda: config.pipeline?.feluda === true,
     noticeEngine: engine,
-    noticeCommand: `${noticeExe} generate -i ${sbomPath} -f md -o ${onotOutputDir} --config ${onotConfig}`,
+    noticeCommand: formatCommandLine(`${noticeExe}`, [
+      "generate",
+      "-i",
+      sbomPath,
+      "-f",
+      "md",
+      "-o",
+      onotOutputDir,
+      "--config",
+      onotConfig,
+    ]),
   };
 }
 
@@ -155,9 +179,10 @@ export function runPipeline(options: PipelineOptions): number {
   const documentName = noticeName.isGeneric ? undefined : noticeName.documentName;
   const pipeline = options.config.pipeline;
   const applyHostLicense = pipeline?.applyHostPackageLicense !== false;
+  const pkgRel = pipeline?.hostPackageJson?.trim() || "package.json";
+  const hostManifestName = readHostPackageName(options.hostRoot, pkgRel);
   let hostLicenseId = pipeline?.hostPackageLicense?.trim();
   if (applyHostLicense && !hostLicenseId) {
-    const pkgRel = pipeline?.hostPackageJson?.trim() || "package.json";
     hostLicenseId = readHostPackageLicense(options.hostRoot, pkgRel);
   }
   const hostPackageLicense =
@@ -170,7 +195,6 @@ export function runPipeline(options: PipelineOptions): number {
     );
   }
   if (applyHostLicense && documentName && !hostLicenseId) {
-    const pkgRel = pipeline?.hostPackageJson?.trim() || "package.json";
     console.warn(`warn: no license in ${pkgRel} for host package ${documentName}`);
   }
 
@@ -183,6 +207,7 @@ export function runPipeline(options: PipelineOptions): number {
     {
       noticeDenylist,
       documentName,
+      hostManifestName,
       hostPackageLicense,
       packageOverrides: pipeline?.packageOverrides,
     },
@@ -201,7 +226,7 @@ export function runPipeline(options: PipelineOptions): number {
   }
   if (options.verbose) {
     console.error(
-      `verbose: SPDX prepared (${plan.sbomPath}, collapsed ${spdxPrep.collapsedHostProductPackages} host dup(s), dropped ${spdxPrep.droppedPathPackages} path-like, ${spdxPrep.droppedNoticePackages} notice-denylist, host license patched ${spdxPrep.hostLicensePackagesPatched} package(s), copyright collapsed ${spdxPrep.copyrightTextCollapsedRows} row(s))`,
+      `verbose: SPDX prepared (${plan.sbomPath}, reconciled ${spdxPrep.reconciledWordPressHostPackages} wordpress host dup(s), collapsed ${spdxPrep.collapsedHostProductPackages} host dup(s), dropped ${spdxPrep.droppedPathPackages} path-like, ${spdxPrep.droppedNoticePackages} notice-denylist, host license patched ${spdxPrep.hostLicensePackagesPatched} package(s), copyright collapsed ${spdxPrep.copyrightTextCollapsedRows} row(s))`,
     );
   } else {
     if (spdxPrep.droppedPathPackages > 0) {
@@ -223,7 +248,7 @@ export function runPipeline(options: PipelineOptions): number {
       console.error(
         `info: set licenseDeclared on ${spdxPrep.hostLicensePackagesPatched} host package row(s) from package.json`,
       );
-    } else if (hostPackageLicense) {
+    } else if (hostPackageLicense && spdxPrep.hostLicenseMatchingRows === 0) {
       console.warn(
         `warn: host license ${hostLicenseId} was not applied (no SPDX package named ${documentName})`,
       );

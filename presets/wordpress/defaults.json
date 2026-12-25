@@ -2,7 +2,14 @@
   "preset": "wordpress",
   "scanPaths": [".", "vendor"],
   "scan": {
-    "exclude": ["vendor/**", "node_modules/**", "node_modules/.cache/**", ".git/**"]
+    "exclude": [
+      "**/node_modules/**",
+      "**/node_modules/.cache/**",
+      "**/.git/**",
+      "**/.github/**",
+      "**/tests/**",
+      "**/build/oss-notice/**"
+    ]
   },
   "output": "ACKNOWLEDGEMENTS.md",
   "workDir": "build/oss-notice",

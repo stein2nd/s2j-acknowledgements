@@ -7,7 +7,7 @@ v1初回公開のチェックリストです。
 * `npm run lint` / `npm run test` / `npm run test:doctor` が green
 * 手動 E2E ([e2e.md](./e2e.md)) が [test-results.md](./test-results.md) に記録済み
 * [CHANGELOG.md](../CHANGELOG.md) にバージョン節を記載
-* `package.json` の `version` と Git tag を一致させる
+* `package.json` の `version` と Git tag を一致させる。`npm run version:check:lock` が通ること (不一致時は `npm run version:sync:lock`)
 
 ## GitHub と npm は自動連動しない `{@publish:s-github-npm}`
 

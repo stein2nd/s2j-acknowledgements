@@ -38,8 +38,8 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 | `output` | string | **はい** | 最終成果物パス (ホストルート相対) |
 | `workDir` | string | いいえ | 中間ファイル (デフォルト `build/oss-notice`) |
 | `scanPaths` | string[] | いいえ | Syft に渡すパス列。未指定時はプリセットデフォルト (`wordpress`: `[".", "vendor"]` — [presets.md](./presets.md)) |
-| `scan` | object | いいえ | スキャン補助 (`wordpress` で `exclude` を推奨) |
-| `scan.exclude` | string[] | いいえ | Syft 除外パターン。`wordpress` デフォルト案は下記 WordPress 例 |
+| `scan` | object | いいえ | スキャン補助 (`wordpress` では `exclude` を推奨。[ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md)) |
+| `scan.exclude` | string[] | いいえ | Syft 除外パターン。**`wordpress` では `vendor/**` を載せない** (下記例は [presets/wordpress/defaults.json](../presets/wordpress/defaults.json) と同期) |
 | `xcode` | object | 条件付き | `preset: macos-app` または `ios-app` で使用 |
 | `xcode.project` | string | いいえ | `*.xcodeproj` ファイル名 |
 | `xcode.scheme` | string | 推奨 | `xcodebuild -scheme` |
@@ -113,8 +113,8 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 
 `scan.exclude` は Syft に渡す除外パターンの抽象フィールドです。実フラグへのマッピングは、実装時に [presets.md](./presets.md) と同期します。
 
-* **`scanPaths`**: 配布物に載る **`vendor/`** と、同梱ファイル用の **ルート `.`**。`composer.json` の `require` だけや `package.json` の依存列挙はデフォルトにしません (推移依存、LICENSE 取りこぼしのため)。
-* **`scan.exclude`**: ルート `.` スキャン時に `vendor` / `node_modules` を二重計上しないための除外。キャッシュ等もここに足します。
+* **`scanPaths`**: 配布物に載る **`vendor/`** と、同梱ファイル用の **ルート `.`** (2本スキャン → マージ。[ADR-003](./decisions/003-spdx-merge-and-syft.md))。
+* **`scan.exclude`**: `node_modules`、`.git`、`.github`、`tests`、`build/oss-notice` 等。**`vendor/**` は載せない** — fork **P2-5** の Copyright 補完と [ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md)。2本目の `vendor` スキャンとルート側の vendor 索引は **意図的に重複** しうる。
 * **`node_modules`**: デフォルトでは `scanPaths` に含めません。同梱・監査が必要なときだけ明示します。
 
 ```json
@@ -123,10 +123,12 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
   "scanPaths": [".", "vendor"],
   "scan": {
     "exclude": [
-      "vendor/**",
-      "node_modules/**",
-      "node_modules/.cache/**",
-      ".git/**"
+      "**/node_modules/**",
+      "**/node_modules/.cache/**",
+      "**/.git/**",
+      "**/.github/**",
+      "**/tests/**",
+      "**/build/oss-notice/**"
     ]
   },
   "pipeline": {

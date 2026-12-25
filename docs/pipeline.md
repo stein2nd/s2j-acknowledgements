@@ -36,16 +36,23 @@ Syft / Feluda / onot を直列に実行するオーケストレーション仕�
 
 | スキャン種別 | 例 |
 | --- | --- |
-| ディレクトリ | `syft scan dir:.` |
-| ファイルシステム上の `.app` | `syft scan dir:/path/Foo.app` |
+| ディレクトリ | `syft scan {abs-path}` (`.app` も通常ディレクトリとして同形) |
 | 明示パス | 設定の `scanPaths[]` (`.` と `./` は同義 — ホストルート相対に正規化) |
+
+実装は [`syft-scan-args.ts`](../src/application/syft-scan-args.ts): **`spawnSync` + argv 配列** (シェル分割なし)。`--verbose` / `dry-run` の行だけ POSIX クオート ([`shell-quote.ts`](../src/lib/shell-quote.ts))。
+
+### パスに空白があるホスト (Local Sites 等) `{@pipeline:s-local-sites}`
+
+WordPress プラグインを **Local by Flywheel** 等の `Local Sites/.../wp-content/plugins/...` に置くと、スキャン先、`workDir`、SPDX 出力パスに **空白** が含まれます。Ack は Syft に **引数1要素 = 1トークン** で渡します (`scan` の SOURCE、`-o` の `spdx-json=…` を含む)。**`dir:` 接頭辞は使いません** (Syft 公式どおりディレクトリパスを SOURCE に渡す)。
+
+`generate --verbose` / `dry-run` の Syft 行は **シェル再実行用にクオート** されます。手動コピーで再現するときの正本です。
 
 ### `scan.exclude` (v1) `{@pipeline:s-scan-exclude-v1}`
 
-`ack.config.json` の `scan.exclude[]` は、各 Syft 呼び出しに次の形で渡します (1エントリ、1フラグ)。
+`ack.config.json` の `scan.exclude[]` は、各 Syft 呼び出しに次の形で渡します (1エントリ、1フラグ)。Syft は **`./` / `*/` / `**/` で始まる** グロブのみ受け付けます (`vendor/**` は不可)。Ack は `vendor/**` 等を **`./vendor/**` に正規化** して渡します ([`normalizeSyftExcludePattern`](../src/application/syft-scan-args.ts))。`wordpress` では `vendor/**` は **exclude しない** ([ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md))。その他は `**/node_modules/**` 等。
 
 ```text
-syft scan dir:{path} -o spdx-json={out} --exclude {pattern} ...
+syft scan {path} -o spdx-json={out} --exclude {pattern} ...
 ```
 
 `syft.extraArgs` は **追加** で後置します。マッピング実装は [decisions/003-spdx-merge-and-syft.md](./decisions/003-spdx-merge-and-syft.md) に固定します。
@@ -81,18 +88,27 @@ fork 側仕様・受け入れ: [docs_mod/decisions/001-notice-filesystem-enrichm
 2. パッケージ一覧を結合 (重複は `name@version` で一意化)
 3. マージ結果を `{workDir}/sbom.spdx.json` として保存
 4. **SPDX 前処理** (Feluda / onot の前、`prepareSpdxFile`。実装: `src/domain/spdx-anonymize.ts`):
-   1. **匿名化**: スキャン絶対パス → `{SCAN:<label>}`、ホストルート → `{HOST_ROOT}`、`$HOME` → `{HOME}`
-   2. **ドキュメント名** (`merged-sbom` 置換、Notice 見出し `OSS Notice for …`): `resolveNoticeDocumentName(config, { hostRoot })` — (1) `pipeline.noticeProductName`、(2) `noticeProductNameRef` 成功、(3) `xcode.productName` (`.app` 除去)、(4) `host-sbom`。実装 [`notice-document-name.ts`](../src/domain/notice-document-name.ts)。WARN は [ADR-007](./decisions/007-notice-product-name-resolution.md)。`generate` 開始時と SPDX 書き込みの両方で同じ解決結果を使う
-   3. **`.app` 製品行の保持** (`label: app` のとき): Syft が報告した `.app` パス行は匿名化後 **`{SCAN:app}`** になる。これもパス型判定に入るため、**パス型行の除去の前** に、手順2の製品名と同じ文字列に `packages[].name` をリネームする (`renameAnonymizedAppRootPackages`)。`{SCAN:app}/Contents/…` 等の下位パス行は従来どおり除去する
-   4. **除去**: `packages[].name` がパス型 (先頭 `/`、`{SCAN:…}` / `{HOME}` 等) の行を削除。コンポーネント名 (`s2j-about-window` 等) は残す
-   5. **Notice denylist**: `pipeline.noticeDenylist[]` の glob に一致する `name` を削除 (CI Action 等、配布物に含めないコンポーネント)。`macos-app` デフォルト: `actions/*` / `codecov/*` / `maxim-lobanov/*`
-   6. **ホスト License** (デフォルト ON): Syft の `.app` 行は `licenseDeclared` が空になりやすい。手順3で製品名にそろえた `packages[].name` に、`pipeline.applyHostPackageLicense` が `true` のとき `pipeline.hostPackageJson` (デフォルト `package.json`) の `license`、または `pipeline.hostPackageLicense` 明示値を Feluda / onot の前に反映
-   7. **packageOverrides** (任意): `pipeline.packageOverrides[]` で `name` + `versionInfo` 一致行の `licenseDeclared` / `copyrightText` を監査値で補完。適用は手順5 **denylist 除去後**、手順6 **後** (製品 `documentName` 行はスキップ)。`doctor` は schema / 重複キー、`generate` 本実行は未マッチを WARN ([issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md))
-   8. **Notice 表向け Copyright 整形**: `collapseSpdxCopyrightTextForNoticeTables` — `packages[].copyrightText` 内の改行を **`; `** に折りたたみ (GitHub 風パイプ表はセル内 `\n` で行が分裂するため)。**Feluda / oss-notice の直前** (手順7の後)。`generate --verbose` に `copyright collapsed N row(s)`。Syft 上流/fork の差し替えに依存しない ([ack-sbom-license-trace.md](./ack-sbom-license-trace.md) §二層)
+  1. **匿名化**: スキャン絶対パス → `{SCAN:<label>}`、ホストルート → `{HOST_ROOT}`、`$HOME` → `{HOME}`
+  2. **ドキュメント名** (`merged-sbom` 置換、Notice 見出し `OSS Notice for …`): `resolveNoticeDocumentName(config, { hostRoot })` — (1) `pipeline.noticeProductName`、(2) `noticeProductNameRef` 成功、(3) `xcode.productName` (`.app` 除去)、(4) `host-sbom`。実装 [`notice-document-name.ts`](../src/domain/notice-document-name.ts)。WARN は [ADR-007](./decisions/007-notice-product-name-resolution.md)。`generate` 開始時と SPDX 書き込みの両方で同じ解決結果を使う
+  3. **`.app` 製品行の保持** (`label: app` のとき): Syft が報告した `.app` パス行は匿名化後 **`{SCAN:app}`** になる。これもパス型判定に入るため、**パス型行の除去の前** に、手順2の製品名と同じ文字列に `packages[].name` をリネームする (`renameAnonymizedAppRootPackages`)。`{SCAN:app}/Contents/…` 等の下位パス行は従来どおり除去する
+
+    * **WordPress ホスト行** (`pipeline.noticeProductName` + ホスト `package.json` `name` が異なる場合): プラグインヘッダー行 (`LicenseRef-GPL` 等) と root `package-lock.json` 由来の npm 行を **`noticeProductName` 1行に統合** (`reconcileWordPressHostProductPackages`)。`collapseHostProductPackages` の前に実行
+
+  4. **除去**: `packages[].name` がパス型 (先頭 `/`、`{SCAN:…}` / `{HOME}` 等) の行を削除。コンポーネント名 (`s2j-about-window` 等) は残す
+  5. **Notice denylist**: `pipeline.noticeDenylist[]` の glob に一致する `name` を削除 (CI Action 等、配布物に含めないコンポーネント)。`macos-app` デフォルト: `actions/*` / `codecov/*` / `maxim-lobanov/*`
+  6. **ホスト License** (デフォルト ON): Syft の `.app` 行は `licenseDeclared` が空になりやすい。手順3で製品名にそろえた `packages[].name` に、`pipeline.applyHostPackageLicense` が `true` のとき `pipeline.hostPackageJson` (デフォルト `package.json`) の `license`、または `pipeline.hostPackageLicense` 明示値を Feluda / onot の前に反映
+  7. **packageOverrides** (任意): `pipeline.packageOverrides[]` で `name` + `versionInfo` 一致行の `licenseDeclared` / `copyrightText` を監査値で補完。適用は手順5 **denylist 除去後**、手順6 **後** (製品 `documentName` 行はスキップ)。`doctor` は schema / 重複キー、`generate` 本実行は未マッチを WARN ([issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md))
+  8. **Notice 表向け Copyright 整形**: `collapseSpdxCopyrightTextForNoticeTables` — `packages[].copyrightText` 内の改行を **`; `** に折りたたみ (GitHub 風パイプ表はセル内 `\n` で行が分裂するため)。**Feluda / oss-notice の直前** (手順7の後)。`generate --verbose` に `copyright collapsed N row(s)`。Syft 上流/fork の差し替えに依存しない ([ack-sbom-license-trace.md](./ack-sbom-license-trace.md) §二層)
 
 `composer.lock` のみを Syft 入力にする運用は **v1非対象** (将来 v1.1)。v1では `vendor/` ディレクトリスキャンを使います。
 
-### 出力 `{@pipeline:s-h007}`
+### WordPress / Composer と fork P2-5 `{@pipeline:s-wordpress-composer-fork-p2-5}`
+
+[stein2nd/syft ADR-003](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/003-composer-vendor-license-copyright.md) 以降、enricher は `vendor/<composer-name>/LICENSE` から Copyright を補完し得ます。**`scan.exclude` に `vendor/**` があると** Syft が vendor を索引できず enrichment も失敗します ([fork §Syft exclude](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/003-composer-vendor-license-copyright.md#003-composer-vendor-license-copyright-s-syft-exclude))。
+
+**Ack 側 ([ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md)):** `wordpress` プリセット defaults から `**/vendor/**` exclude を **削除** し、`.github` / `tests` / `build/oss-notice` 等を除外。`scanPaths: [".", "vendor"]` は v1維持 (マージ後勝ち)。`init` 済みホストは `ack.config.json` の `scan.exclude` を手動更新するか defaults を取り込む。公式 Syft のみのときは fork 同様の Copyright 補完は期待しない。
+
+### 出力 `{@pipeline:s-h009}`
 
 * ファイル: `{workDir}/sbom.spdx.json` (ファイル名は設定で変更可)
 * 形式: **SPDX JSON** (`-o spdx-json=...`)
@@ -110,7 +126,7 @@ SPDX ドキュメント ID 等の細部は実装時に SPDX JSON 構造に合わ
 
 ## Feluda (任意) `{@pipeline:s-feluda}`
 
-### 目的 `{@pipeline:s-h010}`
+### 目的 `{@pipeline:s-h012}`
 
 * SPDX に欠けているライセンス ID の補完 (**前処理後の** `sbom.spdx.json` に対して in-place オーバーライト)
 * 監査モードでの警告 (CI ゲート用途)
@@ -122,7 +138,7 @@ SPDX ドキュメント ID 等の細部は実装時に SPDX JSON 構造に合わ
 * **macOS 実ホスト** ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 等): `init --preset macos-app` で Feluda 有効がデフォルト。[install.md](./install.md) で `feluda` を PATH に用意 → `doctor` で確認
 * 有効時のみ子プロセスを起動。失敗時は非ゼロ exit で終了 (設定で `feluda.strict` を将来追加可)
 
-### インストール `{@pipeline:s-h012}`
+### インストール `{@pipeline:s-h014}`
 
 brew 一択ではないため、[install.md](./install.md) のとおり `doctor` で検出のみ行います。
 
@@ -164,13 +180,13 @@ argv は onot と同型です (下記コマンド形)。
 
 ## onot `{@pipeline:s-onot}`
 
-### 入力 `{@pipeline:s-h016}`
+### 入力 `{@pipeline:s-h018}`
 
 * Syft (および Feluda 後) の SPDX JSON
 * `--config` で指定する **onot YAML** (`pipeline.onotConfig`、通常 `onot.yaml`)
 * ファイルが **ない** 場合: v1は **WARN を出し、`--config` なしで onot を試行** (失敗時は exit コードを子プロセスに従う)
 
-### 出力 `{@pipeline:s-h017}`
+### 出力 `{@pipeline:s-h019}`
 
 onot v1.2.x の `generate -o` は **ディレクトリ** です。配下に `OSS_Notice_*.md` が1件できます。CLI は最新の `.md` を `{output}` にコピーします。
 
@@ -188,7 +204,7 @@ onot generate -i {workDir}/sbom.spdx.json -f md --config {onotConfigPath} -o {wo
 
 onot は PyPI 製です。実行ファイルは **`{host}/venv/bin/onot` を優先** (なければ PATH)。構築は [install.md](./install.md) の `init` 手順が正本です。
 
-## 作業ディレクトリ `{@pipeline:s-h020}`
+## 作業ディレクトリ `{@pipeline:s-h022}`
 
 CLI は生成前に `workDir` を作成し、終了時に `--keep-intermediate` がない限り、中間ファイル削除を試みます (削除失敗は警告のみ)。
 
@@ -197,7 +213,7 @@ CLI は生成前に `workDir` を作成し、終了時に `--keep-intermediate` 
 | `build/oss-notice/` (設定 `workDir`) | 中間 SBOM、onot 出力 | **ignore 推奨** |
 | ホスト指定 `output` | 最終 `ACKNOWLEDGEMENTS.md` (onot `.md` のコピー先) | ホスト方針 (多くは commit) |
 
-## エラー処理 `{@pipeline:s-h021}`
+## エラー処理 `{@pipeline:s-h023}`
 
 | 状況 | 挙動 |
 | --- | --- |

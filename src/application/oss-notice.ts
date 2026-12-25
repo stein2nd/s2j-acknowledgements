@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { runCommand } from "../adapters/exec.js";
+import { formatCommandLine } from "../lib/shell-quote.js";
 import { resolveOssNoticeExecutable } from "../lib/oss-notice-path.js";
 
 export function runOssNoticeGenerate(options: {
@@ -32,7 +33,7 @@ export function runOssNoticeGenerate(options: {
   }
 
   if (options.verbose) {
-    console.error(`${exe.path} ${args.join(" ")}`);
+    console.error(formatCommandLine(exe.path, args));
   }
 
   const result = runCommand(exe.path, args);

@@ -8,6 +8,7 @@ import {
   anonymizeString,
   buildSpdxPathReplacements,
   collapseHostProductPackages,
+  reconcileWordPressHostProductPackages,
   isPathLikePackageName,
   matchesNoticeDenylist,
   prepareSpdxFile,
@@ -52,6 +53,42 @@ describe("spdx-anonymize", () => {
     expect(isPathLikePackageName("{SCAN:spm-checkouts}/foo")).toBe(true);
     expect(isPathLikePackageName("s2j-about-window")).toBe(false);
     expect(isPathLikePackageName("actions/checkout")).toBe(false);
+  });
+
+  it("reconciles WordPress plugin header row with package.json manifest row", () => {
+    const doc = {
+      packages: [
+        {
+          name: "S2J Inquiry Destination",
+          versionInfo: "0.2.5",
+          licenseDeclared: "LicenseRef-GPL",
+          sourceInfo:
+            "acquired package info from found wordpress plugin PHP source files: /plugin.php",
+        },
+        {
+          name: "s2j-inquiry-destination",
+          versionInfo: "0.2.5",
+          licenseDeclared: "GPL-3.0-or-later",
+          sourceInfo:
+            "acquired package info from installed node module manifest file: /package-lock.json",
+        },
+        { name: "s2j/wp-help-tab", versionInfo: "v0.0.2" },
+      ],
+    };
+    expect(
+      reconcileWordPressHostProductPackages(doc, {
+        productName: "S2J Inquiry Destination",
+        hostManifestName: "s2j-inquiry-destination",
+      }),
+    ).toBe(1);
+    expect(doc.packages).toHaveLength(2);
+    const host = (doc.packages as { name: string; licenseDeclared: string }[]).find(
+      (p) => p.name === "S2J Inquiry Destination",
+    );
+    expect(host?.licenseDeclared).toBe("GPL-3.0-or-later");
+    expect(
+      (doc.packages as { name: string }[]).some((p) => p.name === "s2j-inquiry-destination"),
+    ).toBe(false);
   });
 
   it("collapses duplicate host product rows (weak UNKNOWN version)", () => {

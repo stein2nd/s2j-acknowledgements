@@ -85,12 +85,12 @@ Release ビルド済み `.app` と、Swift Package Manager の checkouts など�
 ### スキャン (デフォルト) `{@presets:s-h015}`
 
 デフォルトの `scanPaths` (プリセット同梱 `defaults.json` 案): `[".", "vendor"]`。
-ルート `.` スキャン時は `scan.exclude` で少なくとも `vendor/**`、`node_modules/**` を除外し、`vendor` は別パスとして1回だけスキャンします。
+ルート `.` スキャンでは **`vendor/` ツリーも索引** します (`scan.exclude` に `vendor/**` は **載せない** — [ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md))。`node_modules`、`.github`、`tests`、`build/oss-notice` 等は除外。2本目の `vendor` スキャンは nested `composer.lock` 行の補完用 (マージは `name@version` **後勝ち**)。
 
 | 対象 | デフォルト | 備考 |
 | --- | --- | --- |
-| プラグインルート `.` | 含める | 同梱 JS/CSS、`assets/` 等。`vendor` / `node_modules` は重複スキャンを避けるため除外推奨 ([config-schema.md](./config-schema.md) の `scan.exclude`) |
-| `vendor/` | **含める** | 配布 zip に載る PHP 依存の正本。各パッケージ内 LICENSE を Syft が拾う |
+| プラグインルート `.` | 含める | `composer.lock` 由来行 + **`vendor/` 配下ファイル** (fork **P2-5** の Copyright 補完に必要) |
+| `vendor/` | **含める** (2本目) | PHPUnit 配下 lock 等。ルート直依存は **partial-0** 側 enrichment が主 |
 | `composer.lock` | **v1非対象** | `vendor/` スキャンを正とする。lock のみは v1.1候補 ([軽量オプション](#軽量オプション-composer)) |
 | `node_modules/` | **含めない** | ビルド専用。同梱するなら `scanPaths` で明示 |
 | `package.json` / `package-lock.json` | **列挙しない** | 埋め込み済み成果物は `.` 側で拾う想定。npm 全体を載せる場合のみ lock や `node_modules` を明示 |
@@ -121,22 +121,28 @@ PHP / Composer 主体ではライセンス穴が出やすいため、**`presets/
 
 多くはプラグインルートの `ACKNOWLEDGEMENTS.md` です。配布 zip に同梱するかは、ホストのリリース手順に任せます。
 
+### Local Sites / パス空白 `{@presets:s-local-sites}`
+
+開発用にプラグインを `…/Local Sites/…/wp-content/plugins/…` に置くと、Syft の scan 先、`build/oss-notice` に空白が入ります。Ack は Syft を **シェル経由で分割せず** argv で起動します ([pipeline.md](./pipeline.md) § パスに空白)。**`tools.syftPath`: `../syft/bin/syft`** の正本は `~/GitHub/<plugin>` と `~/GitHub/syft` の兄弟配置です。Local Sites だけで fork を使うときは `plugins/syft` シンボリックリンク、または `~/GitHub` での `generate`、または手元専用 `ack.config.local.json`(コミットしない) で `syftPath` を上書きします。
+
+**`plugins/syft` について:** `wp-content/plugins/syft` を `~/GitHub/syft` に symlink しても、**WordPress のプラグインヘッダー付き PHP がない** ため、管理画面の **プラグイン一覧にもサイトヘルスにも通常は載らない** (未インストール扱いで無視される挙動)。Ack 用の暫定配置であり、**リポジトリに commit しない** こと。配布 ZIP にも含めない。
+
 ## `dir` `{@presets:s-dir}`
 
-### 目的 `{@presets:s-h021}`
+### 目的 `{@presets:s-h022}`
 
 汎用リポジトリ向けです。`scanPaths` で Syft に渡すディレクトリを列挙します。
 
-### デフォルト `{@presets:s-h022}`
+### デフォルト `{@presets:s-h023}`
 
 `scanPaths: ["./"]` — ホストが `vendor` / `node_modules` を含めるかは、明示的に `scanPaths` で制御します。
 
-## プリセットの適用順序 `{@presets:s-h023}`
+## プリセットの適用順序 `{@presets:s-h024}`
 
 1. パッケージ内 `presets/<name>/defaults.json` (同梱・**機械可読の正本**)
 2. ホストの `ack.config.json` でオーバーライト (詳細は [domain.md](./domain.md) のマージ規則)
 
-## パッケージレイアウト `{@presets:s-h024}`
+## パッケージレイアウト `{@presets:s-h025}`
 
 `onot.yaml.example` は各プリセット直下、または `presets/shared/` から **`init`** が未存在時のみ `onot.yaml` にコピーします (v1)。
 
@@ -157,7 +163,7 @@ presets/
     └── onot.yaml.example   # dir 等のフォールバック
 ```
 
-### `onot.yaml.example` と S2J OSS Notice (ADR-006フェーズ C) `{@presets:s-h025}`
+### `onot.yaml.example` と S2J OSS Notice (ADR-006フェーズ C) `{@presets:s-h026}`
 
 `presets/**/onot.yaml.example` は **配布正本 (パス固定・バイト同期)** です。コメントはホスト向けの説明であり、同期の真値は file 内容です。決定の全文は [ADR-006](./decisions/006-onot-yaml-sync.md)。
 
