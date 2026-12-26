@@ -254,6 +254,82 @@ For more details, see the [S2J About Window README](https://github.com/stein2nd/
 
 詳細は [S2J About Window README](https://github.com/stein2nd/s2j-about-window#bundled-license--acknowledgments) を参照してください。
 
+## Generation Pipeline
+
+<!-- 
+In the host's **CI / Build**, running `npx s2j-acknowledgements generate` generates **`ACKNOWLEDGEMENTS.md`** (or the `output` specified in `ack.config.json`). This package is an **orchestrator** that launches external tools in sequence; it does not handle the display of WordPress admin help or Swift About UI.
+ -->
+
+ホストの **CI / ビルド** で `npx s2j-acknowledgements generate` が **`ACKNOWLEDGEMENTS.md`** (または `ack.config.json` の `output`) を用意します。本パッケージは外部ツールを直列に起動する **オーケストレーター** で、WordPress 管理画面ヘルプや Swift About UI の表示は扱いません。
+
+<!-- 
+1. Resolve the targets to be scanned from **`ack.config.json`** and run **Syft** (if there are multiple targets, output partial SPDX JSON to `workDir`).
+2. If there are multiple targets, **merge** them using `name@version`, followed by **SPDX preprocessing** (`prepareSpdxFile`: path anonymization, Notice product names, `.app` / WordPress host lines, denylist, license from the host `package.json`, `packageOverrides`, and collapsing the Copyright section for tables). For details, see [pipeline.md](docs/pipeline.md). 
+3. If `pipeline.feluda` is enabled, optionally run **Feluda**.
+4. With `pipeline.engine: “oss-notice”` (default), [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) uses `generate` to generate **`OSS_Notice_*.md`** from the SBOM and `onot.yaml`. The legacy `engine: “onot”` uses ONOT on the host `./venv/`. 
+5. Copy the Notice artifacts to **`output`** and clean up the intermediate files in `workDir` according to policy.
+ -->
+
+1. **`ack.config.json`** からスキャン対象を解決し、**Syft** を実行 (複数ターゲットなら partial SPDX JSON を `workDir` に出力)。
+2. ターゲットが複数あるときは `name@version` で **マージ**し、続けて **SPDX 前処理** (`prepareSpdxFile`: パス匿名化、Notice 製品名、`.app` / WordPress ホスト行、denylist、ホスト `package.json` の license、`packageOverrides`、表用 Copyright 折りたたみ)。詳細は [pipeline.md](docs/pipeline.md)。
+3. `pipeline.feluda` が有効なら **Feluda** を任意実行。
+4. `pipeline.engine: "oss-notice"` (デフォルト) では [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) `generate` で SBOM と `onot.yaml` から **`OSS_Notice_*.md`** を生成。レガシー `engine: "onot"` はホスト `./venv/` の ONOT。
+5. Notice 成果物を **`output`** にコピーし、方針に応じて `workDir` の中間ファイルを整理。
+
+<!-- 
+The official documentation for each step is [pipeline.md](docs/pipeline.md). For information on connecting the Notice engine, please see the sister document [S2J OSS Notice > pipeline-integration.md](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/pipeline-integration.md).
+ -->
+
+段ごとの正本は [pipeline.md](docs/pipeline.md) です。Notice エンジン接続は、姉妹 [S2J OSS Notice > pipeline-integration.md](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/pipeline-integration.md) をご覧ください。
+
+<!-- 
+**The UI display for “About / License / Acknowledgments”** is handled by the [S2J WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab) and the [S2J About Window](https://github.com/stein2nd/s2j-about-window) (display only).
+ -->
+
+**About / License / Acknowledgements の UI 表示** は [S2J WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab) と [S2J About Window](https://github.com/stein2nd/s2j-about-window) が担当します (表示のみ)。
+
+```mermaid
+flowchart LR
+  subgraph hostCI["Host CI / Build"]
+    syft["Syft (S2J fork)"]
+    feluda["Feluda (optional)"]
+    notice["S2J OSS Notice"]
+    ackgen["S2J Acknowledgements"]
+    artifact["ACKNOWLEDGEMENTS.md"]
+    syft --> feluda --> notice --> ackgen --> artifact
+  end
+  subgraph display["Display only (not this package)"]
+    artifact --> wp["S2J WP Help Tab — Admin Panel Help Tab"]
+    artifact --> about["S2J About Window — About / License / Ack Button"]
+  end
+```
+
+<!-- 
+The full text of the license (such as the official English version of the GPL) is not covered by this pipeline. The host includes the repository's `LICENSE` file separately (the WP Help tab uses `PlainFile`, and the About window uses `licenseResourceName`).
+ -->
+
+License 全文 (GPL 英文正本など) は本パイプラインの対象外です。ホストがリポジトリの `LICENSE` を別途同梱します (WP Help Tab は `PlainFile`、About Window は `licenseResourceName`)。
+
+<!-- 
+| Level | Tool | Notes |
+| --- | --- | --- |
+| 1 | [Syft (S2J fork)](https://github.com/stein2nd/syft/tree/s2j/gpl-appendix-copyright-marker) | SBOM / Dependency scan (`tools.syftPath` / `syft.extraArgs` are defined in [pipeline.md](docs/pipeline.md)) |
+| 2 | [Feluda](https://github.com/anistark/feluda) | **Optional** (Can be omitted based on host policy) |
+| 3 | [S2J OSS Notice](https://github.com/stein2nd/s2j-oss-notice) | Notice formatting (`pipeline.engine: “oss-notice”`) |
+| 4 | **S2J Acknowledgments** (this package) | Merge, SPDX preprocessing, launch child processes, copy to `output` |
+| — | [S2J WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab) | WordPress admin panel **Help tab** |
+| — | [S2J About Window](https://github.com/stein2nd/s2j-about-window) | Swift **About / License / Acknowledgements** sheet |
+ -->
+
+| 段 | ツール | 備考 |
+| --- | --- | --- |
+| 1 | [Syft (S2J fork)](https://github.com/stein2nd/syft/tree/s2j/gpl-appendix-copyright-marker) | SBOM / 依存スキャン (`tools.syftPath` / `syft.extraArgs` は [pipeline.md](docs/pipeline.md)) |
+| 2 | [Feluda](https://github.com/anistark/feluda) | **任意** (ホスト方針で省略可) |
+| 3 | [S2J OSS Notice](https://github.com/stein2nd/s2j-oss-notice) | Notice 整形 (`pipeline.engine: "oss-notice"`) |
+| 4 | **S2J Acknowledgements** (本パッケージ) | マージ、SPDX 前処理、子プロセス起動、`output` へのコピー |
+| — | [S2J WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab) | WordPress 管理画面 **ヘルプタブ** |
+| — | [S2J About Window](https://github.com/stein2nd/s2j-about-window) | Swift **About / License / Acknowledgements** シート |
+
 ## CLI Reference
 
 <!-- 
@@ -396,7 +472,6 @@ node scripts/bootstrap-syft-docs-mod.mjs
 <!-- 
 1. Clone the repository.
  -->
-
 1. リポジトリをクローンします。
 
    ```zsh
@@ -407,7 +482,6 @@ node scripts/bootstrap-syft-docs-mod.mjs
 <!-- 
 2. Install the dependencies and run the quality gate.
  -->
-
 2. 依存関係をインストールし、品質ゲートを実行します。
 
    ```zsh

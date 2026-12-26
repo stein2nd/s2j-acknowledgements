@@ -2,6 +2,17 @@
 
 ## unreleased
 
+## 0.5.4 - 2026-12-26
+
+### Changed
+
+* **README:** `## Generation Pipeline` を追加 (Usage と CLI Reference の間)。Syft → Feluda → [S2J OSS Notice](https://github.com/stein2nd/s2j-oss-notice) → 本パッケージ → `ACKNOWLEDGEMENTS.md`、マージおよび SPDX 前処理、表示は [WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab) / [About Window](https://github.com/stein2nd/s2j-about-window)。姉妹 README と同型 ([pipeline.md](./docs/pipeline.md)、[OSS Notice pipeline-integration](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/pipeline-integration.md))
+* **docs:** [status.md](./docs/status.md) — WordPress 実ホストを **generate + WP Help Tab ヘルプ表示** まで済に更新 (G4、残タスク)。[test-results.md](./docs/test-results.md) — `Inquiry-Destination-wordpress` から「ヘルプ UI 未」を外し、横断行 `Inquiry-Destination-help-ui` (2026-12-26) を追加
+
+### Verified
+
+* **WordPress 表示 (手動):** Local Sites [S2J Inquiry Destination](https://github.com/stein2nd/s2j-inquiry-destination) テストベッドで [S2J WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab) 経由の管理画面ヘルプ表示を確認。生成物は `Inquiry-Destination-wordpress` と同一 ([wp-help-tab test-results](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/test-results.md) `Inquiry-Destination-help-ui`)
+
 ## 0.5.3 - 2026-12-25
 
 ### Fixed

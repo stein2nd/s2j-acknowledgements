@@ -1,10 +1,10 @@
 # S2J Acknowledgements - 実装状況
 
-最終更新: 2026-12-25
+最終更新: 2026-12-26
 
 索引は [specs.md](./specs.md) です。タスク ID の正本は [implementation.md](./implementation.md) です。
 
-**npm:** `@s2j/acknowledgements` **0.5.3** (`latest`、tag `v0.5.3`)
+**npm:** `@s2j/acknowledgements` **0.5.4** (`latest`、tag `v0.5.4`)
 
 **v1到達 (2026-11-13):** `dir` 手動 E2E、npm 公開、[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `init` / `doctor` / `generate` / Resources 同梱 / [S2J About Window](https://github.com/stein2nd/s2j-about-window) の License、Acknowledgements 表示まで確認 ([test-results.md](./test-results.md))。
 
@@ -14,7 +14,7 @@
 
 **ADR-008ホスト検証 (2026-12-13):** [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で上流 vs fork **Ack 成果物 A/B**、cataloger / `extraArgs` まで完了 ([ack-sbom-license-trace.md](./ack-sbom-license-trace.md))。**focus #8 (2026-12-14):** fork + Ack **0.5.1** で Notice **Copyright 列の表分裂は解消** ([§ 再生成](./ack-sbom-license-trace.md#ack-051--fork--notice-表-focus-8-再生成-2026-12-14-acksbom-license-trace-s-ack-051-focus8))。**残:** `s2j-*` Copyright 文言、`textual` → **MIT** 一語 (案 C)。
 
-**WordPress 実ホスト (2026-12-25、unreleased):** [ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md) + fork **P2-5** — Local Sites 上の [S2J Inquiry Destination](https://github.com/stein2nd/s2j-inquiry-destination) テストベッドで `preset: wordpress` + `tools.syftPath`。**`s2j/wp-help-tab`** Notice Copyright 充足、ホスト **`S2J Inquiry Destination`** 1行 / **GPL-3.0-or-later** (`reconcileWordPressHostProductPackages`)。記録 [test-results.md](./test-results.md) `Inquiry-Destination-wordpress` 行。**残:** [S2J WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab) をヘルプタブから安全に見せる手動確認 (同一テストベッド)。
+**WordPress 実ホスト (2026-12-25〜26):** [ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md) + fork **P2-5** — Local Sites 上の [S2J Inquiry Destination](https://github.com/stein2nd/s2j-inquiry-destination) テストベッドで `preset: wordpress` + `tools.syftPath`。**`s2j/wp-help-tab`** Notice Copyright 充足、ホスト **`S2J Inquiry Destination`** 1行 / **GPL-3.0-or-later** (`reconcileWordPressHostProductPackages`)。生成 `build/ACKNOWLEDGEMENTS.md` は [test-results.md](./test-results.md) `Inquiry-Destination-wordpress` 行。**2026-12-26:** [S2J WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab) 経由の管理画面ヘルプ表示まで確認 ([wp-help-tab test-results](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/test-results.md) `Inquiry-Destination-help-ui`)。Notice 英文冒頭、License GPL 全文は表示専用 (ロケール化は [localization_spec](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/localization_spec.md) どおりホスト About のみ)。
 
 ## 仕様書 (参照元) `{@status:s-h001}`
 
@@ -202,8 +202,8 @@
 | G1 | `mdfind` による `.app` 最終手段 | [xcode-target-resolution.md](./xcode-target-resolution.md) |
 | G2 | `docs-lint` CI | 姉妹 Docs Linter 同型 (任意) |
 | G3 | Windows ターゲット解決 | v1非目標 |
-| G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **macOS 済** ([test-results.md](./test-results.md)、[**ADR-007**](./decisions/007-notice-product-name-resolution.md) Ref)。**WordPress 済** (2026-12-25: Inquiry Destination + fork、[ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md)、**npm unreleased**)。**WP Help Tab ヘルプ UI** は未 ([wp-help-tab status](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/status.md#status-host)) |
-| G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.4.0** (tag `v0.4.0`) |
+| G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **macOS 済** ([test-results.md](./test-results.md)、[**ADR-007**](./decisions/007-notice-product-name-resolution.md) Ref)。**WordPress 済** (2026-12-25: generate + fork、[ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md))。**表示まで済** (2026-12-26: WP Help Tab ヘルプタブ — [wp-help-tab status](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/status.md#status-host)) |
+| G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.5.4** (tag `v0.5.4`) |
 
 ## 補足 `{@status:s-h021}`
 
@@ -291,5 +291,5 @@ iOS の課題は **同じ Syft パイプライン上の Products パス差** で
 | **高** | [oss-notice Issue #1](https://github.com/stein2nd/s2j-oss-notice/issues/1): `init --preset` + `sync:presets` (正本 **v0.2.1**)。[#2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) クローズ |
 | 中 | ホスト移行: 既存 onot ホストは `ack.config.json` に `"pipeline": { "engine": "onot" }` 明示 ( [CHANGELOG](../CHANGELOG.md) **v0.2.0** Breaking) |
 | 中 | [S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard): oss-notice 移行、`@s2j/oss-notice doctor` 任意 |
-| 中 | **0.5.3** (unreleased 一式): ADR-009 / WordPress E2E / ホスト行統合を tag + npm |
-| 低 | Inquiry Destination リポへ `ack.config.json` 同期 commit、[S2J WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab) ヘルプタブ手動 ([status §ホスト](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/status.md#status-host)) |
+| 低 | **0.5.3** / **0.5.4** 済 — ADR-009・WordPress E2E・README Generation Pipeline (`v0.5.3` / `v0.5.4`) |
+| 低 | Inquiry Destination リポの `ack.config.json` / ヘルプ配線のリリースタグ追随 (手動 E2E は2026-12-26済 — [wp-help-tab test-results](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/test-results.md)) |
