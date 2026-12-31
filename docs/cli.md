@@ -174,6 +174,8 @@ CI や手元で **何度でも安全に再実行** できることを v1の前�
 | `--skip-feluda` | 設定にかかわらず Feluda をスキップ |
 | `--verbose` | 子プロセスコマンド行を表示 |
 
+`pipeline.noticeLocale` 設定時、`engine: oss-notice` の Notice 子プロセス argv に `--locale` が付きます (`--dry-run` / `--verbose` の表示にも反映。[pipeline.md](./pipeline.md) § `@s2j/oss-notice`)。
+
 ### 処理順序 `{@cli:s-h019}`
 
 1. 設定ファイル読み込みとスキーマ検証 (失敗時 exit `2`)

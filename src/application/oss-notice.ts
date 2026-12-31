@@ -10,6 +10,7 @@ export function runOssNoticeGenerate(options: {
   ossNoticePath?: string;
   sbomPath: string;
   onotConfigRel?: string;
+  noticeLocale?: string;
   outputDir: string;
   verbose: boolean;
 }): { ok: boolean; exitCode: number; warnedMissingConfig: boolean } {
@@ -30,6 +31,11 @@ export function runOssNoticeGenerate(options: {
       warnedMissingConfig = true;
       console.warn(`warn: onot config not found (${configPath}); running without --config`);
     }
+  }
+
+  const locale = options.noticeLocale?.trim();
+  if (locale) {
+    args.push("--locale", locale);
   }
 
   if (options.verbose) {

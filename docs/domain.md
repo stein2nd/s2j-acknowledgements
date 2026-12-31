@@ -14,6 +14,7 @@
 | Preset | ホスト種別ごとのデフォルトスキャン方針とパイプラインデフォルト値 |
 | Notice (onot 出力) | onot が `{workDir}/onot-notice/` に書く `OSS_Notice_*.md`。CLI が1件を選び **加工せず** 最終 `output` にコピー |
 | Notice 製品名 / `documentName` | OSS Notice 見出し `OSS Notice for …` および SPDX `documentName` に載せる **製品表示名**。`pipeline.noticeProductName` / `noticeProductNameRef` / `xcode.productName` で解決 ([ADR-007](./decisions/007-notice-product-name-resolution.md))。`onot.yaml` `company.organization` は法人名で、見出し正本にしない |
+| Notice 文言ロケール | `pipeline.noticeLocale` で `engine: oss-notice` 時に子 CLI に `--locale` を渡す (例 `ja`)。見出し・表ラベルの i18n 正本は [@s2j/oss-notice ADR-007](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/007-notice-markdown-i18n.md)。`engine: onot` では未使用 ([pipeline.md](./pipeline.md) § oss-notice) |
 | ひな型 | `init` が作る設定・`onot.yaml` のスケルトン (README 等の「スケルトン」と同義) |
 
 ### プリセット適用マージ (v1) `{@domain:s-v1}`

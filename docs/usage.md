@@ -36,6 +36,8 @@ s2j-acknowledgements init --preset macos-app
 ```
 
 [cli.md](./cli.md) に従い、`ack.config.json` と (未存在時) `onot.yaml` を用意します。プリセットは **`pipeline.engine: "oss-notice"`** のため **`./venv/` は作りません** ([install.md](./install.md))。レガシー `engine: onot` のみ venv + pip。`onot.yaml` 正本は [presets.md](./presets.md) `{@presets:s-onot-yaml-sync}`。
+
+Notice 見出し・固定文言を日本語化するには `pipeline.noticeLocale` (例 `"ja"`) を設定します (`s2j-oss-notice generate --locale` に委譲)。フィールド表は [config-schema.md](./config-schema.md)。コンポーネント License 本文の翻訳は対象外です ([@s2j/oss-notice ADR-007](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/007-notice-markdown-i18n.md))。
 `.gitignore` がない場合、`oss-notice` 時は **`build/oss-notice/`** を案内 (`onot` 経路は `venv/` も)。ファイルを自動生成する場合:
 
 ```zsh

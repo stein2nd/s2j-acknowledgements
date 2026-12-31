@@ -77,6 +77,22 @@ export function planPipeline(
   const excludes = config.scan?.exclude ?? [];
   const syftExtraArgs = config.syft?.extraArgs ?? [];
 
+  const noticeArgv = [
+    "generate",
+    "-i",
+    sbomPath,
+    "-f",
+    "md",
+    "-o",
+    onotOutputDir,
+    "--config",
+    onotConfig,
+  ];
+  const noticeLocale = config.pipeline?.noticeLocale?.trim();
+  if (engine === "oss-notice" && noticeLocale) {
+    noticeArgv.push("--locale", noticeLocale);
+  }
+
   return {
     targets: resolved.targets,
     workDir,
@@ -95,17 +111,7 @@ export function planPipeline(
     }),
     feluda: config.pipeline?.feluda === true,
     noticeEngine: engine,
-    noticeCommand: formatCommandLine(`${noticeExe}`, [
-      "generate",
-      "-i",
-      sbomPath,
-      "-f",
-      "md",
-      "-o",
-      onotOutputDir,
-      "--config",
-      onotConfig,
-    ]),
+    noticeCommand: formatCommandLine(`${noticeExe}`, noticeArgv),
   };
 }
 
@@ -274,6 +280,7 @@ export function runPipeline(options: PipelineOptions): number {
     ossNoticePath: options.config.tools?.ossNoticePath,
     sbomPath: plan.sbomPath,
     onotConfigRel: options.config.pipeline?.onotConfig,
+    noticeLocale: options.config.pipeline?.noticeLocale,
     outputDir: plan.onotOutputDir,
     verbose: options.verbose,
   });

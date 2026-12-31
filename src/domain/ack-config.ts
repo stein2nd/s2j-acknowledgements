@@ -33,6 +33,8 @@ export type PipelineConfig = {
   packageOverrides?: PackageOverride[];
   onotFormat?: string;
   onotConfig?: string;
+  /** Passed to `s2j-oss-notice generate --locale` (ADR-007). */
+  noticeLocale?: string;
 };
 
 export type PackageOverrideMode = "fill-unknown" | "force";

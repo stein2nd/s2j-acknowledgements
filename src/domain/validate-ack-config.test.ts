@@ -25,6 +25,14 @@ describe("validateAckConfig", () => {
     expect(validateAckConfig(packageRoot, withSyft).ok).toBe(true);
   });
 
+  it("accepts pipeline.noticeLocale with oss-notice engine", () => {
+    const withLocale: AckConfig = {
+      ...valid,
+      pipeline: { engine: "oss-notice", onotConfig: "onot.yaml", noticeLocale: "ja" },
+    };
+    expect(validateAckConfig(packageRoot, withLocale).ok).toBe(true);
+  });
+
   it("rejects missing output", () => {
     const bad = { preset: "dir" } as AckConfig;
     const result = validateAckConfig(packageRoot, bad);

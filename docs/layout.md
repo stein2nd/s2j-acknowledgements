@@ -62,11 +62,11 @@ S2J-Acknowledgements/
 
 CLI 配布 tarball に含まれる `dependencies` (ホストの `npm install` で追加されるもの):
 
-| パッケージ | 用途 (v0.3.0+) |
+| パッケージ | 用途 |
 | --- | --- |
 | `ajv` | `ack.config.json` スキーマ検証 |
 | `yaml` | `noticeProductNameRef` の XcodeGen `project.yml` |
-| `plist` | `noticeProductNameRef` の `from: plist` |
+| `plist` (**6.x**、npm **0.5.5+**) | `noticeProductNameRef` の `from: plist` |
 
 ## `engines` `{@layout:s-engines}`
 

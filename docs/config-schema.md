@@ -65,6 +65,7 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 | `pipeline.packageOverrides[]..mode` | string | いいえ | `fill-unknown` (デフォルト) または `force` |
 | `pipeline.onotFormat` | string | いいえ | v1は `md` のみ |
 | `pipeline.onotConfig` | string | いいえ | onot 設定 YAML へのパス |
+| `pipeline.noticeLocale` | string | いいえ | `engine: oss-notice` 時に `s2j-oss-notice generate --locale` に渡す (例: `ja`)。未設定時は子 CLI / `onot.yaml` `locale:` / デフォルト `en` ([@s2j/oss-notice ADR-007](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/007-notice-markdown-i18n.md)) |
 | `syft` | object | いいえ | Syft 追加引数 (上級者向け) |
 | `syft.extraArgs` | string[] | いいえ | 各 `syft scan` の末尾に追加。公式 Syft 向け例: `--enrich all`。**stein2nd/syft** fork 向け例: `--notice-filesystem-enrichment` (詳細 [install.md](./install.md) § fork) |
 | `tools` | object | いいえ | 外部ツールのパス解決 |
@@ -132,9 +133,11 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
     ]
   },
   "pipeline": {
+    "engine": "oss-notice",
     "feluda": true,
     "onotFormat": "md",
-    "onotConfig": "onot.yaml"
+    "onotConfig": "onot.yaml",
+    "noticeLocale": "ja"
   },
   "output": "ACKNOWLEDGEMENTS.md",
   "workDir": "build/oss-notice",

@@ -165,10 +165,13 @@ feluda --sbom-input {workDir}/sbom.spdx.json --sbom-enriched {workDir}/sbom.spdx
 {
   "pipeline": {
     "engine": "oss-notice",
-    "onotConfig": "onot.yaml"
+    "onotConfig": "onot.yaml",
+    "noticeLocale": "ja"
   }
 }
 ```
+
+`noticeLocale` は任意です。`trim` 後非空のときだけ `s2j-oss-notice generate --locale <value>` を付与します (`engine: onot` では無視)。未設定時は `--locale` を付けず、子 CLI が `onot.yaml` の `locale:` やデフォルト (**`en`**) を解決します。文言カタログの正本は [@s2j/oss-notice ADR-007](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/007-notice-markdown-i18n.md) です。
 
 解決順序 (`oss-notice`):
 
@@ -227,7 +230,9 @@ CLI は生成前に `workDir` を作成し、終了時に `--keep-intermediate` 
 [@s2j/oss-notice](https://github.com/stein2nd/s2j-oss-notice) は onot 互換の `generate` argv を提供します。入力・出力・`onot.yaml` は onot 節と同じです。
 
 ```text
-s2j-oss-notice generate -i {workDir}/sbom.spdx.json -f md --config {onotConfigPath} -o {workDir}/onot-notice
+s2j-oss-notice generate -i {workDir}/sbom.spdx.json -f md --config {onotConfigPath} -o {workDir}/onot-notice [--locale {pipeline.noticeLocale}]
 ```
+
+`planPipeline` / `generate --dry-run` / `generate --verbose` の Notice 行に `--locale` が含まれます ([`pipeline.ts`](../src/application/pipeline.ts)、[`oss-notice.ts`](../src/application/oss-notice.ts))。
 
 ホストは `npm i -D @s2j/oss-notice` し、`doctor` でバイナリを確認します (Python venv は不要)。

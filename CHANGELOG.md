@@ -2,6 +2,17 @@
 
 ## unreleased
 
+## 0.6.0 - 2026-12-31
+
+### Added
+
+* **`pipeline.noticeLocale`:** `engine: oss-notice` 時に `s2j-oss-notice generate --locale` を付与 ([`oss-notice.ts`](./src/application/oss-notice.ts)、[`pipeline.ts`](./src/application/pipeline.ts))。schema / [config-schema.md](./docs/config-schema.md)、[pipeline.md](./docs/pipeline.md)、[usage.md](./docs/usage.md)。正本 [@s2j/oss-notice ADR-007](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/007-notice-markdown-i18n.md)
+* **テスト:** [`notice-engine.test.ts`](./src/application/notice-engine.test.ts)、[`validate-ack-config.test.ts`](./src/domain/validate-ack-config.test.ts) — `noticeLocale` / `planPipeline` の `--locale ja`
+
+### Changed
+
+* **docs:** [status.md](./docs/status.md) 各見出しを **0.6.0** 実装に同期 (P4-07、Vitest **80** 件)
+
 ## 0.5.5 - 2026-12-31
 
 ### Changed

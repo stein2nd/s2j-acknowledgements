@@ -10,6 +10,7 @@ export function runNoticeGenerate(options: {
   ossNoticePath?: string;
   sbomPath: string;
   onotConfigRel?: string;
+  noticeLocale?: string;
   outputDir: string;
   verbose: boolean;
 }): { ok: boolean; exitCode: number; warnedMissingConfig: boolean } {
@@ -19,6 +20,7 @@ export function runNoticeGenerate(options: {
       ossNoticePath: options.ossNoticePath,
       sbomPath: options.sbomPath,
       onotConfigRel: options.onotConfigRel,
+      noticeLocale: options.noticeLocale,
       outputDir: options.outputDir,
       verbose: options.verbose,
     });

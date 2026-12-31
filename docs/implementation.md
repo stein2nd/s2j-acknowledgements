@@ -73,6 +73,7 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 | P4-04 | onot 呼び出し (md 出力) | **完了** (`-o {workDir}/onot-notice/`、`OSS_Notice_*.md` → `output`) |
 | P4-05 | 成果物コピーと `workDir` 清理 | **完了** (`output` 内外で削除ポリシー分岐) |
 | P4-06 | `--dry-run`, `--verbose`, `--keep-intermediate` | **完了** |
+| P4-07 | `pipeline.noticeLocale` → `s2j-oss-notice generate --locale` (`engine: oss-notice` のみ) | **完了** ([`oss-notice.ts`](../src/application/oss-notice.ts)、schema / [config-schema.md](./config-schema.md)) |
 
 ## フェーズ5: ホスト統合 `{@implementation:s-h008}`
 

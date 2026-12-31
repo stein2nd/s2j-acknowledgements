@@ -32,4 +32,14 @@ describe("pipeline.engine", () => {
     expect(plan.noticeCommand).toMatch(/s2j-oss-notice generate /);
     expect(plan.noticeCommand).toContain("--config onot.yaml");
   });
+
+  it("appends --locale for oss-notice when pipeline.noticeLocale is set", () => {
+    const plan = planPipeline(hostRoot, {
+      ...baseConfig,
+      pipeline: { engine: "oss-notice", onotConfig: "onot.yaml", noticeLocale: "ja" },
+    });
+    expect("error" in plan).toBe(false);
+    if ("error" in plan) return;
+    expect(plan.noticeCommand).toContain("--locale ja");
+  });
 });
