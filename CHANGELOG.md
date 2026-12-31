@@ -2,6 +2,14 @@
 
 ## unreleased
 
+## 0.5.5 - 2026-12-31
+
+### Changed
+
+* LICENSE の GPL テンプレートを置き換え、著作権 (C) `2026 Koutarou ISHIKAWA` とプログラム名を明記 (tarball 同梱)
+* **dependencies:** `plist` **6.0.3**、`ajv` **8.21.0**
+* **devDependencies:** `@s2j/docs-linter`、`@typescript/native`、`typescript-eslint`、`vite`、`globals` 等の更新 (CLI 配布物の挙動変更なし。Vitest **78** 件 green)
+
 ## 0.5.4 - 2026-12-26
 
 ### Changed
