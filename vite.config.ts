@@ -1,3 +1,4 @@
+import { chmodSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
@@ -41,6 +42,12 @@ export default defineConfig({
             file.code = `#!/usr/bin/env node\n${file.code}`;
           }
         }
+      },
+    },
+    {
+      name: "chmod-cli-bin",
+      closeBundle() {
+        chmodSync(path.resolve(__dirname, "dist/bin/cli.js"), 0o755);
       },
     },
   ],
