@@ -2,6 +2,16 @@
 
 ## unreleased
 
+## 0.7.1 - 2027-01-02
+
+### Fixed
+
+* **CLI bin:** `vite build` 後に `dist/bin/cli.js` に **0o755** を付与 (`chmod-cli-bin`、[vite.config.ts](./vite.config.ts))。`npm link` / 兄弟リポから `bin` を直接実行するときの EACCES を防ぐ (shebang は既存 `shebang-cli` プラグイン)
+
+### Changed
+
+* **`.gitignore`:** ローカル npm キャッシュ用 `.npm-cache/` を追跡対象外に
+
 ## 0.7.0 - 2027-01-02
 
 ### Added
