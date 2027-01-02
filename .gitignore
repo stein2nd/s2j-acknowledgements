@@ -50,6 +50,7 @@ artifacts/
 /swift
 /wordpress
 .cache/
+.npm-cache/
 coverage/
 
 .sandbox/
