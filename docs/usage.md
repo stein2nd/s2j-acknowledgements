@@ -37,8 +37,8 @@ s2j-acknowledgements init --preset macos-app
 
 [cli.md](./cli.md) に従い、`ack.config.json` と (未存在時) `onot.yaml` を用意します。プリセットは **`pipeline.engine: "oss-notice"`** のため **`./venv/` は作りません** ([install.md](./install.md))。レガシー `engine: onot` のみ venv + pip。`onot.yaml` 正本は [presets.md](./presets.md) `{@presets:s-onot-yaml-sync}`。
 
-Notice 見出し・固定文言を日本語化するには `pipeline.noticeLocale` (例 `"ja"`) を設定します (`s2j-oss-notice generate --locale` に委譲)。フィールド表は [config-schema.md](./config-schema.md)。コンポーネント License 本文の翻訳は対象外です ([@s2j/oss-notice ADR-007](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/007-notice-markdown-i18n.md))。
-`.gitignore` がない場合、`oss-notice` 時は **`build/oss-notice/`** を案内 (`onot` 経路は `venv/` も)。ファイルを自動生成する場合:
+Notice ボイラープレートの表示言語は **生成ではなく表示層** ([@s2j/oss-notice ADR-008](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/008-notice-runtime-l10n-payload.md)) です。`generate` は **`ACKNOWLEDGEMENTS.notice.json`** を出力します ([ADR-010](./decisions/010-notice-runtime-payload.md))。`pipeline.noticeLocale` は非推奨です。
+`.gitignore` がない場合、`oss-notice` 時は **`build/oss-notice/`** を案内します (`onot` 経路は `venv/` も)。下記は、ファイルを自動生成する場合です。
 
 ```zsh
 s2j-acknowledgements init --preset macos-app --write-gitignore
@@ -62,7 +62,7 @@ fork ビルドだけ使う場合は `tools.syftPath` を設定します (未設�
 }
 ```
 
-フラグ名・受け入れは [stein2nd/syft docs_mod](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment/docs_mod) 正本。Ack 開発は [s2j-acknowledgements.code-workspace](../s2j-acknowledgements.code-workspace) で隣接 clone を開けます。
+フラグ名・受け入れは [stein2nd/syft docs_mod](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment/docs_mod) 正本。Acknowledgements 開発は [s2j-acknowledgements.code-workspace](../s2j-acknowledgements.code-workspace) で隣接 clone を開けます。
 
 ### 4. 診断 `{@usage:s4}`
 

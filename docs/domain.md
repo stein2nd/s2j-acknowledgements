@@ -10,11 +10,13 @@
 | SBOM | Software Bill of Materials。本ツールでは主に **SPDX JSON** に正規化する中間表現 |
 | Acknowledgements | サードパーティーコンポーネントの名称・バージョン・ライセンス (および必要な場合ライセンス全文) を列挙した文書 |
 | Host Project | CLI を `devDependency` で入れ、`ack.config.json` を置くリポジトリ |
-| Ack venv | ホストルート直下の **`./venv/`**。`init` が作成し **onot** を入れる Python 仮想環境 (ホストのアプリケーション開発用 `.venv` とは別) |
+| Acknowledgements venv | ホストルート直下の **`./venv/`**。`init` が作成し **onot** を入れる Python 仮想環境 (ホストのアプリケーション開発用 `.venv` とは別) |
 | Preset | ホスト種別ごとのデフォルトスキャン方針とパイプラインデフォルト値 |
 | Notice (onot 出力) | onot が `{workDir}/onot-notice/` に書く `OSS_Notice_*.md`。CLI が1件を選び **加工せず** 最終 `output` にコピー |
 | Notice 製品名 / `documentName` | OSS Notice 見出し `OSS Notice for …` および SPDX `documentName` に載せる **製品表示名**。`pipeline.noticeProductName` / `noticeProductNameRef` / `xcode.productName` で解決 ([ADR-007](./decisions/007-notice-product-name-resolution.md))。`onot.yaml` `company.organization` は法人名で、見出し正本にしない |
-| Notice 文言ロケール | `pipeline.noticeLocale` で `engine: oss-notice` 時に子 CLI に `--locale` を渡す (例 `ja`)。見出し・表ラベルの i18n 正本は [@s2j/oss-notice ADR-007](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/007-notice-markdown-i18n.md)。`engine: onot` では未使用 ([pipeline.md](./pipeline.md) § oss-notice) |
+| Notice 構造化ペイロード | `engine: oss-notice` 時、`generate` が `{outputStem}.notice.json` を配布 ([ADR-010](./decisions/010-notice-runtime-payload.md)、[`resolveNoticePayloadOutputPath`](../src/application/onot-output.ts))。スキーマ正本は oss-notice `notice-payload.v1` |
+| Notice ボイラープレート l10n | 生成時ロケールではなく **表示層** ([@s2j/oss-notice ADR-008](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/008-notice-runtime-l10n-payload.md))。`pipeline.noticeLocale` は **非推奨・無視** (ADR-010) |
+| SPDX npm 弱バージョン重複 | `collapseWeakDuplicatePackagesByName` — 同一 `name` で `UNKNOWN` 等と具体 `versionInfo` が共存する場合、1行化 ([pipeline.md](./pipeline.md) § WordPress / npm `file:`) |
 | ひな型 | `init` が作る設定・`onot.yaml` のスケルトン (README 等の「スケルトン」と同義) |
 
 ### プリセット適用マージ (v1) `{@domain:s-v1}`

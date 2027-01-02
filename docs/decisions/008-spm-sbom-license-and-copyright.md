@@ -14,7 +14,7 @@
 | 直接依存の一部は SPDX ID 表示 | Syft → `licenseDeclared` が有効な行 |
 | 多くの SPM 行が Notice 上 **`(unknown)`** (**上流 Syft**) | `licenseDeclared` 空 / `NOASSERTION` |
 | **Copyright** 列はほぼ空 (**上流**) | `copyrightText` 等が SBOM にない |
-| S2J 本番ホストではバケツ2が改善しうる | [fork Notice enrichment](#fork-notice-filesystem-enrichment-stein2ndsyft) + Ack (`tools.syftPath`、`syft.extraArgs`)。例: [Cozy Brew `ack.config.json`](https://github.com/stein2nd/s2j-cozy-brew/blob/main/ack.config.json) |
+| S2J 本番ホストではバケツ2が改善しうる | [fork Notice enrichment](#fork-notice-filesystem-enrichment-stein2ndsyft) + Acknowledgements (`tools.syftPath`、`syft.extraArgs`)。例: [Cozy Brew `ack.config.json`](https://github.com/stein2nd/s2j-cozy-brew/blob/main/ack.config.json) |
 | ホストアプリケーション行だけ License が埋まる | `applyHostPackageLicense` ([pipeline.md](../pipeline.md) § SPDX 前処理6) |
 
 v1は **Syft + 任意 Feluda + oss-notice** を正本とし、ScanCode 併用は採用していません ([ADR-003](./003-spdx-merge-and-syft.md))。
@@ -39,11 +39,11 @@ ACKNOWLEDGEMENTS.md Components 表
 
 1. **ライセンス:** 配布物に含まれるサードパーティコンポーネントについて、Compliance 上は SPDX ID またはライセンス全文への道筋が欲しい。`(unknown)` のままが許容かはホストの法務判断。
 2. **著作権:** Notice 表の Copyright 列を **自動で埋める** 期待と、SPDX / Syft の実データにギャップがある。
-3. **スコープ:** Ack の責務は **SBOM 生成オーケストレーション** であり、全依存の法務上の正確性を保証しない ([domain.md](../domain.md) 非責務)。
+3. **スコープ:** Acknowledgements の責務は **SBOM 生成オーケストレーション** であり、全依存の法務上の正確性を保証しない ([domain.md](../domain.md) 非責務)。
 
 ## 非ゴール (v1 / 本 ADR ドラフト) `{@008-spm-sbom:s-v1-adr}`
 
-* デフォルトで ScanCode / Trivy を Ack パイプラインに **必須** で組み込む
+* デフォルトで ScanCode / Trivy を Acknowledgements パイプラインに **必須** で組み込む
 * Git 作者メールを Copyright として自動採用
 * 全 SPM 依存の Copyright を **単一ツール** で100% 埋める (バケツ3やメタのみ行は fork でも自動不可)
 
@@ -71,13 +71,13 @@ ACKNOWLEDGEMENTS.md Components 表
 | `copyright` | `copyrightText` | 空判定は license と同じ三値 (別ヘルパー) |
 | `mode`: `fill-unknown` \| `force` | 書き換え条件 | Feluda **前** に `prepareSpdxFile` 内で適用 |
 
-**調査 (2026-12-10済):** Cozy Brew で [トレース](../sbom-license-copyright-trace.md) **3件** 実施 ([test-results.md](../test-results.md) `Cozy Brew-sbom-trace`、ホスト [記録](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md#cozy-brew-3件トレース-2026-12-10))。`swift-syntax@602.0.0` は Feluda 不変、Syft `NOASSERTION` 寄り。`s2j-source-list` は SPDX ID 成功、Copyright 空は `copyrightText` 欠落。ホスト行は `applyHostPackageLicense` で期待どおり。**上流 (2026-12-11):** バージョン A/B、`extraArgs` — バケツ2 **改善なし**。**S2J (2026-12-12〜13):** fork Notice enrichment + Ack 横断でバケツ2の License / Copyright を改善 ([§ fork](#fork-notice-filesystem-enrichment-stein2ndsyft)、[決定方針](#008-spm-sboms-h015))。残りは **案 C** (監査)、**案 D** (バケツ3)。
+**調査 (2026-12-10済):** Cozy Brew で [トレース](../sbom-license-copyright-trace.md) **3件** 実施 ([test-results.md](../test-results.md) `Cozy Brew-sbom-trace`、ホスト [記録](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md#cozy-brew-3件トレース-2026-12-10))。`swift-syntax@602.0.0` は Feluda 不変、Syft `NOASSERTION` 寄り。`s2j-source-list` は SPDX ID 成功、Copyright 空は `copyrightText` 欠落。ホスト行は `applyHostPackageLicense` で期待どおり。**上流 (2026-12-11):** バージョン A/B、`extraArgs` — バケツ2 **改善なし**。**S2J (2026-12-12〜13):** fork Notice enrichment + Acknowledgements 横断でバケツ2の License / Copyright を改善 ([§ fork](#fork-notice-filesystem-enrichment-stein2ndsyft)、[決定方針](#008-spm-sboms-h015))。残りは **案 C** (監査)、**案 D** (バケツ3)。
 
 ## Syft バージョンと cataloger (検証メモ) `{@008-spm-sbom:s-syft-cataloger}`
 
 Cozy Brew 実測では **上流 Syft** のマージ SPDX **24件中20件が `licenseDeclared` 欠落 / `NOASSERTION`** でした ([test-results.md](../test-results.md))。Feluda が典型 unknown を埋めないため、**SPDX に載る前段** は (1) **上流:** cataloger 改善の限界が確認済み、(2) **S2J:** [fork enrichment](#fork-notice-filesystem-enrichment-stein2ndsyft) がバケツ2の第一レバーです。ScanCode 併用は [非ゴール](#008-spm-sbom-s-v1-adr) のままです。
 
-### Ack が Syft に渡しているもの (v1) `{@008-spm-sbom-license-and-copyright:s-ack-syft-v1}`
+### Acknowledgements が Syft に渡しているもの (v1) `{@008-spm-sbom-license-and-copyright:s-acknowledgements-syft-v1}`
 
 * `swift-syntax@602.0.0` のように **checkouts 直下にソースツリーがない** 行は、cataloger 改善だけでは不足しうる ([案 D](#008-spm-sbom-s-h005) スキャン対象、[トレース](../sbom-license-copyright-trace.md) §5)。
 * **同一パッケージで checkout に LICENSE があるのに SBOM が `NOASSERTION`** のとき、**上流** では cataloger / バージョン疑いが強い。**S2J** では **案 F** ([fork](#fork-notice-filesystem-enrichment-stein2ndsyft)) が第一レバー (`s2j-source-list` は上流でも SPDX ID 成功の反例)。
@@ -87,9 +87,9 @@ Cozy Brew 実測では **上流 Syft** のマージ SPDX **24件中20件が `lic
 | 入力 | `macos-app` では多くの場合 **2対象**: `dir:{Release/*.app}` と `dir:{SourcePackages/checkouts}` ([pipeline.md](../pipeline.md)、[ADR-003](./003-spdx-merge-and-syft.md))。**`wordpress`:** `scanPaths: [".", "vendor"]` (partial-0 = プラグインルート、partial-1 = `vendor/`)。**`scan.exclude` に `vendor/**` を載せない** — [ADR-009](./009-wordpress-vendor-scan-exclude.md) |
 | 実行ファイル | **`tools.syftPath`** (存在するファイル) → 未設定時 PATH の `syft` ([`syft-path.ts`](../../src/lib/syft-path.ts)、[pipeline.md](../pipeline.md)) |
 | CLI 形 | `{syft} scan {path} -o spdx-json={out} -q` + `scan.exclude` 各 `--exclude` + `syft.extraArgs` ([`syft-scan-args.ts`](../../src/application/syft-scan-args.ts)、空白パスは [pipeline.md](../pipeline.md) § パスに空白) |
-| cataloger | **Ack は指定しない**。Syft の directory デフォルトセット (`--override-default-catalogers` / `--select-catalogers` 未使用。`swift` 限定は **採用不可** — [extraArgs 実験](#008-spm-sbom-license-and-copyrights-extraargs)) |
+| cataloger | **Acknowledgements は指定しない**。Syft の directory デフォルトセット (`--override-default-catalogers` / `--select-catalogers` 未使用。`swift` 限定は **採用不可** — [extraArgs 実験](#008-spm-sbom-license-and-copyrights-extraargs)) |
 | fork フラグ | **`syft.extraArgs`** のみ。`--notice-filesystem-enrichment`、Copyright は `--notice-filesystem-enrichment-copyright` ([fork integration](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/integration/s2j-acknowledgements.md)) |
-| ライセンス / 著作権 | **Syft 出力** (catalog + 任意 enrichment) の `licenseDeclared` / `copyrightText` が、Ack 前処理の **入力上限** (以降 **案 C** で監査補完) |
+| ライセンス / 著作権 | **Syft 出力** (catalog + 任意 enrichment) の `licenseDeclared` / `copyrightText` が、Acknowledgements 前処理の **入力上限** (以降 **案 C** で監査補完) |
 
 ### `NOASSERTION` の切り分け (3バケツ) `{@008-spm-sbom-license-and-copyright:s-noassertion}`
 
@@ -109,7 +109,7 @@ partial 帰属、1パッケージ trace のあと、**どの行にどのレバ�
 | --- | --- | --- |
 | [`config/recommended-tools.json`](../../config/recommended-tools.json) | `syft`: `>=1.18.0` | **下限** のみ。`doctor` が semver 比較で WARN ([cli.md](../cli.md)) |
 | リポジトリ内の実測 | [E2E](../test-results.md) **v1.57.1**、Cozy Brew cataloger 検証 **v1.57.2** (2026-12-11) | 新規 trace では **`syft version` を `test-results.md` に併記** ([`Cozy Brew-sbom-cataloger`](../test-results.md)) |
-| Ack コード | Syft バイナリを同梱しない | **`tools.syftPath`** で fork を指す。`recommended-tools.json` のレンジ狭化は **上流検証とセット** |
+| Acknowledgements コード | Syft バイナリを同梱しない | **`tools.syftPath`** で fork を指す。`recommended-tools.json` のレンジ狭化は **上流検証とセット** |
 | S2J fork (参考) | [stein2nd/syft](https://github.com/stein2nd/syft) ブランチビルド | バージョンは `syft version` で都度記録。本番は [Cozy Brew](../sbom-license-copyright-trace.md) が `../syft/bin/syft` |
 
 **検証済みスナップショット (追記用テンプレート):**
@@ -119,7 +119,7 @@ partial 帰属、1パッケージ trace のあと、**どの行にどのレバ�
 | 2026-12-11 | Cozy Brew v1.2.0 | anchore **1.57.2** | partial-0 (.app) | 2 | 2 | `ack:trace-sbom:partials`。ホストバンドル由来で件数は少ない |
 | 2026-12-11 | Cozy Brew v1.2.0 | anchore **1.57.2** | partial-1 (checkouts) | 34 | 31 | NOASSERTION 集中。論点は SPM checkout スキャン ([test-results](../test-results.md) `Cozy Brew-sbom-cataloger`) |
 | 2026-12-11 | Cozy Brew v1.2.0 | anchore **1.57.2** | マージ SBOM (+ Feluda) | 24 | 20 | `GPL-3.0-or-later` 4。2026-12-10の3件トレースと整合 |
-| 2026-12-12 | Cozy Brew v1.2.0 | **fork** (`s2j/notice-filesystem-enrichment`、横断時ビルド) | partial-1 + 両 Notice フラグ | 34 | **25** (他 MIT 等 **9**) | Ack `generate` 横断。[fork test-results §横断](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/test-results.md#docs_mod_test-results-s-h003)。`swift-concurrency-extras` 全バージョン `MIT` + Copyright |
+| 2026-12-12 | Cozy Brew v1.2.0 | **fork** (`s2j/notice-filesystem-enrichment`、横断時ビルド) | partial-1 + 両 Notice フラグ | 34 | **25** (他 MIT 等 **9**) | Acknowledgements `generate` 横断。[fork test-results §横断](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/test-results.md#docs_mod_test-results-s-h003)。`swift-concurrency-extras` 全バージョン `MIT` + Copyright |
 
 ### Syft バージョン A/B ([Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 2026-12-11) `{@008-spm-sbom-license-and-copyright:s-h011}`
 
@@ -135,13 +135,13 @@ partial 帰属、1パッケージ trace のあと、**どの行にどのレバ�
 
 ### `syft.extraArgs` / cataloger 実験 ([Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 2026-12-11) `{@008-spm-sbom-license-and-copyright:s-h012}`
 
-手順 **3**。**syft1.57.2**、`dir:checkouts` + Ack と同じ `scan.exclude` ([`Cozy Brew-sbom-extraargs`](../test-results.md)、`ack:syft-extraargs-experiments`)。
+手順 **3**。**syft1.57.2**、`dir:checkouts` + Acknowledgements と同じ `scan.exclude` ([`Cozy Brew-sbom-extraargs`](../test-results.md)、`ack:syft-extraargs-experiments`)。
 
 | 実験 (`syft.extraArgs` 等) | partial-1 `NOASSERTION` (34件中) | baseline 差分 | 備考 |
 | --- | ---: | ---: | --- |
 | なし (baseline) | **31** | — | |
 | `+file-content-cataloger` / `+binary-classifier` / `override-directory` / `--enrich all` / `SYFT_LICENSE_CONTENT=all` | 31 | 0 | バケツ2 **6行**不変 |
-| Ack 経路 `["--enrich","all"]` + `generate --keep-intermediate` | 31 | 0 | verbose に `--enrich all` 付与を確認 |
+| Acknowledgements 経路 `["--enrich","all"]` + `generate --keep-intermediate` | 31 | 0 | verbose に `--enrich all` 付与を確認 |
 | `--select-catalogers swift` | 31 (packages **31件**) | 3GPL 脱落 | **`s2j-*` の SPDX ID が落ちる → preset 採用不可** |
 
 単体 `dir:{checkout}/textual` 等でも **MIT LICENSE 直下あり・当該行は `NOASSERTION` のまま**。`s2j-source-list` 単体は `GPL-3.0-or-later` を再現。
@@ -150,10 +150,10 @@ partial 帰属、1パッケージ trace のあと、**どの行にどのレバ�
 
 ### cataloger / Syft バージョンの検証手順 (ホスト) `{@008-spm-sbom-license-and-copyright:s-cataloger-syft}`
 
-Ack の自動化は v1にありません。**手動で SPDX を比較** し、結果を本節または [test-results.md](../test-results.md) に残します。
+Acknowledgements の自動化は v1にありません。**手動で SPDX を比較** し、結果を本節または [test-results.md](../test-results.md) に残します。
 
 1. **部分 SPDX で帰属**: `generate --keep-intermediate` (Cozy Brew: `ack:generate:intermediate`) で `sbom.partial-0.spdx.json` (.app) と `sbom.partial-1.spdx.json` (checkouts) を保存。集計は Cozy Brew `ack:trace-sbom:partials` ([ホスト記録](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md))。`NOASSERTION` が **checkouts 側に集中** していれば app cataloger ではなく SPM パスが論点 (2026-12-11に実測)。
-2. **Ack と同じコマンドの再現**: `generate --verbose` の `syft scan dir:…` 行をコピーし、出力先だけ変えて再実行。
+2. **Acknowledgements と同じコマンドの再現**: `generate --verbose` の `syft scan dir:…` 行をコピーし、出力先だけ変えて再実行。
 3. **cataloger の実験 (上級)**: Syft の `--select-catalogers` / `--enrich` は **`syft.extraArgs` 経由** ([config-schema.md](../config-schema.md))。Cozy Brew 実測 → [extraArgs 結果](#008-spm-sbom-license-and-copyrights-extraargs)。効果がある場合のみ **マージ前 JSON** で確認してから preset に入れる。
 4. **バージョンの A/B**: 同一 `dir:{checkouts}` で Syft **旧バージョン / 新バージョン** を切り替え。リリースノートで license 修正があるバージョンを選ぶ (Cozy Brew: **1.18.0 / 1.20.0 / 1.57.2** → [結果](#008-spm-sbom-license-and-copyrights-syft-ab))。3で減らない **ツリーあり** 行を中心に histogram を比較。
 5. **Syft リリースノート**: [anchore/syft releases](https://github.com/anchore/syft/releases) で Swift / SPM / license cataloger 関連を確認し、上記 A/B の候補バージョンを選ぶ。
@@ -178,8 +178,8 @@ jq '[.packages[] | .licenseDeclared
 * [x] `syft.extraArgs` / enrich (**2026-12-11**、**上流**): **31/34** のまま、バケツ2不変。`swift` cataloger は **採用不可**
 * [ ] anchore/syft への fork 取り込み (fork **P3** — [upstream-pr/001](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/upstream-pr/001-notice-filesystem-enrichment.md))
 * [x] **案 C** (`packageOverrides`) P8完了 — Cozy Brew `textual@0.5.0` ([test-results.md](../test-results.md) `Cozy Brew-packageOverrides-p807` / `p808`、npm **0.4.0**)
-* [x] **fork** Notice enrichment — Cozy Brew 横断 (2026-12-12): **P1** License ([fork test-results §P1-5](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/test-results.md#docs_mod_test-results-s-cozy-brew-p1-5))、**P2** Copyright (§ P2)、Ack × fork (§横断)
-* [x] Ack **`tools.syftPath`** — [`syft-path.ts`](../../src/lib/syft-path.ts) (fork [ADR-001 決定 #11](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md#001-notice-filesystem-enrichment-s-h001))
+* [x] **fork** Notice enrichment — Cozy Brew 横断 (2026-12-12): **P1** License ([fork test-results §P1-5](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/test-results.md#docs_mod_test-results-s-cozy-brew-p1-5))、**P2** Copyright (§ P2)、Acknowledgements × fork (§横断)
+* [x] Acknowledgements **`tools.syftPath`** — [`syft-path.ts`](../../src/lib/syft-path.ts) (fork [ADR-001 決定 #11](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md#001-notice-filesystem-enrichment-s-h001))
 
 ### fork Notice filesystem enrichment (stein2nd/syft) `{@008-spm-sbom-license-and-copyright:s-h015}`
 
@@ -187,13 +187,13 @@ jq '[.packages[] | .licenseDeclared
 
 | 項目 | 内容 |
 | --- | --- |
-| CLI (Ack が渡す) | `--notice-filesystem-enrichment`、Copyright は `--notice-filesystem-enrichment-copyright` (**両方** `syft.extraArgs`)。`copyright` は License 側 `enabled` が true のときのみ |
+| CLI (Acknowledgements が渡す) | `--notice-filesystem-enrichment`、Copyright は `--notice-filesystem-enrichment-copyright` (**両方** `syft.extraArgs`)。`copyright` は License 側 `enabled` が true のときのみ |
 | 挿入タイミング | 全 catalog task 完了後、`CreateSBOM` 直前 (言語非依存、`checkouts/<name>/` ヒント等) |
 | 補完対象 | 空 / `NOASSERTION` の `licenseDeclared`、誤帰属疑い。すでに有効 SPDX がある行は上書きしない |
 | 複合 SPDX | `MIT AND LicenseRef-…` を enricher で **MIT 一語に潰さない** — Notice で単純表記が必要なら **案 C** |
 | フラグ OFF 回帰 | SPDX 要約、tag-value のゴールデン ([fork ADR-001 決定 #8](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md#001-notice-filesystem-enrichment-s-h001)) |
 
-| 層 | Ack の責務 |
+| 層 | Acknowledgements の責務 |
 | --- | --- |
 | Syft バイナリ | **`tools.syftPath`** または PATH ([`syft-path.ts`](../../src/lib/syft-path.ts))。未設定時は **PATH = 多くの場合公式 Syft** |
 | fork フラグ | **`syft.extraArgs`** のみ (プリセットに含めない) |
@@ -210,7 +210,7 @@ jq '[.packages[] | .licenseDeclared
 | 層 | 方針 |
 | --- | --- |
 | **fork P2-5** | `enrichmentCheckoutDirs` に `vendor/<composer-name>`。両 Notice フラグ必須 |
-| **Ack `scan.exclude`** | **`vendor/**` を exclude しない** (exclude 下では filesystem enrichment が LICENSE を読めない): [ADR-009](./009-wordpress-vendor-scan-exclude.md) |
+| **Acknowledgements `scan.exclude`** | **`vendor/**` を exclude しない** (exclude 下では filesystem enrichment が LICENSE を読めない): [ADR-009](./009-wordpress-vendor-scan-exclude.md) |
 | **案 C** | fork 未使用・公式 Syft のみ、または **ADR-009** 適用前の古い `ack.config` では **Copyright 残差** に `packageOverrides` |
 | **案 F と併用** | Syft が `copyrightText` を載せた行は override `fill-unknown` で patched **0** でもよい (macOS と同型) |
 
@@ -225,8 +225,8 @@ jq '[.packages[] | .licenseDeclared
 | **ドキュメント** | Ack: 本 ADR + [トレース](../sbom-license-copyright-trace.md)。fork: [ADR-001](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md)、[test-results](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/test-results.md)。**上流 Syft 検証** は [上節](#008-spm-sbom-s-syft-cataloger) |
 | **バケツ2 (ツリー + LICENSE)** | **自動補完:** fork + `tools.syftPath` + `syft.extraArgs` (両 Notice フラグ)。**WordPress** は [ADR-009](./009-wordpress-vendor-scan-exclude.md) で vendor 索引を確保。**監査・残差:** **案 C** (`packageOverrides`) |
 | **バケツ3 (ツリーなし)** | **案 D** (スキャン絞り込み) + **案 C**。fork だけでは不足 |
-| **Ack v1.x** | 製品行は `applyHostPackageLicense` のみ。プリセットは **公式 Syft 想定** (fork フラグなし)。`doctor` / `generate` は **`tools.syftPath` 実装済み** |
-| **Syft (上流)** | Cozy Brew: バージョン A/B、`extraArgs` **効果なし** (2026-12-11)。Ack preset に `--enrich all` 等は **入れない** |
+| **Acknowledgements v1.x** | 製品行は `applyHostPackageLicense` のみ。プリセットは **公式 Syft 想定** (fork フラグなし)。`doctor` / `generate` は **`tools.syftPath` 実装済み** |
+| **Syft (上流)** | Cozy Brew: バージョン A/B、`extraArgs` **効果なし** (2026-12-11)。Acknowledgements preset に `--enrich all` 等は **入れない** |
 | **Syft (fork)** | ブランチ `s2j/notice-filesystem-enrichment` — P1/P2/横断 **実装・手動受け入れ済み** ([fork status §横断](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/status.md#docs_mod_status-cross))。**[Cozy Brew 本番](https://github.com/stein2nd/s2j-cozy-brew/blob/main/ack.config.json):** `tools.syftPath`: `../syft/bin/syft` + 両フラグを **`ack.config.json` 恒久** ([fork ADR-001 #12](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/decisions/001-notice-filesystem-enrichment.md#001-notice-filesystem-enrichment-s-h001)) |
 | **Feluda** | 全面チューニングはしない (`pipeline.feluda` デフォルト維持)。Copyright 欠落の主レバーは **fork の copyright フラグ** → 足りない行のみ **案 C** |
 | **未決 (ゲート外)** | anchore/syft への PR (fork P3)。全 SPM 依存の License/Copyright **100%** は非ゴール。ADR-008の「Accepted」化は別途 |
@@ -251,6 +251,6 @@ jq '[.packages[] | .licenseDeclared
 * [FOSSA: license scanners](https://fossa.com/blog/how-open-source-license-scanners-work/) (一般論)
 * [anchore/syft](https://github.com/anchore/syft) (上流) / [stein2nd/syft `s2j/notice-filesystem-enrichment`](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment) (S2J fork)
 * [Feluda SBOM ingest](https://feluda.readthedocs.io/en/stable/sbom/ingest/)
-* Ack 記録: [test-results.md](../test-results.md) (2026-12-11上流検証、`packageOverrides` P8)
+* Acknowledgements 記録: [test-results.md](../test-results.md) (2026-12-11上流検証、`packageOverrides` P8)
 * fork 記録: [docs_mod/test-results.md](https://github.com/stein2nd/syft/blob/s2j/notice-filesystem-enrichment/docs_mod/test-results.md) (P1-5、P2、横断)
 * ホスト: [Cozy Brew ack-sbom-license-trace](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md)、[本番 `ack.config.json`](https://github.com/stein2nd/s2j-cozy-brew/blob/main/ack.config.json)

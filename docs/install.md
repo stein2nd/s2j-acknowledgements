@@ -67,7 +67,7 @@ syft version
 
 `doctor` の syft 行は `config:` / `path:` と解決パスを表示します。
 
-**fork の Notice enrichment** (オプション、`--notice-filesystem-enrichment` 系) は Ack が付けません。`syft.extraArgs` で渡します ([pipeline.md](./pipeline.md)、[sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md) § fork)。
+**fork の Notice enrichment** (オプション、`--notice-filesystem-enrichment` 系) は Acknowledgements が付けません。`syft.extraArgs` で渡します ([pipeline.md](./pipeline.md)、[sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md) § fork)。
 
 ```json
 "tools": {

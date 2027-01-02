@@ -6,7 +6,7 @@
 2. 本 `ack.config.json` をリポジトリルートに
 3. `npm run ack:init` (または `s2j-acknowledgements init --preset macos-app`)
 4. Release ビルド後 `npm run ack:generate` (`--config ack.config.json`)
-5. 生成された `ACKNOWLEDGEMENTS.md` をアプリケーションに同梱
+5. 生成された **`{outputStem}.notice.json`** ([ADR-010](../../docs/decisions/010-notice-runtime-payload.md)) と移行期の `ACKNOWLEDGEMENTS.md` をアプリケーションに同梱 (About / 謝辞 UI は表示時 l10n — [@s2j/oss-notice ADR-008](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/008-notice-runtime-l10n-payload.md))
 
 ### スキャン除外、Notice denylist、Feluda
 
@@ -31,7 +31,7 @@ Feluda は [install.md](../../docs/install.md) のとおり PATH に用意し、
 
 **最短チェックリスト:**
 
-1. `npm install -D @s2j/acknowledgements@^0.4.0` (Ack 開発時のみ `npm link` 可)
+1. `npm install -D @s2j/acknowledgements@^0.4.0` (Acknowledgements 開発時のみ `npm link` 可)
 2. `ack:generate:intermediate` → `partial-1` または `ack:trace-sbom` で `match.version` を pin
 3. `ack.package-overrides.json` を編集 → `jq` で `ack.config.json` に `packageOverrides` をマージ
 4. `doctor` → `generate --verbose` → Notice 表で `(unknown)` が SPDX ID に変わること (P8-07)、Feluda ON で維持 (P8-08)

@@ -20,4 +20,4 @@
 ## 移行 (Cozy Brew) `{@issue-notice-product-name-resolution:s-cozy-brew}`
 
 * ~~短期: `pipeline.noticeProductName` リテラル~~ — 任意 (Ref と併用時はリテラル優先)
-* **採用済み (中期):** `noticeProductNameRef: { "from": "xcodegen-display-name" }` + `xcode.productName` 維持 — Ack **v0.3.1** 実ホストで確認
+* **採用済み (中期):** `noticeProductNameRef: { "from": "xcodegen-display-name" }` + `xcode.productName` 維持 — Acknowledgements **v0.3.1** 実ホストで確認

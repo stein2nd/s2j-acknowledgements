@@ -6,7 +6,7 @@ onot は Python 製。pipx だけに依存すると CI と新人の再現性が�
 
 ## 決定 `{@001-venv-and-init:s-h002}`
 
-1. ホスト標準はルート直下 **`venv/`** (Ack venv)。アプリケーション開発用 **`.venv/`** とは別。
+1. ホスト標準はルート直下 **`venv/`** (Acknowledgements venv)。アプリケーション開発用 **`.venv/`** とは別。
 2. **`npm install` では venv を作らない**。作成は **`s2j-acknowledgements init`** のみ。
 3. `init` の pip は **`onot[spdx,cyclonedx]` をピン留め**し、**`openpyxl` も同時にインストール**する (import 回避を常時カバー)。
 4. **`init` は冪等**: 既存 `ack.config.json` はデフォルトでスキップ (WARN、`exit 0`)。オーバーライトは `--force` のみ。
@@ -26,4 +26,4 @@ S2J ホストの標準 Notice エンジンは [@s2j/oss-notice](https://github.c
 | **`oss-notice` (推奨)** | **スキップ** | `s2j-oss-notice` (Node) |
 | **`onot` (レガシー)** | 従来どおり §決定1–3 | `./venv/bin/onot` |
 
-`onot.yaml` のひな型コピーは **`init` が継続** します (配布正本・姉妹同期は [ADR-006](./006-onot-yaml-sync.md))。カタログ診断は Ack `doctor` ではなく **`npx @s2j/oss-notice doctor`** です ([pipeline.md](../pipeline.md) § Notice エンジン)。
+`onot.yaml` のひな型コピーは **`init` が継続** します (配布正本・姉妹同期は [ADR-006](./006-onot-yaml-sync.md))。カタログ診断は Acknowledgements `doctor` ではなく **`npx @s2j/oss-notice doctor`** です ([pipeline.md](../pipeline.md) § Notice エンジン)。

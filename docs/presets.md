@@ -108,7 +108,8 @@ Release ビルド済み `.app` と、Swift Package Manager の checkouts など�
 
 | 項目 | 方針 |
 | --- | --- |
-| `devDependencies` | Acknowledgements には載せない (配布物に含まれない) |
+| `devDependencies` | **原則** Notice に載せない (配布物に含まれない)。ルート lock 由来行が出ることはある |
+| `devDependencies` + **`file:` / `link:`** | lock 行が `versionInfo: UNKNOWN` になりやすい。Notice に載せるなら `scanPaths` で `node_modules/<pkg>` を明示し、[pipeline.md § WordPress / npm `file:`](./pipeline.md#pipeline-s-wordpress-npm-file) と **`collapseWeakDuplicatePackagesByName`** (Acknowledgements **0.6.0+**) |
 | `dependencies` | 同上。ランタイムに npm パッケージを丸ごと同梱するまれな構成のみ `scanPaths` で対応 |
 | ビルド成果物 | 多くはプラグインルートまたは `assets/`、`build/` 等 — デフォルトの `.` スキャン+除外でカバー |
 
@@ -123,9 +124,9 @@ PHP / Composer 主体ではライセンス穴が出やすいため、**`presets/
 
 ### Local Sites / パス空白 `{@presets:s-local-sites}`
 
-開発用にプラグインを `…/Local Sites/…/wp-content/plugins/…` に置くと、Syft の scan 先、`build/oss-notice` に空白が入ります。Ack は Syft を **シェル経由で分割せず** argv で起動します ([pipeline.md](./pipeline.md) § パスに空白)。**`tools.syftPath`: `../syft/bin/syft`** の正本は `~/GitHub/<plugin>` と `~/GitHub/syft` の兄弟配置です。Local Sites だけで fork を使うときは `plugins/syft` シンボリックリンク、または `~/GitHub` での `generate`、または手元専用 `ack.config.local.json`(コミットしない) で `syftPath` を上書きします。
+開発用にプラグインを `…/Local Sites/…/wp-content/plugins/…` に置くと、Syft の scan 先、`build/oss-notice` に空白が入ります。Acknowledgements は Syft を **シェル経由で分割せず** argv で起動します ([pipeline.md](./pipeline.md) § パスに空白)。**`tools.syftPath`: `../syft/bin/syft`** の正本は `~/GitHub/<plugin>` と `~/GitHub/syft` の兄弟配置です。Local Sites だけで fork を使うときは `plugins/syft` シンボリックリンク、または `~/GitHub` での `generate`、または手元専用 `ack.config.local.json`(コミットしない) で `syftPath` を上書きします。
 
-**`plugins/syft` について:** `wp-content/plugins/syft` を `~/GitHub/syft` に symlink しても、**WordPress のプラグインヘッダー付き PHP がない** ため、管理画面の **プラグイン一覧にもサイトヘルスにも通常は載らない** (未インストール扱いで無視される挙動)。Ack 用の暫定配置であり、**リポジトリに commit しない** こと。配布 ZIP にも含めない。
+**`plugins/syft` について:** `wp-content/plugins/syft` を `~/GitHub/syft` に symlink しても、**WordPress のプラグインヘッダー付き PHP がない** ため、管理画面の **プラグイン一覧にもサイトヘルスにも通常は載らない** (未インストール扱いで無視される挙動)。Acknowledgements 用の暫定配置であり、**リポジトリに commit しない** こと。配布 ZIP にも含めない。
 
 ## `dir` `{@presets:s-dir}`
 
@@ -168,7 +169,7 @@ presets/
 `presets/**/onot.yaml.example` は **配布正本 (パス固定・バイト同期)** です。コメントはホスト向けの説明であり、同期の真値は file 内容です。決定の全文は [ADR-006](./decisions/006-onot-yaml-sync.md)。
 
 * **Ack** `init --preset <name>` — `onot.yaml` がないときのみコピー ([cli.md](./cli.md))。既存 file は上書きしない
-* **@s2j/oss-notice** `init --preset <name>` — 姉妹は `npm run sync:presets` + **手動コミット** で本パスから複製 (`prepack` 自動同期はしない)。`--force` で上書き可。Ack `init` の二重実装はしない ([oss-notice ADR-006 C1](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/006-onot-yaml-config-and-presets.md)、[ADR-004 G2](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/004-doctor-and-init-scope.md))
+* **@s2j/oss-notice** `init --preset <name>` — 姉妹は `npm run sync:presets` + **手動コミット** で本パスから複製 (`prepack` 自動同期はしない)。`--force` で上書き可。Acknowledgements `init` の二重実装はしない ([oss-notice ADR-006 C1](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/006-onot-yaml-config-and-presets.md)、[ADR-004 G2](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/004-doctor-and-init-scope.md))
 
 [Issue #2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) の「4preset + shared」= preset ID4種をカバーする **次の4ファイル** (`dir` 専用 example なし):
 

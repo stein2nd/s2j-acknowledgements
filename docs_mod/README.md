@@ -8,7 +8,7 @@
 
 | トピック | 正本 (`docs/`) |
 | --- | --- |
-| ADR-006 (Ack 側、フェーズ C) | [decisions/006-onot-yaml-sync.md](../docs/decisions/006-onot-yaml-sync.md) |
+| ADR-006 (Acknowledgements 側、フェーズ C) | [decisions/006-onot-yaml-sync.md](../docs/decisions/006-onot-yaml-sync.md) |
 | presets 同期節 | [presets.md](../docs/presets.md) (`{@presets:s-onot-yaml-sync}`) |
 | `onot.yaml.example` (4ファイル) | `presets/{macos-app,ios-app,wordpress,shared}/` |
 

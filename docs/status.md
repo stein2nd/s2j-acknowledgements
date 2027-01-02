@@ -1,6 +1,6 @@
 # S2J Acknowledgements - 実装状況
 
-最終更新: 2026-12-31
+最終更新: 2027-01-02
 
 索引は [specs.md](./specs.md) です。タスク ID の正本は [implementation.md](./implementation.md) です。
 
@@ -12,11 +12,13 @@
 
 **ADR-008 / P8 (2026-12-11):** 案 C `pipeline.packageOverrides` — **npm0.4.0**、Cozy Brew で **`textual@0.5.0`** P8-07/08受け入れ済み ([test-results.md](./test-results.md) `Cozy Brew-packageOverrides-p807` / `p808`、ホスト [記録](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md#p8-受け入れ-packageoverrides-cozy-ack-trace-s-p8-packageoverrides))。
 
-**ADR-008ホスト検証 (2026-12-13):** [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で上流 vs fork **Ack 成果物 A/B**、cataloger / `extraArgs` まで完了 ([ack-sbom-license-trace.md](./ack-sbom-license-trace.md))。**focus #8 (2026-12-14):** fork + Ack **0.5.1** で Notice **Copyright 列の表分裂は解消** ([§ 再生成](./ack-sbom-license-trace.md#ack-051--fork--notice-表-focus-8-再生成-2026-12-14-acksbom-license-trace-s-ack-051-focus8))。**残:** `s2j-*` Copyright 文言、`textual` → **MIT** 一語 (案 C)。
+**ADR-008ホスト検証 (2026-12-13):** [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で上流 vs fork **Acknowledgements 成果物 A/B**、cataloger / `extraArgs` まで完了 ([ack-sbom-license-trace.md](./ack-sbom-license-trace.md))。**focus #8 (2026-12-14):** fork + Acknowledgements **0.5.1** で Notice **Copyright 列の表分裂は解消** ([§ 再生成](./ack-sbom-license-trace.md#ack-051--fork--notice-表-focus-8-再生成-2026-12-14-acksbom-license-trace-s-ack-051-focus8))。**残:** `s2j-*` Copyright 文言、`textual` → **MIT** 一語 (案 C)。
 
-**WordPress 実ホスト (2026-12-25〜26):** [ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md) + fork **P2-5** — Local Sites 上の [S2J Inquiry Destination](https://github.com/stein2nd/s2j-inquiry-destination) テストベッドで `preset: wordpress` + `tools.syftPath`、**npm `0.5.3+`**。**`s2j/wp-help-tab`** Notice Copyright 充足、ホスト **`S2J Inquiry Destination`** 1行 / **GPL-3.0-or-later** (`reconcileWordPressHostProductPackages`、二重行・`LicenseRef-GPL` 置換は **0.5.3**)。生成 `build/ACKNOWLEDGEMENTS.md` は [test-results.md](./test-results.md) `Inquiry-Destination-wordpress` 行。**2026-12-26:** [S2J WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab) 経由の管理画面ヘルプ表示まで確認 ([wp-help-tab test-results](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/test-results.md) `Inquiry-Destination-help-ui`)。Notice 英文冒頭、Components 表は当時 **未翻訳** (固定文言の `ja` は **`pipeline.noticeLocale`** → oss-notice、**0.6.0+**)。License GPL 全文は表示専用 ([localization_spec](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/localization_spec.md) どおりホスト About のみ)。
+**WordPress 実ホスト (2026-12-25〜26):** [ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md) + fork **P2-5** — Local Sites 上の [S2J Inquiry Destination](https://github.com/stein2nd/s2j-inquiry-destination) テストベッドで `preset: wordpress` + `tools.syftPath`、**npm `0.5.3+`**。**`s2j/wp-help-tab`** Notice Copyright 充足、ホスト **`S2J Inquiry Destination`** 1行 / **GPL-3.0-or-later** (`reconcileWordPressHostProductPackages`、二重行・`LicenseRef-GPL` 置換は **0.5.3**)。生成 `build/ACKNOWLEDGEMENTS.md` は [test-results.md](./test-results.md) `Inquiry-Destination-wordpress` 行。**2026-12-26:** [S2J WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab) 経由の管理画面ヘルプ表示まで確認 ([wp-help-tab test-results](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/test-results.md) `Inquiry-Destination-help-ui`)。Notice 英文冒頭、Components 表は当時 **未翻訳**。固定文言の `ja` は **ADR-010** 以降 `.notice.json` + 表示層 l10n ([@s2j/oss-notice ADR-008](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/008-notice-runtime-l10n-payload.md))。License GPL 全文は表示専用 ([localization_spec](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/localization_spec.md) どおりホスト About のみ)。
 
-**直近リリース (2026-12-26〜31):** **0.5.4** README Generation Pipeline。**0.5.5** LICENSE / `plist` **6.x**。**0.6.0** **`pipeline.noticeLocale`** → oss-notice `--locale` (P4-07、[config-schema.md](./config-schema.md))。Vitest **80** 件。
+**ADR-010 (unreleased / main):** `notice-json` + `{outputStem}.notice.json`、`noticeLocale` 非推奨 (P4-08)。**2027-01-02:** [Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) **v1.4.0** + About Window — OS アプリ言語 JA/EN でボイラープレート追随 ([test-results](./test-results.md) `Cozy-Brew-about-l10n-adr010`)。**Inquiry Destination** — npm `file:` + `collapseWeakDuplicatePackagesByName` ([test-results](./test-results.md) `Inquiry-Destination-npm-file`)。
+
+**直近リリース (npm):** **0.6.0** (tag)。**未リリース (main):** P4-08 / P4-09 + **ADR-010** 一式。Vitest **82** 件。
 
 ## 仕様書 (参照元) `{@status:s-h001}`
 
@@ -27,7 +29,7 @@
 * [e2e.md](./e2e.md) / [test-results.md](./test-results.md) — 手動 E2E と記録
 * [ack-sbom-license-trace.md](./ack-sbom-license-trace.md) — macos-app ホスト検証索引 (Cozy Brew A/B、Notice Copyright 表)
 * [publish.md](./publish.md) — npm 公開手順
-* [decisions/](./decisions/) — ADR-001–004、**ADR-006**、**ADR-007**、**ADR-008**、**ADR-009** ([SPM SBOM License](./decisions/008-spm-sbom-license-and-copyright.md)、[packageOverrides schema](./decisions/008-package-overrides-schema.md)、[WordPress exclude](./decisions/009-wordpress-vendor-scan-exclude.md))。Notice 文言 i18n の委譲先は姉妹 [@s2j/oss-notice ADR-007](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/007-notice-markdown-i18n.md) (Ack は `pipeline.noticeLocale` のみ)
+* [decisions/](./decisions/) — ADR-001–004、**ADR-006** 〜 **010** ([009 WordPress exclude](./decisions/009-wordpress-vendor-scan-exclude.md)、[010 Notice ペイロード](./decisions/010-notice-runtime-payload.md))。表示時 l10n は姉妹 [@s2j/oss-notice ADR-008](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/008-notice-runtime-l10n-payload.md)
 * [README.md](../README.md) — Generation Pipeline (0.5.4+)、Features、クイックスタート
 * [issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md) — P8振る舞い正本
 * [ios-app-preset.md](./ios-app-preset.md) — `ios-app` preset 実装チェックリスト
@@ -46,14 +48,14 @@
 | `doctor` (フェーズ1) | 実装済み | 100 | [§doctor](#status-doctor) (6/6) |
 | 設定、`init` (フェーズ2) | 実装済み | 100 | [§設定、init](#status-config-init) (6/6) |
 | macOS ターゲット解決 (フェーズ3) | 実装済み | 100 | [§Xcode 解決](#status-xcode) (5/5) |
-| 生成パイプライン (フェーズ4) | 実装済み | 100 | [§パイプライン](#status-h012) (13/13) |
+| 生成パイプライン (フェーズ4) | 実装済み | 100 | [§パイプライン](#status-h012) (15/15) |
 | Notice 製品名 Ref (フェーズ7 / ADR-007) | 実装済み | 100 | [§P7](#status-notice-ref-p7-adr-007) (2/2) |
 | ホスト統合 (フェーズ5) | 実装済み | 100 | [§ホスト統合](#status-host) (4/4) |
 | ドキュメント・リリース (フェーズ6) | 実装済み | 100 | [§ドキュメント](#status-docs-release) (3/3) |
 | 品質、CI | 実装済み | 100 | [§品質・CI](#status-quality) (7/7) |
 | `packageOverrides` (フェーズ8 / ADR-008) | 実装済み | 100 | [§P8](#status-s-packageoverrides-p8-adr-008) (8/8) |
 
-**v1 (npm `0.6.0` / tag `v0.6.0`):** フェーズ0〜8は上表 **100%**（P4-07 `noticeLocale` は **0.6.0**）。
+**v1 (npm `0.6.0` / tag `v0.6.0`):** フェーズ0〜8は上表 **100%**。**ADR-010 (P4-08)** と **P4-09** (`collapseWeakDuplicatePackagesByName`) は **main 実装済み・未 tag**。
 
 ## 100% 完了条件チェックリスト `{@status:s100}`
 
@@ -63,9 +65,10 @@
 
 * [x] 正本が `docs/`、`docs_mod/` はスナップショット ([decisions/002-canonical-sources.md](./decisions/002-canonical-sources.md))
 * [x] ADR-001–003 (venv、`composer.lock` 非対象、SPDX マージ)、**ADR-006** ([Issue #2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) / フェーズ C 正本)
-* [x] `schema/ack.config.schema.json` + [config-schema.md](./config-schema.md) 同期 (`noticeDenylist`、`packageOverrides`、`tools.syftPath`、**`noticeLocale`** — **0.6.0**)
+* [x] `schema/ack.config.schema.json` + [config-schema.md](./config-schema.md) 同期 (`noticeDenylist`、`packageOverrides`、`tools.syftPath`、**`noticeLocale` (非推奨)** — ADR-010)
 * [x] ADR-008案 C 仕様昇格 ([issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md)、[008-package-overrides-schema.md](./decisions/008-package-overrides-schema.md))
 * [x] **ADR-009** WordPress `scan.exclude` と fork Composer Copyright ([009-wordpress-vendor-scan-exclude.md](./decisions/009-wordpress-vendor-scan-exclude.md)、`presets/wordpress/defaults.json`)
+* [x] **ADR-010** Notice `.notice.json` 配布、`noticeLocale` 非推奨 ([010-notice-runtime-payload.md](./decisions/010-notice-runtime-payload.md)、oss-notice **ADR-008** 追随)
 
 ### 骨格 `{@status:s-h005}`
 
@@ -140,15 +143,17 @@
 * [x] P4-05: 成果物を `output` にコピー (`OSS_Notice_*.md` を検出)、中間ファイル整理
 * [x] P4-05b: `workDir` ポリシー (`output` 外はディレクトリ削除、内側は中間のみ)
 * [x] P4-06: `--dry-run`、`--verbose`、`--keep-intermediate`、`--skip-feluda` (Syft / Notice 行は [`formatCommandLine`](../src/lib/shell-quote.ts) 相当、**0.5.3**)
-* [x] P4-07: `pipeline.noticeLocale` → `s2j-oss-notice --locale` (**`engine: oss-notice` のみ**、**v0.6.0**)
+* [x] P4-07: `pipeline.noticeLocale` → `--locale` (**0.6.0のみ**。ADR-010で **非推奨・無視**)
+* [x] P4-08: **ADR-010** — `-f notice-json -f md`、`{outputStem}.notice.json`、レガシー `.md` (unreleased / main)
+* [x] P4-09: **`collapseWeakDuplicatePackagesByName`** (npm `file:` / `UNKNOWN`、unreleased / main)
 * [x] スキャン対象解決 (`dir` / `wordpress` / `macos-app` / `ios-app` + [§Xcode 解決](#status-xcode))
-* [x] SPDX 前処理 (`prepareSpdxFile`): パス匿名化、`resolveNoticeDocumentName` + **`noticeProductNameRef`**、**`{SCAN:app}` リネーム**、`collapseHostProductPackages`、**WordPress** `reconcileWordPressHostProductPackages` (**0.5.3**)、パス型行除去、ホスト License (`isReplaceableHostPackageLicense` / `hostLicenseMatchingRows`)、denylist、**`packageOverrides`**、**Copyright 表向け折りたたみ** (**0.5.1** focus #8)、**ADR-007** WARN — [pipeline.md](./pipeline.md)
+* [x] SPDX 前処理 (`prepareSpdxFile`): パス匿名化、`resolveNoticeDocumentName` + **`noticeProductNameRef`**、**`{SCAN:app}` リネーム**、`collapseHostProductPackages`、**`collapseWeakDuplicatePackagesByName`** (npm `file:` + `UNKNOWN`、unreleased / 次版)、**WordPress** `reconcileWordPressHostProductPackages` (**0.5.3**)、パス型行除去、ホスト License (`isReplaceableHostPackageLicense` / `hostLicenseMatchingRows`)、denylist、**`packageOverrides`**、**Copyright 表向け折りたたみ** (**0.5.1** focus #8)、**ADR-007** WARN — [pipeline.md](./pipeline.md)
 * [x] `generate` デフォルト設定 `{cwd}/ack.config.json` (`doctor` と同型、ACK-002)
 * [x] プリセットデフォルト: `macos-app` / `wordpress` — `feluda`、`noticeDenylist` (CI)。`wordpress` — **`vendor/**` を exclude しない** ([ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md))
 
 #### Test `{@status:s-test-4}`
 
-* [x] Vitest (**80** 件 / 20ファイル): 上記に加え `syft-scan-args`、`shell-quote`、`host-package-license`、`pipeline.test` (WordPress ホスト行)、`notice-engine` (`--locale`)、`validate-ack-config` (`noticeLocale`)
+* [x] Vitest (**82** 件 / 20ファイル): `onot-output`、`spdx-anonymize` (`collapseWeakDuplicatePackagesByName`)、`notice-engine` 等
 * [x] onot あり E2E (`dir`): [e2e.md](./e2e.md)、記録 [test-results.md](./test-results.md) 2026-11-12
 
 ### Notice 製品名 Ref (P7 / ADR-007) `{@status:s-notice-ref-p7-adr-007}`
@@ -156,7 +161,7 @@
 正本: [ADR-007](./decisions/007-notice-product-name-resolution.md)、[implementation.md](./implementation.md) フェーズ7
 
 * [x] P7-01〜 P7-06: schema、`resolveNoticeDocumentName` + `hostRoot`、`project-yml-target.ts`、plist (**ランタイム依存 `plist` 6.x** は npm **0.5.5+**)、`doctor` / `generate` WARN — **v0.3.0**
-* [x] 実ホスト: [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `noticeProductNameRef` (`xcodegen-display-name`) — **2026-12-10**、[test-results.md](./test-results.md) `Cozy Brew-notice-ref`、Ack **v0.3.1**
+* [x] 実ホスト: [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で `noticeProductNameRef` (`xcodegen-display-name`) — **2026-12-10**、[test-results.md](./test-results.md) `Cozy Brew-notice-ref`、Acknowledgements **v0.3.1**
 
 ### packageOverrides (P8 / ADR-008) `{@status:s-packageoverrides-p8-adr-008}`
 
@@ -178,7 +183,7 @@
 
 ### ホスト統合 `{@status:s-h017}`
 
-* [x] P5-01: [examples/cozy-brew](../examples/cozy-brew/) `ack.config.json` (`scheme` / `productName`: **CozyBrewApp**、`tools.syftPath` 例)、`ack.config.notice-ref.example.json` (ADR-007の Ref 例)、`ack.package-overrides.example.json` (ADR-008)。[examples/dir](../examples/dir/)、[examples/wordpress-plugin](../examples/wordpress-plugin/) に `noticeProductName` 例 (`config-schema` WordPress JSON に `noticeLocale` 例 — main)
+* [x] P5-01: [examples/cozy-brew](../examples/cozy-brew/) 他、WordPress / `dir` 例。`generate` 成果物は **`oss-notice` 時 `.notice.json` + `.md`** ([ADR-010](./decisions/010-notice-runtime-payload.md))
 * [x] P5-02: `package.json.scripts.example` (`ack:*`)
 * [x] P5-03: [examples/wordpress-plugin](../examples/wordpress-plugin/) README 付き例
 * [x] P5-04: npm 公開 ([publish.md](./publish.md)、registry **`latest` `0.6.0`**、tag `v0.6.0`。`version:check:lock` / `version:sync:lock` — **0.5.3+**)
@@ -208,7 +213,7 @@
 | G1 | `mdfind` による `.app` 最終手段 | [xcode-target-resolution.md](./xcode-target-resolution.md) |
 | G2 | `docs-lint` CI | 姉妹 Docs Linter 同型 (任意) |
 | G3 | Windows ターゲット解決 | v1非目標 |
-| G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **macOS 済** ([test-results.md](./test-results.md)、fork A/B、focus #8、[**ADR-007**](./decisions/007-notice-product-name-resolution.md) Ref)。**WordPress 済** (**0.5.3+**: generate + fork、[ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md))。**表示まで済** (2026-12-26: WP Help Tab — [wp-help-tab status](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/status.md#status-host))。**`noticeLocale` + `ja` 実ホスト**は未記録 |
+| G4 | 実ホスト ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / WP) で `macos-app` / `wordpress` generate | **macOS generate + About 表示時 l10n 済** (2027-01-02: [test-results](./test-results.md) `Cozy-Brew-about-l10n-adr010`、tag **`v1.4.0`**)。**WP** は generate + ヘルプ UI 済。**WP `.notice.json` 表示時 l10n** は未 |
 | G5 | npm 公開の実コマンド実行 | **済** — registry `latest` **0.6.0** (tag `v0.6.0`) |
 
 ## 補足 `{@status:s-h021}`
@@ -241,7 +246,7 @@
 20. **0.1.21**: 済 (SPDX `{SCAN:app}` 製品行、[pipeline.md](./pipeline.md))
 21. **Issue #1 (iOS 節)**: 済 (`ios-app` preset v0.1.19〜 v0.1.21、[S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard) 手動 `generate` 記録 [test-results.md](./test-results.md) 2026-12-06)
 22. **0.2.0**: 済 (`pipeline.engine: oss-notice` デフォルト、`init` / `doctor` / install、README 二本立て、[ADR-001](./decisions/001-venv-and-init.md) 改訂)
-23. **Issue #2 (ADR-006Ack 側)**: 済 (**v0.2.1**: `presets/**/onot.yaml.example`、[ADR-006](./decisions/006-onot-yaml-sync.md)、[presets.md](./presets.md) `{@presets:s-onot-yaml-sync}`)
+23. **Issue #2 (ADR-006: Acknowledgements 側)**: 済 (**v0.2.1**: `presets/**/onot.yaml.example`、[ADR-006](./decisions/006-onot-yaml-sync.md)、[presets.md](./presets.md) `{@presets:s-onot-yaml-sync}`)
 24. **0.2.2**: 済 (仕様書を v0.2.1 / ADR-006 / `oss-notice` デフォルトに同期、`usage.md` トラブル分岐)
 25. **0.2.3**: 済 (Vite v8.4、`devDependencies` 更新、README バッジ — CLI 挙動変更なし)
 26. **ADR-007**: 仕様採用 + **実装 P7完了** (`resolveNoticeDocumentName` + `hostRoot`、XcodeGen / plist Ref、[007-notice-product-name-resolution.md](./decisions/007-notice-product-name-resolution.md))
@@ -251,16 +256,18 @@
 30. **ADR-008P8**: **完了** (2026-12-11): npm **0.4.0**、Cozy Brew `textual@0.5.0` P8-07/08 ([test-results.md](./test-results.md))
 31. **0.5.0**: 済 (`tools.syftPath`、tag `v0.5.0`)
 32. **ADR-008ホスト検証**: **完了** (2026-12-13): Cozy Brew 上流 vs fork A/B、cataloger / extraArgs ([ack-sbom-license-trace.md](./ack-sbom-license-trace.md))
-33. **0.5.1**: 済 (Notice 表 `copyrightText` 折りたたみ、focus #8Ack 側、tag `v0.5.1`)
+33. **0.5.1**: 済 (Notice 表 `copyrightText` 折りたたみ、focus **#8** Acknowledgements 側、tag `v0.5.1`)
 34. **0.5.2**: 済 (リポ内 `build/DerivedData` から `spm-checkouts` 推定、tag `v0.5.2`、npm `latest`)
 35. **ADR-009 + WordPress E2E**: **済** (**0.5.3**、2026-12-25): `wordpress` exclude 撤回、Syft argv / 空白パス、ホスト行統合、Inquiry Destination Local Sites — [test-results.md](./test-results.md)
 36. **0.5.4**: 済 (README Generation Pipeline、WP Help Tab 表示 E2E 記録、tag `v0.5.4`)
 37. **0.5.5**: 済 (LICENSE 著作権、`plist` 6 / `ajv` 8.21、tag `v0.5.5`)
-38. **`pipeline.noticeLocale`**: **済** (**0.6.0**、P4-07、tag `v0.6.0`)
+38. **`pipeline.noticeLocale`**: **済** (P4-07、**0.6.0**)。**ADR-010** で非推奨 (main)
+39. **ADR-010 (P4-08)**: **main 実装済み** — `notice-json`、`.notice.json` (次 tag)
+40. **P4-09 / npm `file:`** + **Cozy Brew About l10n E2E**: **2027-01-02** ([test-results](./test-results.md))
 
 ## 連携待ち: oss-notice ADR-006フェーズ C (姉妹 CLI) `{@status:s-oss-notice-adr-006-c-cli}`
 
-Ack 正本は npm **v0.2.1** (`presets/**/onot.yaml.example`)。姉妹 [oss-notice Issue #1](https://github.com/stein2nd/s2j-oss-notice/issues/1): `init --preset` + `sync:presets` 追随・バイト契約テスト。**順序:** Ack tag → 姉妹 `sync:presets` → oss-notice リリース ([ADR-006](./decisions/006-onot-yaml-sync.md) §姉妹同期)。
+Acknowledgements 正本は npm **v0.2.1** (`presets/**/onot.yaml.example`)。姉妹 [oss-notice Issue #1](https://github.com/stein2nd/s2j-oss-notice/issues/1): `init --preset` + `sync:presets` 追随・バイト契約テスト。**順序:** Acknowledgements tag → 姉妹 `sync:presets` → oss-notice リリース ([ADR-006](./decisions/006-onot-yaml-sync.md) §姉妹同期)。
 
 ## Backlog: `preset: android-app` 着手前に確定すること `{@status:s-backlog-preset-android-app}`
 
@@ -287,7 +294,7 @@ iOS の課題は **同じ Syft パイプライン上の Products パス差** で
 
 | # | 課題 | 状態 | メモ |
 | ---: | --- | --- | --- |
-| **8** | GPL 著作権 **文言** / `textual` 複合 SPDX / ~~Notice Copyright 列の表分裂~~ | **P1 (表分裂は完了)** | **表分裂:** Cozy Brew **2026-12-14** fork + **0.5.1** 受け入れ済 ([§ 再生成](./ack-sbom-license-trace.md#ack-051--fork--notice-表-focus-8-再生成-2026-12-14-acksbom-license-trace-s-ack-051-focus8))。**残:** `s2j-*` を FSF/プレースホルダ以外に (fork / overrides)、案 C (`textual` → **MIT** 一語)。**固定文言の `ja`:** `pipeline.noticeLocale` (**0.6.0+**) + 姉妹 oss-notice i18n (WP 実ホスト E2E は未) |
+| **8** | GPL 著作権 **文言** / `textual` 複合 SPDX / ~~Notice Copyright 列の表分裂~~ | **P1 (表分裂は完了)** | **表分裂:** Cozy Brew **2026-12-14** fork + **0.5.1** 受け入れ済 ([§ 再生成](./ack-sbom-license-trace.md#ack-051--fork--notice-表-focus-8-再生成-2026-12-14-acksbom-license-trace-s-ack-051-focus8))。**残:** `s2j-*` を FSF/プレースホルダ以外に (fork / overrides)、案 C (`textual` → **MIT** 一語)。**固定文言の `ja`:** `.notice.json` + 表示層 l10n — **macOS Cozy Brew 済** (2027-01-02)。**WP** E2E は未 |
 
 ## 次のアクション (推奨) `{@status:s-h027}`
 
@@ -300,5 +307,6 @@ iOS の課題は **同じ Syft パイプライン上の Products パス差** で
 | **高** | [oss-notice Issue #1](https://github.com/stein2nd/s2j-oss-notice/issues/1): `init --preset` + `sync:presets` (正本 **v0.2.1**)。[#2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) クローズ |
 | 中 | ホスト移行: 既存 onot ホストは `ack.config.json` に `"pipeline": { "engine": "onot" }` 明示 ( [CHANGELOG](../CHANGELOG.md) **v0.2.0** Breaking) |
 | 中 | [S2J Package Dashboard](https://github.com/stein2nd/s2j-package-dashboard): oss-notice 移行、`@s2j/oss-notice doctor` 任意 |
-| 低 | Inquiry Destination で **`noticeLocale: ja`** + ヘルプ表示の再 E2E (任意 — [wp-help-tab test-results](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/test-results.md)) |
-| 低 | Inquiry Destination リポの `ack.config.json` / ヘルプ配線の **`@s2j/acknowledgements@0.6.0`** 追随 |
+| **中** | **ADR-010** Acknowledgements tag + npm (main)。姉妹 **WP Help Tab** の `.notice.json` 表示時 l10n (D3) |
+| 低 | [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew): About の **Version** 表記を tag **v1.4.0** とそろえる (`Info.plist` / build) |
+| 低 | Inquiry Destination で **`.notice.json` + ヘルプ** 表示時 l10n E2E ([wp-help-tab test-results](https://github.com/stein2nd/s2j-wp-help-tab/blob/main/docs/test-results.md)) |

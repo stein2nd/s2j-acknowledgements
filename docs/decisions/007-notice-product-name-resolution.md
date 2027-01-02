@@ -19,14 +19,14 @@
 
 ## 状況 `{@007-notice-product-name:s-h001}`
 
-* `@s2j/oss-notice` は SPDX `documentName` が generic (`host-sbom` 等) の場合、見出しを **`onot.yaml` の `company.organization`** にフォールバックしうる。これは **Ack が非 generic な `documentName` を SPDX に載せられなかった場合** に起きやすい。
+* `@s2j/oss-notice` は SPDX `documentName` が generic (`host-sbom` 等) の場合、見出しを **`onot.yaml` の `company.organization`** にフォールバックしうる。これは **Acknowledgements が非 generic な `documentName` を SPDX に載せられなかった場合** に起きやすい。
 * macOS / iOS (XcodeGen) では **`project.yml` の `type: application`** から **`CFBundleDisplayName`** にたどれる (§4)。`project.yml` がないホストは Ref 失敗 → §3フォールバック。
 * WordPress / `dir` は **`noticeProductName` 手書き**。Ref は schema 拒否。
 * シェル風 **`$(…)` による任意コマンド実行** は v1非採用。
 
-### 症状マトリックス (現行 Ack + oss-notice) `{@007-notice-product-name:s-ack-oss-notice}`
+### 症状マトリックス (現行 Acknowledgements + oss-notice) `{@007-notice-product-name:s-acknowledgements-oss-notice}`
 
-| `noticeProductName` (非空) | `noticeProductNameRef` | `xcode.productName` | Ack SPDX `documentName` (v0.3.0+) | 見出しが `organization` になりやすいか |
+| `noticeProductName` (非空) | `noticeProductNameRef` | `xcode.productName` | Acknowledgements SPDX `documentName` (v0.3.0+) | 見出しが `organization` になりやすいか |
 | --- | --- | --- | --- | --- |
 | なし | なし | なし | `host-sbom` | **はい** |
 | なし | なし | あり | バンドル stem | いいえ |

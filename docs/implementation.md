@@ -10,7 +10,7 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 | 仕様正本 | マトリックス + 機械可読 | [decisions/002-canonical-sources.md](./decisions/002-canonical-sources.md)、[specs.md](./specs.md) |
 | SPDX マージ / Syft exclude | 2+ 対象でマージ | [decisions/003-spdx-merge-and-syft.md](./decisions/003-spdx-merge-and-syft.md)、[pipeline.md](./pipeline.md) |
 | Feluda デフォルト | `macos-app` / `wordpress` `true`、`dir` `false` | `presets/*/defaults.json` |
-| `onot.yaml.example` 正本 | Ack `presets/**`、姉妹 `sync:presets` 追随 | [ADR-006](./decisions/006-onot-yaml-sync.md) (v0.2.1+) |
+| `onot.yaml.example` 正本 | Acknowledgements `presets/**`、姉妹 `sync:presets` 追随 | [ADR-006](./decisions/006-onot-yaml-sync.md) (v0.2.1+) |
 | Notice 製品名 Ref | スキーマ B 案、統合 `resolveNoticeDocumentName` — **v0.3.0実装済み** | [ADR-007](./decisions/007-notice-product-name-resolution.md) |
 | `composer.lock` のみ | v1非対象 | ADR-003 |
 
@@ -73,7 +73,9 @@ v1向けの実装 initiative タスクです。状態は [status.md](./status.md
 | P4-04 | onot 呼び出し (md 出力) | **完了** (`-o {workDir}/onot-notice/`、`OSS_Notice_*.md` → `output`) |
 | P4-05 | 成果物コピーと `workDir` 清理 | **完了** (`output` 内外で削除ポリシー分岐) |
 | P4-06 | `--dry-run`, `--verbose`, `--keep-intermediate` | **完了** |
-| P4-07 | `pipeline.noticeLocale` → `s2j-oss-notice generate --locale` (`engine: oss-notice` のみ) | **完了** ([`oss-notice.ts`](../src/application/oss-notice.ts)、schema / [config-schema.md](./config-schema.md)) |
+| P4-07 | `pipeline.noticeLocale` → `--locale` (`engine: oss-notice`) | **完了** (npm **0.6.0**。※ **ADR-010** で非推奨・無視) |
+| P4-08 | **ADR-010:** `notice-json` + `{stem}.notice.json` コピー、レガシー `.md` 移行期 | **完了** ([`pipeline.ts`](../src/application/pipeline.ts)、[`onot-output.ts`](../src/application/onot-output.ts)、[010-notice-runtime-payload.md](./decisions/010-notice-runtime-payload.md)) |
+| P4-09 | `collapseWeakDuplicatePackagesByName` (npm `file:` / `UNKNOWN` と具体バージョンの重複) | **完了** ([`spdx-anonymize.ts`](../src/domain/spdx-anonymize.ts)、[pipeline.md](./pipeline.md) § WordPress / npm `file:`) |
 
 ## フェーズ5: ホスト統合 `{@implementation:s-h008}`
 

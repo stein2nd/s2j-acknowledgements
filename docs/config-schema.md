@@ -65,7 +65,7 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 | `pipeline.packageOverrides[]..mode` | string | いいえ | `fill-unknown` (デフォルト) または `force` |
 | `pipeline.onotFormat` | string | いいえ | v1は `md` のみ |
 | `pipeline.onotConfig` | string | いいえ | onot 設定 YAML へのパス |
-| `pipeline.noticeLocale` | string | いいえ | `engine: oss-notice` 時に `s2j-oss-notice generate --locale` に渡す (例: `ja`)。未設定時は子 CLI / `onot.yaml` `locale:` / デフォルト `en` ([@s2j/oss-notice ADR-007](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/007-notice-markdown-i18n.md)) |
+| `pipeline.noticeLocale` | string | いいえ | **非推奨 (ADR-010)。** `engine: oss-notice` では **無視** (警告)。表示時 l10n は [@s2j/oss-notice ADR-008](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/008-notice-runtime-l10n-payload.md)。 |
 | `syft` | object | いいえ | Syft 追加引数 (上級者向け) |
 | `syft.extraArgs` | string[] | いいえ | 各 `syft scan` の末尾に追加。公式 Syft 向け例: `--enrich all`。**stein2nd/syft** fork 向け例: `--notice-filesystem-enrichment` (詳細 [install.md](./install.md) § fork) |
 | `tools` | object | いいえ | 外部ツールのパス解決 |
@@ -116,7 +116,7 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
 
 * **`scanPaths`**: 配布物に載る **`vendor/`** と、同梱ファイル用の **ルート `.`** (2本スキャン → マージ。[ADR-003](./decisions/003-spdx-merge-and-syft.md))。
 * **`scan.exclude`**: `node_modules`、`.git`、`.github`、`tests`、`build/oss-notice` 等。**`vendor/**` は載せない** — fork **P2-5** の Copyright 補完と [ADR-009](./decisions/009-wordpress-vendor-scan-exclude.md)。2本目の `vendor` スキャンとルート側の vendor 索引は **意図的に重複** しうる。
-* **`node_modules`**: デフォルトでは `scanPaths` に含めません。同梱・監査が必要なときだけ明示します。
+* **`node_modules`**: デフォルトでは `scanPaths` に含めない。同梱・監査が必要なときだけ **`node_modules/<pkg>` 単位** で明示する。`file:` / `link:` の devDependency は lock 行が `versionInfo: UNKNOWN` になりやすい — [pipeline.md](./pipeline.md) § WordPress / npm `file:`、`collapseWeakDuplicatePackagesByName` (Acknowledgements **0.6.0+**)。
 
 ```json
 {
@@ -136,8 +136,7 @@ v1では JSON Schema ファイル (`schema/ack.config.schema.json`) の同梱を
     "engine": "oss-notice",
     "feluda": true,
     "onotFormat": "md",
-    "onotConfig": "onot.yaml",
-    "noticeLocale": "ja"
+    "onotConfig": "onot.yaml"
   },
   "output": "ACKNOWLEDGEMENTS.md",
   "workDir": "build/oss-notice",

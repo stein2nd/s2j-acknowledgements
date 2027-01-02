@@ -204,6 +204,45 @@ export function reconcileWordPressHostProductPackages(
   return 1;
 }
 
+function isBlankOrUnknownSpdxCopyright(value: unknown): boolean {
+  if (value === undefined || value === null) return true;
+  if (typeof value !== "string") return true;
+  const s = value.trim();
+  if (!s) return true;
+  const upper = s.toUpperCase();
+  return upper === "UNKNOWN" || upper === "NOASSERTION" || upper === "NONE";
+}
+
+function mergeSpdxPackageRowsPreferStrongVersion(
+  rows: Record<string, unknown>[],
+): Record<string, unknown> {
+  const sorted = [...rows].sort(
+    (a, b) => hostPackageVersionRank(b.versionInfo) - hostPackageVersionRank(a.versionInfo),
+  );
+  const winner = { ...sorted[0] };
+  for (const row of sorted.slice(1)) {
+    const license = row.licenseDeclared;
+    if (
+      isWeakSpdxVersion(winner.licenseDeclared) &&
+      typeof license === "string" &&
+      license.trim() &&
+      !isWeakSpdxVersion(license)
+    ) {
+      winner.licenseDeclared = license;
+    }
+    const copyright = row.copyrightText;
+    if (
+      isBlankOrUnknownSpdxCopyright(winner.copyrightText) &&
+      typeof copyright === "string" &&
+      copyright.trim() &&
+      !isBlankOrUnknownSpdxCopyright(copyright)
+    ) {
+      winner.copyrightText = copyright;
+    }
+  }
+  return winner;
+}
+
 export function collapseHostProductPackages(
   doc: Record<string, unknown>,
   productPackageName: string | undefined,
@@ -230,24 +269,64 @@ export function collapseHostProductPackages(
   }
   if (matching.length <= 1) return 0;
 
-  const sorted = [...matching].sort(
-    (a, b) => hostPackageVersionRank(b.versionInfo) - hostPackageVersionRank(a.versionInfo),
-  );
-  const winner = { ...sorted[0] };
-  for (const row of sorted.slice(1)) {
-    const license = row.licenseDeclared;
-    if (
-      isWeakSpdxVersion(winner.licenseDeclared) &&
-      typeof license === "string" &&
-      license.trim() &&
-      !isWeakSpdxVersion(license)
-    ) {
-      winner.licenseDeclared = license;
+  doc.packages = [...rest, mergeSpdxPackageRowsPreferStrongVersion(matching)];
+  return matching.length - 1;
+}
+
+/**
+ * npm `file:` / `link:` deps often appear twice: lock catalog row (`versionInfo` UNKNOWN) plus
+ * a manifest scan from `node_modules/<pkg>` (concrete version). Drop the weak row when both exist.
+ */
+export function collapseWeakDuplicatePackagesByName(doc: Record<string, unknown>): number {
+  const packages = doc.packages;
+  if (!Array.isArray(packages)) return 0;
+
+  const byName = new Map<string, Record<string, unknown>[]>();
+  for (const pkg of packages) {
+    if (!pkg || typeof pkg !== "object") continue;
+    const name = (pkg as { name?: string }).name;
+    if (typeof name !== "string" || !name.trim()) continue;
+    const key = name.trim();
+    const group = byName.get(key) ?? [];
+    group.push(pkg as Record<string, unknown>);
+    byName.set(key, group);
+  }
+
+  let collapsed = 0;
+  const out: unknown[] = [];
+  const emitted = new Set<string>();
+
+  for (const pkg of packages) {
+    if (!pkg || typeof pkg !== "object") {
+      out.push(pkg);
+      continue;
+    }
+    const name = (pkg as { name?: string }).name;
+    if (typeof name !== "string" || !name.trim()) {
+      out.push(pkg);
+      continue;
+    }
+    const key = name.trim();
+    if (emitted.has(key)) continue;
+    emitted.add(key);
+
+    const group = byName.get(key) ?? [pkg as Record<string, unknown>];
+    if (group.length <= 1) {
+      out.push(group[0]);
+      continue;
+    }
+    const hasStrong = group.some((row) => !isWeakSpdxVersion(row.versionInfo));
+    const hasWeak = group.some((row) => isWeakSpdxVersion(row.versionInfo));
+    if (hasStrong && hasWeak) {
+      out.push(mergeSpdxPackageRowsPreferStrongVersion(group));
+      collapsed += group.length - 1;
+    } else {
+      out.push(...group);
     }
   }
 
-  doc.packages = [...rest, winner];
-  return matching.length - 1;
+  doc.packages = out;
+  return collapsed;
 }
 
 export function prunePathLikePackages(doc: Record<string, unknown>): number {
@@ -311,6 +390,7 @@ export type PrepareSpdxResult = {
   droppedNoticePackages: number;
   reconciledWordPressHostPackages: number;
   collapsedHostProductPackages: number;
+  collapsedWeakDuplicatePackages: number;
   hostLicensePackagesPatched: number;
   hostLicenseMatchingRows: number;
   copyrightTextCollapsedRows: number;
@@ -388,6 +468,7 @@ export function prepareSpdxFile(
     hostManifestName: options.hostManifestName,
   });
   const collapsedHostProductPackages = collapseHostProductPackages(anon, options.documentName);
+  const collapsedWeakDuplicatePackages = collapseWeakDuplicatePackagesByName(anon);
 
   const droppedPathPackages = prunePathLikePackages(anon);
   const noticeDenylist = options.noticeDenylist ?? [];
@@ -413,6 +494,7 @@ export function prepareSpdxFile(
     droppedNoticePackages,
     reconciledWordPressHostPackages,
     collapsedHostProductPackages,
+    collapsedWeakDuplicatePackages,
     hostLicensePackagesPatched,
     hostLicenseMatchingRows,
     copyrightTextCollapsedRows,

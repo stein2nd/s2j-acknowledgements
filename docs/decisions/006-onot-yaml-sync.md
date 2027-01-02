@@ -2,15 +2,15 @@
 
 **状態:** 採用  
 **日付:** 2026-12-07  
-**スコープ:** [姉妹 S2J OSS Notice ADR-006](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/006-onot-yaml-config-and-presets.md) の **フェーズ C** に対応する **Ack 側** の決定 (フェーズ A/B/D の本文は姉妹 ADR が正本)
+**スコープ:** [姉妹 S2J OSS Notice ADR-006](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/006-onot-yaml-config-and-presets.md) の **フェーズ C** に対応する **Acknowledgements 側** の決定 (フェーズ A/B/D の本文は姉妹 ADR が正本)
 
-**注記:** 本リポジトリの [ADR-004](./004-ios-app-preset.md) は **`ios-app` preset** 用であり、下記の「Ack `init` を姉妹が再実装しない」方針とは **別 ADR** です。G2は [oss-notice ADR-004 (doctor / init scope)](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/004-doctor-and-init-scope.md) の用語です。
+**注記:** 本リポジトリの [ADR-004](./004-ios-app-preset.md) は **`ios-app` preset** 用であり、下記の「Acknowledgements `init` を姉妹が再実装しない」方針とは **別 ADR** です。G2は [oss-notice ADR-004 (doctor / init scope)](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/004-doctor-and-init-scope.md) の用語です。
 
 ## 状況 `{@006-onot-yaml-sync:s-h001}`
 
-* v0.2.0以降、Ack プリセットは `pipeline.engine: "oss-notice"` をデフォルトとし、`init` は venv を作らない。
+* v0.2.0以降、Acknowledgements プリセットは `pipeline.engine: "oss-notice"` をデフォルトとし、`init` は venv を作らない。
 * Notice 用 `onot.yaml` の **preset 別コメント付き例** は、引き続き **`s2j-acknowledgements init --preset`** がコピーする ([presets.md](../presets.md) § パッケージレイアウト)。
-* 姉妹 [oss-notice ADR-004 G2](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/004-doctor-and-init-scope.md) および [ADR-006 フェーズ C](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/006-onot-yaml-config-and-presets.md) により、`@s2j/oss-notice` は **Ack `init` を二重実装せず**、`init --preset` で **本 repo と同じ file 内容** を配布する。
+* 姉妹 [oss-notice ADR-004 G2](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/004-doctor-and-init-scope.md) および [ADR-006 フェーズ C](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/006-onot-yaml-config-and-presets.md) により、`@s2j/oss-notice` は **Acknowledgements `init` を二重実装せず**、`init --preset` で **本 repo と同じ file 内容** を配布する。
 
 ## Issue #2受け入れ語の定義 `{@006-onot-yaml-sync:s-issue}`
 
@@ -36,11 +36,11 @@ GitHub [#2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) の「**4
 
 | CLI | 既存 `onot.yaml` |
 | --- | --- |
-| Ack `init` | **スキップ** (上書きしない) |
+| Acknowledgements `init` | **スキップ** (上書きしない) |
 | `npx @s2j/oss-notice init --force` | **上書き** (姉妹 ADR-006運用注意) |
 
-6. **リリース順:** **Ack patch 公開** (例 `0.2.1`) → 姉妹 oss-notice が clone / tag から `sync:presets` して `config/presets/` をコミット。同日反映を推奨。
-7. **`android-app`:** Ack preset 実装 (Backlog) まで example を追加しない (oss-notice 単独先行もしない)。
+6. **リリース順:** **Acknowledgements patch 公開** (例 `0.2.1`) → 姉妹 oss-notice が clone / tag から `sync:presets` して `config/presets/` をコミット。同日反映を推奨。
+7. **`android-app`:** Acknowledgements preset 実装 (Backlog) まで example を追加しない (oss-notice 単独先行もしない)。
 
 ## 用語 (本 ADR / presets で統一) `{@006-onot-yaml-sync:s-adr-presets}`
 
@@ -50,7 +50,7 @@ GitHub [#2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) の「**4
 | 表示名 | WordPress 等 (ID とは別) |
 | npm パッケージ | `@s2j/oss-notice` |
 | CLI | `npx @s2j/oss-notice` |
-| Ack engine | `` `oss-notice` `` (`ack.config.json` の `pipeline.engine`) |
+| Acknowledgements engine | `` `oss-notice` `` (`ack.config.json` の `pipeline.engine`) |
 | 散文 | S2J OSS Notice |
 | YAML スキーマ | onot v1.2.x `company:` |
 | レガシー Notice 実行体 | ONOT ([stein2nd/onot](https://github.com/stein2nd/onot)) |
@@ -65,6 +65,6 @@ GitHub [#2](https://github.com/stein2nd/s2j-acknowledgements/issues/2) の「**4
 
 ## 非目標 `{@006-onot-yaml-sync:s-h006}`
 
-* Notice カタログ診断の Ack 統合 (`@s2j/oss-notice doctor` のまま)
+* Notice カタログ診断の Acknowledgements 統合 (`@s2j/oss-notice doctor` のまま)
 * `ack.config.json` / Syft / Feluda の preset 定義変更
 * `src/bin/init.ts` のコピー規則変更

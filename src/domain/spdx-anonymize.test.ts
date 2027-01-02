@@ -8,6 +8,7 @@ import {
   anonymizeString,
   buildSpdxPathReplacements,
   collapseHostProductPackages,
+  collapseWeakDuplicatePackagesByName,
   reconcileWordPressHostProductPackages,
   isPathLikePackageName,
   matchesNoticeDenylist,
@@ -89,6 +90,27 @@ describe("spdx-anonymize", () => {
     expect(
       (doc.packages as { name: string }[]).some((p) => p.name === "s2j-inquiry-destination"),
     ).toBe(false);
+  });
+
+  it("collapses npm file: dup rows (UNKNOWN lock row + concrete node_modules scan)", () => {
+    const doc = {
+      packages: [
+        { name: "@s2j/acknowledgements", versionInfo: "UNKNOWN", licenseDeclared: "NOASSERTION" },
+        {
+          name: "@s2j/acknowledgements",
+          versionInfo: "0.6.0",
+          licenseDeclared: "GPL-3.0-or-later",
+        },
+        { name: "left-pad", versionInfo: "1.0.0" },
+      ],
+    };
+    expect(collapseWeakDuplicatePackagesByName(doc)).toBe(1);
+    expect(doc.packages).toHaveLength(2);
+    const row = (
+      doc.packages as { name: string; versionInfo: string; licenseDeclared: string }[]
+    ).find((p) => p.name === "@s2j/acknowledgements");
+    expect(row?.versionInfo).toBe("0.6.0");
+    expect(row?.licenseDeclared).toBe("GPL-3.0-or-later");
   });
 
   it("collapses duplicate host product rows (weak UNKNOWN version)", () => {

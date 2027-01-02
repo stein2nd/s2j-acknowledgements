@@ -15,7 +15,11 @@ import { runFeludaPass } from "./feluda.js";
 import { resolveNoticeEngine } from "../domain/notice-engine.js";
 import { resolveOssNoticeExecutable } from "../lib/oss-notice-path.js";
 import { resolveOnotExecutable } from "../lib/onot-path.js";
-import { findOnotMarkdown } from "./onot-output.js";
+import {
+  findOnotMarkdown,
+  findOnotNoticeJson,
+  resolveNoticePayloadOutputPath,
+} from "./onot-output.js";
 import { runNoticeGenerate } from "./notice-generate.js";
 import { resolveScanTargets } from "./scan-targets.js";
 import { mergeSpdxDocuments } from "./spdx-merge.js";
@@ -77,21 +81,13 @@ export function planPipeline(
   const excludes = config.scan?.exclude ?? [];
   const syftExtraArgs = config.syft?.extraArgs ?? [];
 
-  const noticeArgv = [
-    "generate",
-    "-i",
-    sbomPath,
-    "-f",
-    "md",
-    "-o",
-    onotOutputDir,
-    "--config",
-    onotConfig,
-  ];
-  const noticeLocale = config.pipeline?.noticeLocale?.trim();
-  if (engine === "oss-notice" && noticeLocale) {
-    noticeArgv.push("--locale", noticeLocale);
+  const noticeArgv = ["generate", "-i", sbomPath];
+  if (engine === "oss-notice") {
+    noticeArgv.push("-f", "notice-json", "-f", "md");
+  } else {
+    noticeArgv.push("-f", "md");
   }
+  noticeArgv.push("-o", onotOutputDir, "--config", onotConfig);
 
   return {
     targets: resolved.targets,
@@ -232,7 +228,7 @@ export function runPipeline(options: PipelineOptions): number {
   }
   if (options.verbose) {
     console.error(
-      `verbose: SPDX prepared (${plan.sbomPath}, reconciled ${spdxPrep.reconciledWordPressHostPackages} wordpress host dup(s), collapsed ${spdxPrep.collapsedHostProductPackages} host dup(s), dropped ${spdxPrep.droppedPathPackages} path-like, ${spdxPrep.droppedNoticePackages} notice-denylist, host license patched ${spdxPrep.hostLicensePackagesPatched} package(s), copyright collapsed ${spdxPrep.copyrightTextCollapsedRows} row(s))`,
+      `verbose: SPDX prepared (${plan.sbomPath}, reconciled ${spdxPrep.reconciledWordPressHostPackages} wordpress host dup(s), collapsed ${spdxPrep.collapsedHostProductPackages} host dup(s), collapsed ${spdxPrep.collapsedWeakDuplicatePackages} weak npm dup(s), dropped ${spdxPrep.droppedPathPackages} path-like, ${spdxPrep.droppedNoticePackages} notice-denylist, host license patched ${spdxPrep.hostLicensePackagesPatched} package(s), copyright collapsed ${spdxPrep.copyrightTextCollapsedRows} row(s))`,
     );
   } else {
     if (spdxPrep.droppedPathPackages > 0) {
@@ -272,15 +268,22 @@ export function runPipeline(options: PipelineOptions): number {
     }
   }
 
+  const noticeEngine = resolveNoticeEngine(options.config.pipeline);
+  const deprecatedLocale = options.config.pipeline?.noticeLocale?.trim();
+  if (noticeEngine === "oss-notice" && deprecatedLocale) {
+    console.warn(
+      "warn: pipeline.noticeLocale is deprecated (ADR-010) and ignored; use display-time l10n (@s2j/oss-notice ADR-008)",
+    );
+  }
+
   const notice = runNoticeGenerate({
-    engine: resolveNoticeEngine(options.config.pipeline),
+    engine: noticeEngine,
     hostRoot: options.hostRoot,
     venvPath: options.config.tools?.venvPath ?? "venv",
     onotPath: options.config.tools?.onotPath,
     ossNoticePath: options.config.tools?.ossNoticePath,
     sbomPath: plan.sbomPath,
     onotConfigRel: options.config.pipeline?.onotConfig,
-    noticeLocale: options.config.pipeline?.noticeLocale,
     outputDir: plan.onotOutputDir,
     verbose: options.verbose,
   });
@@ -288,15 +291,34 @@ export function runPipeline(options: PipelineOptions): number {
     return notice.exitCode === 127 ? 127 : 1;
   }
 
-  const noticeFile = findOnotMarkdown(plan.onotOutputDir);
-  if (!noticeFile) {
-    console.error(`error: onot produced no .md under ${plan.onotOutputDir}`);
-    return 1;
-  }
+  if (noticeEngine === "oss-notice") {
+    const noticeJsonFile = findOnotNoticeJson(plan.onotOutputDir);
+    if (!noticeJsonFile) {
+      console.error(`error: s2j-oss-notice produced no .notice.json under ${plan.onotOutputDir}`);
+      return 1;
+    }
+    const payloadDest = resolveNoticePayloadOutputPath(plan.outputPath);
+    mkdirSync(dirname(payloadDest), { recursive: true });
+    copyArtifactFile(noticeJsonFile, payloadDest);
+    console.log(`wrote ${payloadDest}`);
 
-  mkdirSync(dirname(plan.outputPath), { recursive: true });
-  copyArtifactFile(noticeFile, plan.outputPath);
-  console.log(`wrote ${plan.outputPath}`);
+    const noticeFile = findOnotMarkdown(plan.onotOutputDir);
+    if (noticeFile) {
+      mkdirSync(dirname(plan.outputPath), { recursive: true });
+      copyArtifactFile(noticeFile, plan.outputPath);
+      console.log(`wrote ${plan.outputPath}`);
+    }
+  } else {
+    const noticeFile = findOnotMarkdown(plan.onotOutputDir);
+    if (!noticeFile) {
+      console.error(`error: onot produced no .md under ${plan.onotOutputDir}`);
+      return 1;
+    }
+
+    mkdirSync(dirname(plan.outputPath), { recursive: true });
+    copyArtifactFile(noticeFile, plan.outputPath);
+    console.log(`wrote ${plan.outputPath}`);
+  }
 
   if (!options.keepIntermediate) {
     if (isOutputInsideWorkDir(plan.outputPath, plan.workDir)) {

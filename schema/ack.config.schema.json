@@ -133,7 +133,7 @@
         "noticeLocale": {
           "type": "string",
           "minLength": 1,
-          "description": "When engine is oss-notice, passed to s2j-oss-notice generate --locale (BCP-47 style tag, e.g. ja). Ignored for engine onot."
+          "description": "Deprecated (ADR-010). Ignored when engine is oss-notice; use display-time l10n (@s2j/oss-notice ADR-008). Was: --locale for generate."
         }
       }
     },

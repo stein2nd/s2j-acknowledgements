@@ -8,7 +8,7 @@
 
 `macos-app` で Syft が `dir:SourcePackages/checkouts` をスキャンした SPDX には、upstream に LICENSE があるのに `licenseDeclared` が `NOASSERTION` の行が残ります ([ADR-008 § 3バケツ](./decisions/008-spm-sbom-license-and-copyright.md))。oss-notice の Notice 表は入力 SPDX を写すため、**ホストが監査した SPDX ID / Copyright を SPDX に載せる** 層が必要です。
 
-現状 Ack が依存行に触れるのは **`pipeline.applyHostPackageLicense`** — 製品 `name` 1行のみ — に限られます ([`host-package-license.ts`](../src/domain/host-package-license.ts))。
+現状 Acknowledgements が依存行に触れるのは **`pipeline.applyHostPackageLicense`** — 製品 `name` 1行のみ — に限られます ([`host-package-license.ts`](../src/domain/host-package-license.ts))。
 
 ## 目標 `{@issue-package-overrides:s-h002}`
 
@@ -31,7 +31,7 @@
 | 項目 | 決定 |
 | --- | --- |
 | `match.version` | **v1必須**。同名で複数 `versionInfo` がある場合は **配列エントリを複数** 書く |
-| 挿入位置 | [`prepareSpdxFile`](../src/domain/spdx-anonymize.ts): `prunePathLikePackages` → `pruneNoticeDenylistPackages` → `applyHostPackageLicense` → **`applyPackageOverrides`** → `writeFileSync` |
+| 挿入位置 | [`prepareSpdxFile`](../src/domain/spdx-anonymize.ts): WordPress 統合 / `collapseHostProductPackages` / **`collapseWeakDuplicatePackagesByName`** → `prunePathLikePackages` → `pruneNoticeDenylistPackages` → `applyHostPackageLicense` → **`applyPackageOverrides`** → Copyright 折りたたみ → `writeFileSync` ([pipeline.md](./pipeline.md) § SPDX 前処理) |
 | denylist | **除去後** の `packages[]` にのみ適用 (denylist 行に override は無効) |
 | Copyright `fill-unknown` | `isBlankOrUnknownSpdxCopyrightText` (空 / `NOASSERTION` / `NONE`。license と同三値) |
 | Feluda | **デフォルトは overrides の後** (Feluda 前)。P8-08で1件 trace。上書き確認時のみ post-Feluda 移行を ADR 化 |

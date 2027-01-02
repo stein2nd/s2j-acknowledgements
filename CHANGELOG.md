@@ -2,6 +2,24 @@
 
 ## unreleased
 
+## 0.7.0 - 2027-01-02
+
+### Added
+
+* **SPDX 前処理:** `collapseWeakDuplicatePackagesByName` — 同一 `name` で弱い `versionInfo` (`UNKNOWN` 等) と具体バージョンが共存する場合、1行に統合。`generate --verbose` で件数を表示 ([`spdx-anonymize.ts`](./src/domain/spdx-anonymize.ts)、[`pipeline.ts`](./src/application/pipeline.ts))。典型は WordPress の npm `file:` + `scanPaths` ([pipeline.md](./docs/pipeline.md))
+
+### Changed
+
+* **ADR-010 / Notice 出力:** `oss-notice` が `-f notice-json -f md` で生成し、`findOnotNoticeJson` 経由で **`{outputStem}.notice.json`** と移行期 **`output`** (`.md`) をコピー ([`oss-notice.ts`](./src/application/oss-notice.ts)、[`onot-output.ts`](./src/application/onot-output.ts)、[ADR-010](./docs/decisions/010-notice-runtime-payload.md))。ボイラープレート l10n は表示層 ([@s2j/oss-notice ADR-008](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/008-notice-runtime-l10n-payload.md))
+* **`pipeline.noticeLocale`:** 非推奨・**無視** (警告のみ。**0.6.0** の `--locale` 付与を [`oss-notice.ts`](./src/application/oss-notice.ts) から削除)
+* **設定 schema:** `noticeLocale` に非推奨の説明を追記 ([`ack.config.schema.json`](./schema/ack.config.schema.json))
+* **docs / テスト:** 仕様、README、例を上記に同期。Vitest **82** 件 (`onot-output`、`notice-engine`、`spdx-anonymize` 等)
+
+### Verified
+
+* **macOS About (手動):** Cozy Brew **v1.4.0** + About Window — アプリ言語 JA/EN でボイラープレート追随 ([test-results.md](./docs/test-results.md) `Cozy-Brew-about-l10n-adr010`)
+* **WordPress npm `file:` (手動):** Inquiry Destination — `scanPaths` + 弱バージョン統合 ([test-results.md](./docs/test-results.md) `Inquiry-Destination-npm-file`)
+
 ## 0.6.0 - 2026-12-31
 
 ### Added
@@ -83,7 +101,7 @@
 
 ### Changed
 
-* **docs:** [pipeline.md](./docs/pipeline.md) § SPDX 前処理8、[ack-sbom-license-trace.md](./docs/ack-sbom-license-trace.md) §二層、focus #8対応表、[status.md](./docs/status.md) focus **#8** (GPL/表崩れは [stein2nd/syft](https://github.com/stein2nd/syft) fork と Ack の二層。案 C `textual`→ MIT は未)
+* **docs:** [pipeline.md](./docs/pipeline.md) § SPDX 前処理8、[ack-sbom-license-trace.md](./docs/ack-sbom-license-trace.md) §二層、focus #8対応表、[status.md](./docs/status.md) focus **#8** (GPL/表崩れは [stein2nd/syft](https://github.com/stein2nd/syft) fork と Acknowledgements の二層。案 C `textual`→ MIT は未)
 
 ### Verified
 
@@ -100,7 +118,7 @@
 
 ### Changed
 
-* **`syft.extraArgs`:** fork の Notice enrichment (`--notice-filesystem-enrichment` 等) はホスト設定のみ。Ack は自動付与しない ([pipeline.md](./docs/pipeline.md))
+* **`syft.extraArgs`:** fork の Notice enrichment (`--notice-filesystem-enrichment` 等) はホスト設定のみ。Acknowledgements は自動付与しない ([pipeline.md](./docs/pipeline.md))
 * **`generate --dry-run`:** Syft 行はプレースホルダ `syft` のまま (実パスは `--verbose` 本実行または `doctor`)
 * **docs:** `tools.syftPath` と [stein2nd/syft](https://github.com/stein2nd/syft) ブランチ連携 — **ADR-008** (案 F / 3バケツ / 決定方針)、[sbom-license-copyright-trace.md](./docs/sbom-license-copyright-trace.md) § fork、[test-results.md](./docs/test-results.md) 横断行、仕様正本、README、[examples/cozy-brew](./examples/cozy-brew/)
 * **CI:** `npm-publish.yml` — publish 前に `npm run build`、`--ignore-scripts`、同一 version が registry にあるときはスキップ
@@ -171,7 +189,7 @@
 ### Changed
 
 * **`presets/**/onot.yaml.example` (4ファイル):** `macos-app` / `ios-app` / `wordpress` / `shared` (`dir` は `shared` が正本) — S2J OSS Notice 向けコメント、`company:` スキーマ URL。`wordpress` に欠けていた `company:` ブロックを追加
-* **docs:** [presets.md](./docs/presets.md) `{@presets:s-onot-yaml-sync}`、`specs.md` 正本表、`decisions/README.md`、`status.md` (registry **0.2.1**、Issue #2Ack 側完了)
+* **docs:** [presets.md](./docs/presets.md) `{@presets:s-onot-yaml-sync}`、`specs.md` 正本表、`decisions/README.md`、`status.md` (registry **0.2.1**、Issue *#2* Acknowledgements 側完了)
 
 ## 0.2.0 - 2026-12-07
 

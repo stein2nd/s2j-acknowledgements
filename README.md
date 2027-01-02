@@ -25,22 +25,22 @@ The generated Markdown can be bundled and displayed using, for example, the `ack
 <!-- 
 * **CLI**: `init` / `doctor` / `generate` and JSON Schema configuration (`ack.config.json`)
 * **Presets**: `macos-app` / `ios-app` / `wordpress` / `dir` (default `pipeline.engine: “oss-notice”`, includes `onot.yaml` template)
-* **Pipeline**: Syft (SPDX JSON; optionally, the Notice filesystem enrichment from the fork is specified via **`syft.extraArgs`**) → (when there are 2 or more targets) SPDX merge → SPDX preprocessing (product name, `{SCAN:app}` renaming, deny list, host license, **`packageOverrides`**) → (Optional) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → Output to the specified host path 
-* **Notice**: The default preset is `oss-notice`. `init` **does not create a venv**. `doctor` / `generate` resolve to `s2j-oss-notice`. The legacy path is `pipeline.engine: “onot”` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`). You can pass `--locale` to oss-notice using any **`pipeline.noticeLocale`** (e.g., `ja`. [config-schema](docs/config-schema.md))
-* **Xcode applications (`macos-app` / `ios-app`)**: Resolves Release-series `.app` files (e.g., `Release-iphonesimulator` for iOS). **OSS Notice** Headings (`OSS Notice for …`) are resolved as the SPDX `documentName` in the following order: literal `pipeline.noticeProductName` → declarative `pipeline.noticeProductNameRef` (XcodeGen / plist) → `xcode.productName` ([ADR-007](docs/decisions/007-notice-product-name-resolution.md))
+* **Pipeline**: Syft (SPDX JSON. Optionally, for the Notice filesystem enrichment fork, use **`syft.extraArgs`**) → (when there are 2 or more targets) SPDX merge → SPDX preprocessing (product name, `{SCAN:app}` renaming, deny list, host license, **`packageOverrides`**, npm weak version duplication resolution) → (Optional) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → Output to the host-specified path
+* **Notice**: The preset is `oss-notice` by default. `generate` outputs **`{outputStem}.notice.json`** and a transitional `.md` file ([ADR-010](docs/decisions/010-notice-runtime-payload.md)). The boilerplate language is the presentation layer ([@s2j/oss-notice ADR-008](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/008-notice-runtime-l10n-payload.md)). **`pipeline.noticeLocale`** is deprecated. The legacy setting is `engine: onot` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`)
+* **Xcode applications (`macos-app` / `ios-app`)**: Resolution of Release-series `.app` files (e.g., `Release-iphonesimulator` for iOS). **OSS Notice** The heading (`OSS Notice for …`) is resolved as the SPDX `documentName` in the following order: literal `pipeline.noticeProductName` → declarative `pipeline.noticeProductNameRef` (XcodeGen / plist) → `xcode.productName` ([ADR-007](docs/decisions/007-notice-product-name-resolution.md))
 * **`tools.syftPath`:** Specifies the Syft executable using a path relative to the host root or an absolute path. If not set, uses `syft` from the PATH (typically [anchore/syft](https://github.com/anchore/syft)). If the file does not exist when a path is specified, **do not fall back to PATH** ([`syft-path.ts`](src/lib/syft-path.ts), [pipeline.md](docs/pipeline.md))
-* **Syft fork (optional):** Forks on the [`s2j/notice-filesystem-enrichment`](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment) branch should pass the `--notice-filesystem-enrichment` arguments via **`syft.extraArgs`** (Ack is not automatically assigned). See [ADR-008](docs/decisions/008-spm-sbom-license-and-copyright.md) for the design, and [sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) § fork for the procedure
-* **`packageOverrides`:** For lines that Syft leaves as `NOASSERTION` or empty in SPM, etc., or for **audit and display purposes** in composite SPDX. `pipeline.packageOverrides[]` fills in `licenseDeclared` / `copyrightText` for `match.name` + `match.version` (default is `fill-unknown`; Feluda **before**). Lines where SPDX was already included in a fork may also be marked as `patched0`. `doctor` performs **ack.config validation**; `generate` issues WARNs for unmatched entries; `--verbose` displays the number of patches ([ADR-008](docs/decisions/008-spm-sbom-license-and-copyright.md))
+* **Syft fork (optional):** A fork on the [`s2j/notice-filesystem-enrichment`](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment) branch passes the `--notice-filesystem-enrichment` arguments via **`syft.extraArgs`** (Acknowledgments are not automatically added). See [ADR-008](docs/decisions/008-spm-sbom-license-and-copyright.md) for the design, and [sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) § fork for the procedure
+* **`packageOverrides`:** For lines that Syft leaves as `NOASSERTION` or empty in SPM, etc., or for **audit and display purposes** in composite SPDX. `pipeline.packageOverrides[]` fills in `licenseDeclared` / `copyrightText` for `match.name` + `match.version` (default is `fill-unknown`; Feluda **before**). Lines where SPDX was already included in a fork may also be marked as `patched0`. `doctor` performs **ack.config validation**; `generate` issues a WARN for unmatched lines; `--verbose` displays the number of patches ([ADR-008](docs/decisions/008-spm-sbom-license-and-copyright.md))
 * **Quality**: Run `test:doctor` for Vitest and ACK fixtures; perform static analysis with ESLint and `tsc6` (`npm run lint`); GitHub Actions publishes to npm when a release tag `v*` is pushed ([docs/publish.md](docs/publish.md))
  -->
 
 * **CLI**: `init` / `doctor` / `generate` と JSON Schema 設定 (`ack.config.json`)
 * **プリセット**: `macos-app` / `ios-app` / `wordpress` / `dir` (`pipeline.engine: "oss-notice"` デフォルト、`onot.yaml` テンプレート同梱)
-* **パイプライン**: Syft (SPDX JSON。任意で fork の Notice filesystem enrichment は **`syft.extraArgs`**) → (2+ ターゲット時) SPDX マージ → SPDX 前処理 (製品名、`{SCAN:app}` リネーム、denylist、ホスト License、**`packageOverrides`**) → (任意) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → ホスト指定パスに出力
-* **Notice**: プリセットは `oss-notice` デフォルト。`init` は **venv を作らない**。`doctor` / `generate` は `s2j-oss-notice` を解決。レガシー経路は `pipeline.engine: "onot"` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`)。任意の **`pipeline.noticeLocale`** で oss-notice に `--locale` を渡せます (例 `ja`。[config-schema](docs/config-schema.md))
+* **パイプライン**: Syft (SPDX JSON。任意で fork の Notice filesystem enrichment は **`syft.extraArgs`**) → (2+ ターゲット時) SPDX マージ → SPDX 前処理 (製品名、`{SCAN:app}` リネーム、denylist、ホスト License、**`packageOverrides`**、npm 弱バージョン重複統合) → (任意) Feluda → [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) (`@s2j/oss-notice`) → ホスト指定パスに出力
+* **Notice**: プリセットは `oss-notice` デフォルト。`generate` は **`{outputStem}.notice.json`** と移行期の `.md` を出力 ([ADR-010](docs/decisions/010-notice-runtime-payload.md))。ボイラープレートの言語は表示層 ([@s2j/oss-notice ADR-008](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/008-notice-runtime-l10n-payload.md))。**`pipeline.noticeLocale`** は非推奨。レガシーは `engine: onot` ([ONOT](https://github.com/stein2nd/onot) + `./venv/`)
 * **Xcode アプリケーション (`macos-app` / `ios-app`)**: Release 系 `.app` の解決 (iOS は `Release-iphonesimulator` 等)。**OSS Notice** 見出し (`OSS Notice for …`) は SPDX `documentName` として、リテラル `pipeline.noticeProductName` → 宣言的 `pipeline.noticeProductNameRef` (XcodeGen / plist) → `xcode.productName` の順で解決 ([ADR-007](docs/decisions/007-notice-product-name-resolution.md))
 * **`tools.syftPath`:** Syft 実行ファイルをホストルート相対または絶対パスで指定。未設定時は PATH の `syft` (多くの場合 [anchore/syft](https://github.com/anchore/syft))。パス指定時にファイルがない場合は **PATH にフォールバックしない** ([`syft-path.ts`](src/lib/syft-path.ts)、[pipeline.md](docs/pipeline.md))
-* **Syft fork (任意):** ブランチ [`s2j/notice-filesystem-enrichment`](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment) 上の fork は `--notice-filesystem-enrichment` 系を **`syft.extraArgs`** で渡す (Ack は自動付与しない)。設計は [ADR-008](docs/decisions/008-spm-sbom-license-and-copyright.md)、手順は [sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) § fork
+* **Syft fork (任意):** ブランチ [`s2j/notice-filesystem-enrichment`](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment) 上の fork は `--notice-filesystem-enrichment` 系を **`syft.extraArgs`** で渡す (Acknowledgements は自動付与しない)。設計は [ADR-008](docs/decisions/008-spm-sbom-license-and-copyright.md)、手順は [sbom-license-copyright-trace.md](docs/sbom-license-copyright-trace.md) § fork
 * **`packageOverrides`:** SPM 等で Syft が `NOASSERTION` / 空のまま残す行、または複合 SPDX の **監査・表示寄せ** 用。`pipeline.packageOverrides[]` で `match.name` + `match.version` に `licenseDeclared` / `copyrightText` を補完 (`fill-unknown` デフォルト、Feluda **前**)。fork で先に SPDX が載った行は `patched0` でも可。`doctor` は **ack.config validation**、`generate` は未マッチ WARN、`--verbose` で patch 件数 ([ADR-008](docs/decisions/008-spm-sbom-license-and-copyright.md))
 * **品質**: Vitest と ACK フィクスチャ向け `test:doctor`、ESLint と `tsc6` (`npm run lint`) で静的検証し、リリース tag `v*` の push で GitHub Actions が npm に公開する ([docs/publish.md](docs/publish.md))
 
@@ -108,10 +108,10 @@ npx s2j-acknowledgements generate --config ack.config.json
 ```
 
 <!-- 
-`init` sets up `ack.config.json` and `onot.yaml` in an **idempotent** manner (the default preset is `oss-notice`. **It does not create a venv**). Catalog diagnostics for `onot.yaml` are handled by `@s2j/oss-notice doctor`, not Ack. For details, see [docs/usage.md](docs/usage.md) and [docs/install.md](docs/install.md).
+`init` sets up `ack.config.json` and `onot.yaml` in an **idempotent** manner (the default preset is `oss-notice`. **It does not create a venv**). Catalog diagnostics for `onot.yaml` are handled by `@s2j/oss-notice doctor` rather than Acknowledgements. For details, see [docs/usage.md](docs/usage.md) and [docs/install.md](docs/install.md).
  -->
 
-`init` は `ack.config.json` と `onot.yaml` を **冪等** に用意します (プリセットは `oss-notice` デフォルト。**venv は作りません**)。`onot.yaml` のカタログ診断は Ack ではなく `@s2j/oss-notice doctor` に任せます。詳細は [docs/usage.md](docs/usage.md) と [docs/install.md](docs/install.md)。
+`init` は `ack.config.json` と `onot.yaml` を **冪等** に用意します (プリセットは `oss-notice` デフォルト。**venv は作りません**)。`onot.yaml` のカタログ診断は Acknowledgements ではなく `@s2j/oss-notice doctor` に任せます。詳細は [docs/usage.md](docs/usage.md) と [docs/install.md](docs/install.md)。
 
 ### Host `package.json` scripts
 
@@ -264,17 +264,17 @@ In the host's **CI / Build**, running `npx s2j-acknowledgements generate` genera
 
 <!-- 
 1. Resolve the targets to be scanned from **`ack.config.json`** and run **Syft** (if there are multiple targets, output partial SPDX JSON to `workDir`).
-2. If there are multiple targets, **merge** them using `name@version`, followed by **SPDX preprocessing** (`prepareSpdxFile`: path anonymization, Notice product names, `.app` / WordPress host lines, denylist, license from the host `package.json`, `packageOverrides`, and collapsing the Copyright section for tables). For details, see [pipeline.md](docs/pipeline.md). 
+2. When there are multiple targets, **merge** them using `name@version`, followed by **SPDX preprocessing** (`prepareSpdxFile`: path anonymization, Notice product names, `.app` / WordPress host lines, denylist, license in the host `package.json`, `packageOverrides`, **weak version duplication consolidation** for npm `file:` and similar, collapsing the Copyright table). For details, see [pipeline.md](docs/pipeline.md). 
 3. If `pipeline.feluda` is enabled, optionally run **Feluda**.
-4. With `pipeline.engine: “oss-notice”` (default), [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) uses `generate` to generate **`OSS_Notice_*.md`** from the SBOM and `onot.yaml`. The legacy `engine: “onot”` uses ONOT on the host `./venv/`. 
-5. Copy the Notice artifacts to **`output`** and clean up the intermediate files in `workDir` according to policy.
+4. With `pipeline.engine: “oss-notice”` (default), use [**S2J OSS Notice**] (https://github.com/stein2nd/s2j-oss-notice) `generate` (`-f notice-json -f md`) generates the payload and **legacy `.md`** from the SBOM and `onot.yaml`. The legacy `engine: “onot”` uses ONOT in the host `./venv/` directory.
+5. Copy **`{outputStem}.notice.json`** and **`output`** (`.md`), then organize the `workDir` according to the policy ([ADR-010](docs/decisions/010-notice-runtime-payload.md)).
  -->
 
 1. **`ack.config.json`** からスキャン対象を解決し、**Syft** を実行 (複数ターゲットなら partial SPDX JSON を `workDir` に出力)。
-2. ターゲットが複数あるときは `name@version` で **マージ**し、続けて **SPDX 前処理** (`prepareSpdxFile`: パス匿名化、Notice 製品名、`.app` / WordPress ホスト行、denylist、ホスト `package.json` の license、`packageOverrides`、表用 Copyright 折りたたみ)。詳細は [pipeline.md](docs/pipeline.md)。
+2. ターゲットが複数あるときは `name@version` で **マージ** し、続けて **SPDX 前処理** (`prepareSpdxFile`: パス匿名化、Notice 製品名、`.app` / WordPress ホスト行、denylist、ホスト `package.json` の license、`packageOverrides`、npm `file:` 等の **弱バージョン重複統合**、表用 Copyright 折りたたみ)。詳細は [pipeline.md](docs/pipeline.md)。
 3. `pipeline.feluda` が有効なら **Feluda** を任意実行。
-4. `pipeline.engine: "oss-notice"` (デフォルト) では [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) `generate` で SBOM と `onot.yaml` から **`OSS_Notice_*.md`** を生成。レガシー `engine: "onot"` はホスト `./venv/` の ONOT。
-5. Notice 成果物を **`output`** にコピーし、方針に応じて `workDir` の中間ファイルを整理。
+4. `pipeline.engine: "oss-notice"` (デフォルト) では [**S2J OSS Notice**](https://github.com/stein2nd/s2j-oss-notice) `generate` (`-f notice-json -f md`) で SBOM と `onot.yaml` からペイロードと **レガシー `.md`** を生成。レガシー `engine: "onot"` はホスト `./venv/` の ONOT。
+5. **`{outputStem}.notice.json`** と **`output`** (`.md`) をコピーし、方針に応じて `workDir` を整理 ([ADR-010](docs/decisions/010-notice-runtime-payload.md))。
 
 <!-- 
 The official documentation for each step is [pipeline.md](docs/pipeline.md). For information on connecting the Notice engine, please see the sister document [S2J OSS Notice > pipeline-integration.md](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/pipeline-integration.md).
@@ -300,7 +300,7 @@ flowchart LR
   end
   subgraph display["Display only (not this package)"]
     artifact --> wp["S2J WP Help Tab — Admin Panel Help Tab"]
-    artifact --> about["S2J About Window — About / License / Ack Button"]
+    artifact --> about["S2J About Window — About / License / Acknowledgements Button"]
   end
 ```
 

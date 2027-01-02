@@ -26,7 +26,11 @@ Notice 生成は **開発・リリース用 CLI** であり、配布 ZIP に Syf
 
 **Composer Copyright (fork P2-5):** enricher は `vendor/<package>/LICENSE` を読みます。**`scan.exclude` に `vendor/**` を入れない** こと ([ADR-009](../../docs/decisions/009-wordpress-vendor-scan-exclude.md) — `wordpress` プリセットデフォルト済み)。古い `ack.config.json` に `vendor/**` が残っていると `s2j/wp-help-tab` 等の Copyright 列が空のままです。fork 未使用時は `packageOverrides` で暫定可。
 
-**Local Sites** のようにプラグイン絶対パスに空白がある場合、Ack は Syft を argv 配列で起動します ([pipeline.md](../../docs/pipeline.md) § パスに空白)。
+**Local Sites** のようにプラグイン絶対パスに空白がある場合、Acknowledgements は Syft を argv 配列で起動します ([pipeline.md](../../docs/pipeline.md) § パスに空白)。
+
+### npm `file:` 開発依存を Notice に載せる場合
+
+`package.json` の devDependencies を **`file:../…`** にしていると、ルート lock スキャンだけでは Components の **Version が `UNKNOWN`** になり得ます。載せたいパッケージごとに `scanPaths` に `node_modules/<scope>/<name>` を足し、Acknowledgements **0.6.0+** (unreleased 含む) で `generate` してください ([pipeline.md](../../docs/pipeline.md) § WordPress / npm `file:`、[sbom-license-copyright-trace.md](../../docs/sbom-license-copyright-trace.md))。実装例: [S2J Inquiry Destination](https://github.com/stein2nd/s2j-inquiry-destination/blob/main/docs/acknowledgements_spec.md)。
 
 ### OSS Notice 見出し
 

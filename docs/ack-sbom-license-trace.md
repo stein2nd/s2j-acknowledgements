@@ -1,6 +1,6 @@
-# macos-app ホスト — Ack SBOM / Notice 検証 (索引)
+# macos-app ホスト — Acknowledgements SBOM / Notice 検証 (索引)
 
-Ack リポジトリ側の **検証記録の入口** です。CLI 手順・用語の正本は [sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md)、設計は [ADR-008](./decisions/008-spm-sbom-license-and-copyright.md) です。
+Acknowledgements リポジトリ側の **検証記録の入口** です。CLI 手順・用語の正本は [sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md)、設計は [ADR-008](./decisions/008-spm-sbom-license-and-copyright.md) です。
 
 **実ホスト正本 (手順、再現コマンド、ADR-008チェックリスト):** [S2J Cozy Brew `docs/ack-sbom-license-trace.md`](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md)
 
@@ -8,8 +8,8 @@ Ack リポジトリ側の **検証記録の入口** です。CLI 手順・用語
 
 | ドキュメント | 役割 |
 | --- | --- |
-| 本ファイル (Ack) | 索引、Ack `test-results.md` との対応、Notice Copyright 表の **二層対策** ([status § focus #8](./status.md#status-focus)) |
-| [test-results.md](./test-results.md) | Ack リポジトリ名義の1行サマリ |
+| 本ファイル (Ack) | 索引、Acknowledgements `test-results.md` との対応、Notice Copyright 表の **二層対策** ([status § focus #8](./status.md#status-focus)) |
+| [test-results.md](./test-results.md) | Acknowledgements リポジトリ名義の1行サマリ |
 | [Cozy Brew `ack-sbom-license-trace.md`](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md) | partial / A/B / `ack:*` スクリプト、**ADR-008ホスト完了** チェックリスト |
 
 ## 上流 Syft vs fork (Cozy Brew A/B、2026-12-13) `{@ack-sbom-license-trace:s-h002}`
@@ -19,19 +19,19 @@ Ack リポジトリ側の **検証記録の入口** です。CLI 手順・用語
 | 構成 | Syft | Notice `(unknown)` (24行表) | バケツ2MIT 化 |
 | --- | --- | ---: | --- |
 | **上流** (Homebrew **1.57.2**) | PATH、enrichment なし | **19** | `textual` のみ **案 C** で MIT |
-| **fork** (`tools.syftPath` + 両 Notice フラグ、Ack **v0.5.0**) | `../syft/bin/syft` | **15** | `swift-concurrency-extras`×3、`swiftui-math`、`textual` 等 |
+| **fork** (`tools.syftPath` + 両 Notice フラグ、Acknowledgements **v0.5.0**) | `../syft/bin/syft` | **15** | `swift-concurrency-extras`×3、`swiftui-math`、`textual` 等 |
 
 マージ SBOM の `NOASSERTION` 系: 上流 **19** → fork **15** (バケツ2改善)。バケツ3 (`swift-syntax` 等) は **両方 `(unknown)` のまま**。
 
 **ADR-008:** 上流 cataloger / `extraArgs` A/B と fork 横断の **ホスト検証は完了** ([ホスト checklist](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md#検証チェックリスト-adr-008--cozy-brew-ホスト完了-ack-sbom-license-trace-s-adr008-checklist))。anchore への fork 取り込みのみ未完了 (fork P3)。
 
-## Ack **0.5.1** + fork — Notice 表 focus #8再生成 (2026-12-14) `{@ack-sbom-license-trace:s-ack-fork-notice-focus}`
+## Acknowledgements **0.5.1** + fork — Notice 表 focus #8再生成 (2026-12-14) `{@ack-sbom-license-trace:s-acknowledgements-fork-notice-focus}`
 
 [Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) で **fork Syft** (`build:go` 後) + `@s2j/acknowledgements` **v0.5.1** の `generate --verbose` を再実行した記録です ([ホスト正本 § focus #8 再生成](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/ack-sbom-license-trace.md#ack-v051--notice-表-focus-8-再生成-2026-12-14-ack-sbom-license-trace-s-ack-051-focus8))。
 
 | 項目 | 結果 |
 | --- | --- |
-| verbose | `copyright collapsed 0 row(s)` (fork が `swiftui-math` 等をすでに `; ` 1行化。Ack 折りたたみは他経路の multiline 用の保険) |
+| verbose | `copyright collapsed 0 row(s)` (fork が `swiftui-math` 等をすでに `; ` 1行化。Acknowledgements 折りたたみは他経路の multiline 用の保険) |
 | **Copyright 列 (パイプ表)** | **分裂解消**。24行 Components が **1パッケージ = 1物理行** |
 | `swiftui-math@0.1.0` | **1セル** (`Guille Gonzalez; SwiftMath; iosMath`) |
 | `textual@0.5.0` | License **据え置き** `MIT AND LicenseRef-…`、Copyright Guille Gonzalez |
@@ -47,7 +47,7 @@ Ack リポジトリ側の **検証記録の入口** です。CLI 手順・用語
 | **2. Ack** | `prepareSpdxFile` → oss-notice | Notice 用 Markdown への **最終整形** — 残った `\n` を **`; `** に折りたたみ (`collapseSpdxCopyrightTextForNoticeTables`、**npm0.5.1**)。上流 vs fork の Syft 差し替えに依存しない |
 
 * **Syft だけ** だと GPL ノイズは減るが、fork が `\n` で連結する経路や他ツール由来の multiline では表が壊れ得る。
-* **Ack だけ** だと Notice 表は直るが、SBOM 上の `copyrightText` がノイズのまま残る (Feluda 入力も汚れる)。
+* **Acknowledgements だけ** だと Notice 表は直るが、SBOM 上の `copyrightText` がノイズのまま残る (Feluda 入力も汚れる)。
 * **両方** が [status focus #8](./status.md#status-focus) の整理どおり。
 
 ## Notice `Components` 表 — Copyright 列と Markdown `{@ack-sbom-license-trace:s-notice-components-copyright-markdown}`
@@ -72,6 +72,6 @@ oss-notice が入力 SPDX をそのまま Components 表に写す。**GitHub 風
 
 ## 関連 `{@ack-sbom-license-trace:s-h008}`
 
-* [sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md) — Ack 共通トレース、§ fork、§ P8
+* [sbom-license-copyright-trace.md](./sbom-license-copyright-trace.md) — Acknowledgements 共通トレース、§ fork、§ P8
 * [decisions/008-spm-sbom-license-and-copyright.md](./decisions/008-spm-sbom-license-and-copyright.md) —3バケツ、決定方針
 * [stein2nd/syft docs_mod](https://github.com/stein2nd/syft/tree/s2j/notice-filesystem-enrichment/docs_mod) — Notice enrichment 正本

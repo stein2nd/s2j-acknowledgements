@@ -16,7 +16,7 @@
 
 ## SPDX `packages[]` で見るフィールド `{@sbom-trace:s-spdx-packages}`
 
-Syft SPDX JSON (Ack が扱う行) のうち、Notice 表に効きやすいものは、下記の通りです:
+Syft SPDX JSON (Acknowledgements が扱う行) のうち、Notice 表に効きやすいものは、下記の通りです:
 
 | フィールド | 典型的な意味 | unknown / 空になりやすいか |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Syft SPDX JSON (Ack が扱う行) のうち、Notice 表に効きやすいもの
 
 **セオリー上の正本** (upstream):
 
-Ack / Feluda が **著作権を一括補完する仕様は、v1にありません** (ホスト製品行の `licenseDeclared` のみ [pipeline.md](./pipeline.md) §6)。
+Acknowledgements / Feluda が **著作権を一括補完する仕様は、v1にありません** (ホスト製品行の `licenseDeclared` のみ [pipeline.md](./pipeline.md) §6)。
 
 1. リポジトリ直下 `LICENSE` / `LICENSE.txt` / `COPYING`
 2. ソースヘッダーの `Copyright …` (パッケージ単位の `copyrightText` に落ちるかはスキャナ次第)
@@ -89,7 +89,7 @@ jq '
 | `""` / 欠落 / `NOASSERTION` | **`(unknown)`** になりやすい |
 | 非 SPDX 文字列 | ツールが unknown 扱いまたは原文表示 |
 
-**Ack が介入した例 (ホストアプリケーション行):** `name` が製品表示名 (例: `S2J Cozy Brew`) の行は、`pipeline.applyHostPackageLicense` により `package.json` の `license` → `licenseDeclared` が入る ([config-schema.md](./config-schema.md))。**SPM 依存行** は **`packageOverrides`** で監査済み値を載せられる ([issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md))。**Feluda 前** に SPDX に書き込む。
+**Acknowledgements が介入した例 (ホストアプリケーション行):** `name` が製品表示名 (例: `S2J Cozy Brew`) の行は、`pipeline.applyHostPackageLicense` により `package.json` の `license` → `licenseDeclared` が入る ([config-schema.md](./config-schema.md))。**SPM 依存行** は **`packageOverrides`** で監査済み値を載せられる ([issue-package-overrides-adr-008.md](./issue-package-overrides-adr-008.md))。**Feluda 前** に SPDX に書き込む。
 
 ### 4. Feluda の有無を切り分ける `{@sbom-license-copyright-trace:s4}`
 
@@ -119,7 +119,7 @@ rg -n -i 'copyright' "$CHECKOUT_ROOT/swift-syntax/Sources" --max-count 3 2>/dev/
 | --- | --- |
 | LICENSE あり、SBOM は unknown | **検出は可能だが SPDX 変換・パッケージ粒度で落ちている** (Syft / スキャン範囲) |
 | LICENSE なし | upstream 問題。手動確認、exclude / 別ソースが必要 |
-| ヘッダーに Copyright あり、`copyrightText` 空 | **ヘッダーはパッケージメタに集約されていない** (Ack 単体の既知限界) |
+| ヘッダーに Copyright あり、`copyrightText` 空 | **ヘッダーはパッケージメタに集約されていない** (Acknowledgements 単体の既知限界) |
 
 ### 6. Acknowledgements.md に戻す `{@sbom-license-copyright-trace:s6}`
 
@@ -171,7 +171,7 @@ rg '^\\| swift-syntax ' CozyBrewApp/Resources/ACKNOWLEDGEMENTS.md
 
 **対象例 (バケツ2):** checkout に LICENSE があるのに Syft が `NOASSERTION` のままの行 (2026-12-11実測: `textual`、`swift-concurrency-extras` 等6行 — [ADR-008](./decisions/008-spm-sbom-license-and-copyright.md))。**P8-07では1パッケージで十分** (推奨: 最初の候補 `textual`)。
 
-### A. Ack **0.4.0** をホストに載せる `{@sbom-license-copyright-trace:s-a-ack}`
+### A. Acknowledgements **0.4.0** をホストに載せる `{@sbom-license-copyright-trace:s-a-acknowledgements}`
 
 `packageOverrides` は **npm `@s2j/acknowledgements` ≥0.4.0** に同梱されています。Cozy Brew では `npm install -D @s2j/acknowledgements@0.4.0` (または `^0.4.0`) で足り、**`npm link` は不要** です。
 
@@ -182,9 +182,34 @@ npm run ack:doctor --config ack.config.json
 # ack.config validation: OK、packageOverrides 件数が期待どおり
 ```
 
-**Ack リポジトリを開発中** だけ `npm link` / `file:../s2j-acknowledgements` を使います。
+**Acknowledgements リポジトリを開発中** だけ `npm link` / `file:../s2j-acknowledgements` を使います。
 
-### B. `match.version` を SBOM から pin する `{@sbom-license-copyright-trace:s-h015}`
+### WordPress ホストで `file:` npm と `UNKNOWN` バージョン `{@sbom-trace:s-wordpress-file-npm-unknown}`
+
+**症状:** Notice Components で `@s2j/…` 等が **Version `UNKNOWN`**、lock 由来行の `licenseDeclared` が `NOASSERTION` のまま。
+
+**原因:** `wordpress` は `scan.exclude` で `node_modules` を外しつつ、ルート `.` スキャンは **`package-lock.json`** から `file:` / `link:` 依存を列挙する。Syft は当該 lock エントリに具体 `version` がないと `UNKNOWN` を出す。
+
+**確認:**
+
+```zsh
+cd /path/to/wordpress-plugin
+npm run ack:generate -- --keep-intermediate --verbose
+# partial-0 に UNKNOWN、partial-N (node_modules/@scope/pkg を scanPaths に足した場合) に 0.x.y があるか
+jq '.packages[] | select(.name == "@s2j/acknowledgements") | {name, versionInfo, licenseDeclared}' \
+  build/oss-notice/sbom.partial-0.spdx.json
+```
+
+**修復 (載せたいパッケージだけ):**
+
+1. `ack.config.json` の `scanPaths` に `node_modules/<scope>/<name>` を追加 ([例](https://github.com/stein2nd/s2j-inquiry-destination/blob/main/ack.config.json))。
+2. **`@s2j/acknowledgements` ≥0.6.0** (unreleased 可) で再 `generate`。verbose の **`collapsed N weak npm dup(s)`** を確認 ([pipeline.md § WordPress / npm `file:`](./pipeline.md#pipeline-s-wordpress-npm-file))。
+
+**代替:** 配布向けに devDependency を **npm レジストリ semver** に戻す。Copyright 列が空なら `packageOverrides` (本書 § P8) を検討。
+
+**`generate` が失敗して古い Notice が残る:** `file:` 再 install 後、`node_modules/.bin/s2j-oss-notice` に実行権がないと `spawn` が `EACCES` になることがある → `chmod +x` または `node node_modules/@s2j/oss-notice/dist/bin/cli.js` で切り分け。
+
+### B. `match.version` を SBOM から pin する `{@sbom-license-copyright-trace:s-h016}`
 
 v1では **`match.version` 必須** です。例 JSON のバージョンはそのまま使わず、**いまの DerivedData / checkouts スキャン結果** を正とします。
 
@@ -234,7 +259,7 @@ mv ack.config.with-overrides.json ack.config.json
 
 `doctor` で **ack.config validation** が OK、`packageOverrides` 件数が期待どおりであることを確認します。重複 `name@version` ルールは **generate 前に ERROR** です。
 
-### D. `generate` と P8-07判定 (Notice License) `{@sbom-license-copyright-trace:s-h017}`
+### D. `generate` と P8-07判定 (Notice License) `{@sbom-license-copyright-trace:s-h018}`
 
 ```zsh
 npx s2j-acknowledgements generate --config ack.config.json --verbose
@@ -263,7 +288,7 @@ npx s2j-acknowledgements generate --config ack.config.json --skip-feluda --verbo
 # 同上 jq — overrides が SPDX に入っていることを確認したら、次に Feluda ON で P8-08
 ```
 
-### E. P8-08判定 (Feluda ON、Notice まで) `{@sbom-license-copyright-trace:s-h018}`
+### E. P8-08判定 (Feluda ON、Notice まで) `{@sbom-license-copyright-trace:s-h019}`
 
 Cozy Brew デフォルトは `pipeline.feluda: true` です。**§ D を Feluda ON** (`--skip-feluda` なし) で実行済みなら、同じ `generate` 結果で P8-08も確認できます。
 
@@ -294,13 +319,13 @@ Feluda ON で `(unknown)` に戻る場合は [issue](./issue-package-overrides-a
 
 ## ScanCode 等を足す話との関係 `{@sbom-trace:s-scancode}`
 
-ScanCode / Trivy は、**同じ「ファイルを読んで LICENSE を拾う」系** の別実装です。Ack は v1で **Syft + 任意 Feluda** に統一しています ([pipeline.md](./pipeline.md))。トレースで「LICENSE ファイルはあるのに SBOM が unknown」と分かったら、下記のどれを取るかが設計判断になります。**トレースなしに ScanCode を足す** と二重 SBOM になり、正本がぶれます。
+ScanCode / Trivy は、**同じ「ファイルを読んで LICENSE を拾う」系** の別実装です。Acknowledgements は v1で **Syft + 任意 Feluda** に統一しています ([pipeline.md](./pipeline.md))。トレースで「LICENSE ファイルはあるのに SBOM が unknown」と分かったら、下記のどれを取るかが設計判断になります。**トレースなしに ScanCode を足す** と二重 SBOM になり、正本がぶれます。
 
 * Syft バージョン、cataloger 改善、
 * Feluda ルール、
 * **SPDX オーバーライド層** (`packageOverrides`、P8実装済み)、
 * 別ツールの **併用** (運用コスト増)
 
-## 記録 `{@sbom-trace:s-h022}`
+## 記録 `{@sbom-trace:s-h023}`
 
 ホスト検証で根本原因が分かったら [test-results.md](./test-results.md) に1行 (パッケージ名、SBOM 値、checkout の有無、Feluda 効果) 追記します。ADR-008採用時は [decisions/](./decisions/) を更新します。

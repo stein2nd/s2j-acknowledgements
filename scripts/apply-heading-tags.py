@@ -19,45 +19,26 @@ VERSION_HEADING_RE = re.compile(r"^(\d+\.\d+\.\d+)\s*-\s*\d{4}-\d{2}-\d{2}$")
 EN_WORDS_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 MANUAL_SUFFIXES = frozenset({"heading-tags", "heading-tags-anchors", "quick-ref"})
 
-TARGETS = [
-    "docs/decisions/001-venv-and-init.md",
-    "docs/decisions/002-canonical-sources.md",
-    "docs/decisions/003-spdx-merge-and-syft.md",
-    "docs/decisions/004-ios-app-preset.md",
-    "docs/decisions/006-onot-yaml-sync.md",
-    "docs/decisions/007-notice-product-name-resolution.md",
-    "docs/decisions/008-package-overrides-schema.md",
-    "docs/decisions/008-spm-sbom-license-and-copyright.md",
-    "docs/decisions/README.md",
-    "docs/ack-sbom-license-trace.md",
-    "docs/cli.md",
-    "docs/config-schema.md",
-    "docs/domain.md",
-    "docs/e2e.md",
-    "docs/implementation.md",
-    "docs/install.md",
-    "docs/ios-app-preset.md",
-    "docs/issue-notice-product-name-resolution.md",
-    "docs/issue-package-overrides-adr-008.md",
-    "docs/layout.md",
-    "docs/naming.md",
-    "docs/pipeline.md",
-    "docs/presets.md",
-    "docs/publish.md",
-    "docs/sbom-license-copyright-trace.md",
-    "docs/specs.md",
-    "docs/status.md",
-    "docs/test-results.md",
-    "docs/usage.md",
-    "docs/xcode-target-resolution.md",
-    "docs_mod/decisions/README.md",
-    "docs_mod/README.md",
-]
+
+def discover_targets(root: Path) -> list[str]:
+    """`docs_mod/**` と `docs/**` の Markdown (`CHANGELOG.md` は対象外)。"""
+    rels: list[str] = []
+    for sub in ("docs_mod", "docs"):
+        base = root / sub
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*.md")):
+            if not path.is_file():
+                continue
+            rels.append(path.relative_to(root).as_posix())
+    return rels
+
 
 def doc_id_for(path: Path) -> str:
-    """拡張子を除いたファイル名（小文字）。"""
+    """拡張子を除いたファイル名（小文字）。`docs_mod/` 直下は `docs_mod_<stem>`。"""
     stem = path.stem.lower()
-    if path.parent.name == "docs_mod":
+    parts = path.parts
+    if "docs_mod" in parts:
         return f"docs_mod_{stem}"
     return stem
 
@@ -182,12 +163,13 @@ def process_file(path: Path, root: Path) -> int:
 
 def main() -> int:
     root = Path(__file__).resolve().parent.parent
+    targets = discover_targets(root)
+    if not targets:
+        print("skip: docs_mod / docs に対象 Markdown がありません", file=sys.stderr)
+        return 0
     total = 0
-    for rel in TARGETS:
+    for rel in targets:
         path = root / rel
-        if not path.is_file():
-            print(f"skip (missing): {rel}", file=sys.stderr)
-            continue
         n = process_file(path, root)
         total += n
         print(f"{rel}: {n} headings tagged")

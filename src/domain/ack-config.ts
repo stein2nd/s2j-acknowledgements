@@ -33,7 +33,7 @@ export type PipelineConfig = {
   packageOverrides?: PackageOverride[];
   onotFormat?: string;
   onotConfig?: string;
-  /** Passed to `s2j-oss-notice generate --locale` (ADR-007). */
+  /** @deprecated ADR-010 — ignored for `engine: oss-notice`; display-time l10n (oss-notice ADR-008). */
   noticeLocale?: string;
 };
 
